@@ -71,3 +71,6 @@ PGStock/scripts/*.py
 !PGStock/scripts/__init__.py
 PGStock/verify_*.py
 PGStock/inventory/management/commands/test_*.py
+
+# Sauvegardes locales de la base SQLite
+*.sqlite3.bak*
