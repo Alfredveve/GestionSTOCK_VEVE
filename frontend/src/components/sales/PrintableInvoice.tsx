@@ -1,6 +1,6 @@
 import { User } from 'lucide-react';
 import { formatCurrency } from '@/lib/utils';
-import type { Order as Invoice, OrderItem as InvoiceItem } from '@/services/salesService';
+import type { Order as Invoice, OrderItem as InvoiceItem } from '@/types';
 
 interface PrintableInvoiceProps {
     invoice: Invoice;
@@ -265,7 +265,7 @@ function MinimalTemplate({ invoice }: { invoice: Invoice }) {
                 <div className="text-right">
                     <p className="text-8xl font-black text-gray-900 opacity-[0.03] absolute top-0 right-0 pointer-events-none">INVOICE</p>
                     <p className="text-sm font-black text-gray-900">FACT-{invoice.order_number}</p>
-                    <p className="text-xs font-bold text-gray-400 uppercase tracking-widest">{invoice.date_issued ? new Date(invoice.date_issued).toLocaleDateString('fr-FR') : '-'}</p>
+                    <p className="text-xs font-bold text-gray-400 uppercase tracking-widest">{invoice.date_created ? new Date(invoice.date_created).toLocaleDateString('fr-FR') : '-'}</p>
                 </div>
             </div>
 

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import inventoryService from '@/services/inventoryService';
+import salesService from '@/services/salesService';
 import { Card, CardContent } from "@/components/ui/card";
 import {
   Table,
@@ -217,7 +218,7 @@ export function StockMovementsPage() {
 
   const { data: pointsOfSale } = useQuery({
     queryKey: ['points-of-sale'],
-    queryFn: () => inventoryService.getPointsOfSale(),
+    queryFn: () => salesService.getPointsOfSale(),
   });
 
   const createMovementMutation = useMutation({

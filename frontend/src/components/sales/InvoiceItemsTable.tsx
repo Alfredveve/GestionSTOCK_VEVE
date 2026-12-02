@@ -7,7 +7,7 @@ import {
     TableRow
 } from "@/components/ui/table";
 import { formatCurrency } from '@/lib/utils';
-import type { OrderItem as InvoiceItem } from '@/services/salesService';
+import type { OrderItem as InvoiceItem } from '@/types';
 
 interface InvoiceItemsTableProps {
     items: InvoiceItem[];

@@ -1,6 +1,6 @@
 import { Separator } from "@/components/ui/separator";
 import { formatCurrency } from '@/lib/utils';
-import type { Order as Invoice } from '@/services/salesService';
+import type { Order as Invoice } from '@/types';
 
 interface InvoiceSummaryProps {
     invoice: Invoice;
@@ -8,8 +8,6 @@ interface InvoiceSummaryProps {
 
 export function InvoiceSummary({ invoice }: InvoiceSummaryProps) {
     const subtotal = Number(invoice.subtotal || 0);
-    const taxAmount = Number(invoice.tax_amount || 0);
-    const taxRate = invoice.tax_rate || 18;
     const discount = Number(invoice.discount || 0);
     const totalAmount = Number(invoice.total_amount || 0);
     const amountPaid = Number(invoice.amount_paid || 0);
@@ -24,13 +22,6 @@ export function InvoiceSummary({ invoice }: InvoiceSummaryProps) {
                     <div className="flex justify-between items-center text-sm text-muted-foreground">
                         <span>Sous-total</span>
                         <span className="font-medium">{formatCurrency(subtotal)}</span>
-                    </div>
-                )}
-
-                {taxAmount > 0 && (
-                    <div className="flex justify-between items-center text-sm text-muted-foreground">
-                        <span>TVA ({taxRate}%)</span>
-                        <span className="font-medium">{formatCurrency(taxAmount)}</span>
                     </div>
                 )}
 

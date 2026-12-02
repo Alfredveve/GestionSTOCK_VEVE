@@ -2,10 +2,10 @@ import { screen, waitFor } from '@testing-library/react';
 import { render } from '@/tests/test-utils';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { ProfitReport } from './ProfitReport';
-import inventoryService from '@/services/inventoryService';
+import financeService from '@/services/financeService';
 
 // Mock the service
-vi.mock('@/services/inventoryService', () => ({
+vi.mock('@/services/financeService', () => ({
   default: {
     getProfitReports: vi.fn(),
   },
@@ -66,13 +66,13 @@ describe('ProfitReport', () => {
   });
 
   it('should render loading state', () => {
-    (inventoryService.getProfitReports as any).mockReturnValue(new Promise(() => {}));
+    (financeService.getProfitReports as any).mockReturnValue(new Promise(() => {}));
     render(<ProfitReport />);
     expect(screen.getByText('Calcul des rapports en cours...')).toBeInTheDocument();
   });
 
   it('should render analytics card and summary', async () => {
-    (inventoryService.getProfitReports as any).mockResolvedValue(mockReportData);
+    (financeService.getProfitReports as any).mockResolvedValue(mockReportData);
     render(<ProfitReport />);
 
     await waitFor(() => {
@@ -85,13 +85,13 @@ describe('ProfitReport', () => {
   });
 
   it('should verify chart rendering', async () => {
-    (inventoryService.getProfitReports as any).mockResolvedValue(mockReportData);
+    (financeService.getProfitReports as any).mockResolvedValue(mockReportData);
     render(<ProfitReport />);
     await waitFor(() => expect(screen.getByTestId('recharts-container')).toBeInTheDocument());
   });
 
   it('should render reports table with correct data', async () => {
-    (inventoryService.getProfitReports as any).mockResolvedValue(mockReportData);
+    (financeService.getProfitReports as any).mockResolvedValue(mockReportData);
     render(<ProfitReport />);
 
     await waitFor(() => {
@@ -109,7 +109,7 @@ describe('ProfitReport', () => {
   });
 
   it('should display empty state message when no data', async () => {
-    (inventoryService.getProfitReports as any).mockResolvedValue(emptyReportData);
+    (financeService.getProfitReports as any).mockResolvedValue(emptyReportData);
     render(<ProfitReport />);
 
     await waitFor(() => {

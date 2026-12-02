@@ -23,6 +23,7 @@ import {
 import {Separator} from "@/components/ui/separator";
 import { formatCurrency } from '@/lib/formatters';
 import inventoryService from '@/services/inventoryService';
+import purchasesService from '@/services/purchasesService';
 import type {Product, Category, Supplier}
 from '@/types';
 
@@ -92,7 +93,7 @@ export function ProductForm({isOpen, onClose, product} : ProductFormProps) {
 
     const {data: suppliers} = useQuery({
         queryKey: ['suppliers'],
-        queryFn: () => inventoryService.getSuppliers()
+        queryFn: () => purchasesService.getSuppliers()
     });
 
     // Auto-calculate wholesale purchase price based on units_per_box

@@ -9,9 +9,7 @@ import inventoryService from '@/services/inventoryService';
 vi.mock('@/services/inventoryService', () => ({
   default: {
     getProducts: vi.fn(),
-    getClients: vi.fn(),
     getCategories: vi.fn(),
-    getPointsOfSale: vi.fn(),
   }
 }));
 
@@ -19,8 +17,9 @@ import salesService from '@/services/salesService';
 
 vi.mock('@/services/salesService', () => ({
   default: {
-    createInvoice: vi.fn(),
     createOrder: vi.fn(() => Promise.resolve({ id: 1 })),
+    getClients: vi.fn(),
+    getPointsOfSale: vi.fn(),
   }
 }));
 
@@ -65,13 +64,13 @@ describe('POS Component Deep Tests', () => {
         }
       ]
     });
-    (inventoryService.getClients as any).mockResolvedValue({ results: [] });
+    (salesService.getClients as any).mockResolvedValue({ results: [] });
     // IMPORTANT: Return empty categories initially to test loading or populated?
     // The component matches 'all' to TOUTES LES CATÉGORIES manually.
     (inventoryService.getCategories as any).mockResolvedValue({ results: [
       { id: 1, name: 'Cat 1' }, { id: 2, name: 'Cat 2' }
     ] });
-    (inventoryService.getPointsOfSale as any).mockResolvedValue({ results: [
+    (salesService.getPointsOfSale as any).mockResolvedValue({ results: [
        { id: 1, code: 'POS1' }, { id: 2, code: 'POS2' }
     ] });
   });
@@ -172,7 +171,7 @@ describe('POS Component Deep Tests', () => {
 
   it('should handle full checkout workflow', async () => {
     const clients = [{ id: 1, name: 'Client Test' }];
-    (inventoryService.getClients as any).mockResolvedValue({ results: clients });
+    (salesService.getClients as any).mockResolvedValue({ results: clients });
 
     render(<POS />, { wrapper });
     

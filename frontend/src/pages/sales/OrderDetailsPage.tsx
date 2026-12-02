@@ -3,7 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { motion } from 'framer-motion';
 import salesService from '@/services/salesService';
-import type { OrderItem } from '@/services/salesService';
+import type { OrderItem } from '@/types';
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 
@@ -444,7 +444,7 @@ export function OrderDetailsPage() {
                             <p className="text-xl font-black text-slate-900">
                                 {order.walk_in_name || order.client_name}
                             </p>
-                            <p className="text-sm font-medium text-slate-500">Référence Client: CL-{order.client_id || '---'}</p>
+                            <p className="text-sm font-medium text-slate-500">Référence Client: CL-{order.client || '---'}</p>
                         </div>
                     </div>
                     <div className="bg-slate-50 p-6 rounded-3xl space-y-3">

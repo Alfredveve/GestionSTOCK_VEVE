@@ -1,5 +1,5 @@
 import { formatCurrency } from '@/lib/utils';
-import type { Order as Invoice, OrderItem as InvoiceItem } from '@/services/salesService';
+import type { Order as Invoice, OrderItem as InvoiceItem } from '@/types';
 
 interface PrintableTicketProps {
     invoice: Invoice;
@@ -18,7 +18,7 @@ export function PrintableTicket({ invoice }: PrintableTicketProps) {
                     <div className="pt-2">--------------------------------</div>
                     <h3 className="font-black">TICKET DE VENTE</h3>
                     <p>N°: {invoice.order_number}</p>
-                    <p>Date: {invoice.date_issued ? new Date(invoice.date_issued).toLocaleDateString('fr-FR') : '-'}</p>
+                    <p>Date: {invoice.date_created ? new Date(invoice.date_created).toLocaleDateString('fr-FR') : '-'}</p>
                     <div>--------------------------------</div>
                 </div>
 

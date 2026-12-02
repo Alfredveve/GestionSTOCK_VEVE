@@ -13,6 +13,7 @@ import {
   Plus
 } from 'lucide-react';
 import inventoryService from '@/services/inventoryService';
+import salesService from '@/services/salesService';
 import type { PointOfSale } from '@/types';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -60,7 +61,7 @@ export function PointsOfSalePage() {
   // Fetch Points of Sale
   const { data: posData, isLoading, isError } = useQuery({
     queryKey: ['points-of-sale'],
-    queryFn: () => inventoryService.getPointsOfSale({ page_size: 100 }),
+    queryFn: () => salesService.getPointsOfSale({ page_size: 100 }),
   });
 
   // Fetch Users
@@ -79,7 +80,7 @@ export function PointsOfSalePage() {
 
   // Mutations
   const createMutation = useMutation({
-    mutationFn: inventoryService.createPointOfSale,
+    mutationFn: salesService.createPointOfSale,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['points-of-sale'] });
       setIsCreateModalOpen(false);
@@ -94,7 +95,7 @@ export function PointsOfSalePage() {
 
   const updateMutation = useMutation({
     mutationFn: ({ id, data }: { id: number; data: Partial<PointOfSale> }) => 
-      inventoryService.updatePointOfSale(id, data),
+      salesService.updatePointOfSale(id, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['points-of-sale'] });
       setIsEditModalOpen(false);
@@ -108,7 +109,7 @@ export function PointsOfSalePage() {
   });
 
   const deleteMutation = useMutation({
-    mutationFn: inventoryService.deletePointOfSale,
+    mutationFn: salesService.deletePointOfSale,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['points-of-sale'] });
       setIsDeleteModalOpen(false);

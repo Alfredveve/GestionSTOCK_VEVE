@@ -9,7 +9,7 @@ import {
   Tags,
   BarChart3
 } from 'lucide-react';
-import inventoryService from '@/services/inventoryService';
+import financeService from '@/services/financeService';
 import dashboardService from '@/services/dashboardService';
 import { Button } from "@/components/ui/button";
 import { 
@@ -43,7 +43,7 @@ export function FinancePage() {
 
   const { data: expenses, isLoading: isLoadingExpenses } = useQuery({
     queryKey: ['expenses', startDate, endDate],
-    queryFn: () => inventoryService.getExpenses({ start_date: startDate, end_date: endDate }),
+    queryFn: () => financeService.getExpenses({ start_date: startDate, end_date: endDate }),
   });
 
   const { data: stats } = useQuery({
@@ -54,7 +54,7 @@ export function FinancePage() {
   const handleExportExcel = async () => {
     try {
       setIsExporting('excel');
-      await inventoryService.exportExpensesExcel();
+      await financeService.exportExpensesExcel();
       toast.success("Registre des dépenses exporté (Excel)");
     } catch {
       toast.error("Erreur lors de l'exportation Excel");
@@ -66,7 +66,7 @@ export function FinancePage() {
   const handleExportPdf = async () => {
     try {
       setIsExporting('pdf');
-      await inventoryService.exportExpensesPdf();
+      await financeService.exportExpensesPdf();
       toast.success("État des dépenses exporté (PDF)");
     } catch {
       toast.error("Erreur lors de l'exportation PDF");

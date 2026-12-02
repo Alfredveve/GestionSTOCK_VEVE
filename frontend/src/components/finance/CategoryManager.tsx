@@ -8,7 +8,7 @@ import {
   AlertCircle
 } from 'lucide-react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import inventoryService from '@/services/inventoryService';
+import financeService from '@/services/financeService';
 import { Button } from "@/components/ui/button";
 import { 
   Card, 
@@ -53,11 +53,11 @@ export function CategoryManager() {
 
   const { data: categories, isLoading, isError } = useQuery({
     queryKey: ['expense-categories'],
-    queryFn: () => inventoryService.getExpenseCategories(),
+    queryFn: () => financeService.getExpenseCategories(),
   });
 
   const createMutation = useMutation({
-    mutationFn: (data: Partial<ExpenseCategory>) => inventoryService.createExpenseCategory(data),
+    mutationFn: (data: Partial<ExpenseCategory>) => financeService.createExpenseCategory(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['expense-categories'] });
       toast.success("Catégorie créée avec succès");
@@ -76,7 +76,7 @@ export function CategoryManager() {
 
   const updateMutation = useMutation({
     mutationFn: ({ id, data }: { id: number; data: Partial<ExpenseCategory> }) => 
-      inventoryService.updateExpenseCategory(id, data),
+      financeService.updateExpenseCategory(id, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['expense-categories'] });
       toast.success("Catégorie mise à jour avec succès");
@@ -89,7 +89,7 @@ export function CategoryManager() {
   });
 
   const deleteMutation = useMutation({
-    mutationFn: (id: number) => inventoryService.deleteExpenseCategory(id),
+    mutationFn: (id: number) => financeService.deleteExpenseCategory(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['expense-categories'] });
       toast.success("Catégorie supprimée");

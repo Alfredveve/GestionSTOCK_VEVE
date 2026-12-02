@@ -3,8 +3,6 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import inventoryService from '@/services/inventoryService';
 import salesService from '@/services/salesService';
-import financeService from '@/services/financeService';
-import type { Order } from '@/services/salesService';
 import type { Product } from '@/types';
 import { toast } from 'sonner';
 import { Loader2 } from 'lucide-react';
@@ -88,7 +86,7 @@ export function InvoiceForm() {
 
   const { data: existingInvoice, isLoading: isLoadingInvoice } = useQuery({
     queryKey: ['invoices', id],
-    queryFn: () => financeService.getInvoice(id!),
+    queryFn: () => salesService.getOrder(Number(id)),
     enabled: isEdit
   });
 
@@ -96,13 +94,13 @@ export function InvoiceForm() {
   useEffect(() => {
     if (existingInvoice && !itemsInitialized) {
       setTimeout(() => {
-        setSelectedClientId(existingInvoice.client.toString());
+        setSelectedClientId(existingInvoice.client?.toString() || '');
         setSelectedPosId(existingInvoice.point_of_sale?.toString() || '1');
-        setDateIssued(existingInvoice.date_issued);
-        setDateDue(existingInvoice.date_due);
-        setOrderType(existingInvoice.invoice_type === 'wholesale' ? 'wholesale' : 'retail');
+        setDateIssued((existingInvoice.date_created || '').split('T')[0]);
+        setDateDue((existingInvoice.date_delivery_expected || existingInvoice.date_created || '').split('T')[0]);
+        setOrderType(existingInvoice.order_type === 'wholesale' ? 'wholesale' : 'retail');
         setNotes(existingInvoice.notes || '');
-        setGlobalDiscount(Number(existingInvoice.discount_amount || 0));
+        setGlobalDiscount(Number(existingInvoice.discount || 0));
         
         const formItems: InvoiceFormItem[] = (existingInvoice.items || []).map(item => ({
           product: {
@@ -118,7 +116,7 @@ export function InvoiceForm() {
           } as unknown as Product,
           quantity: item.quantity,
           unit_price: Number(item.unit_price),
-          is_wholesale: item.is_wholesale
+          is_wholesale: item.is_wholesale ?? false
         }));
         setItems(formItems);
         setItemsInitialized(true);
@@ -245,7 +243,7 @@ export function InvoiceForm() {
          
          <InvoiceFormMeta 
             isEdit={isEdit}
-            invoiceNumber={existingInvoice?.invoice_number}
+            invoiceNumber={existingInvoice?.order_number}
             selectedPosId={selectedPosId}
             setSelectedPosId={setSelectedPosId}
             posData={posData}

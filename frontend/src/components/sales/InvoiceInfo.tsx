@@ -1,7 +1,7 @@
 import { Badge } from "@/components/ui/badge";
 import { Label } from "@/components/ui/label";
 import { User, Calendar, Activity, Clock } from 'lucide-react';
-import type { Order as Invoice } from '@/services/salesService';
+import type { Order as Invoice } from '@/types';
 
 interface InvoiceInfoProps {
     invoice: Invoice;

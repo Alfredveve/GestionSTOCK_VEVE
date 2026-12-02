@@ -20,7 +20,7 @@ import {
 } from "@/components/ui/select";
 import { toast } from 'sonner';
 import salesService from '@/services/salesService';
-import type { Order } from '@/services/salesService';
+import type { Order } from '@/types';
 import { formatCurrency } from '@/lib/utils';
 
 interface PaymentDialogProps {

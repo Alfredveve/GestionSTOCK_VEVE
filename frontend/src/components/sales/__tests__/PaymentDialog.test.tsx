@@ -2,28 +2,35 @@ import { render, screen } from '@testing-library/react';
 import { PaymentDialog } from '../PaymentDialog';
 import { describe, it, expect, vi } from 'vitest';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import type { Order } from '@/types';
 
 
 // Mock dependencies
-vi.mock('@/services/inventoryService', () => ({
+vi.mock('@/services/salesService', () => ({
     default: {
-        recordPayment: vi.fn().mockResolvedValue({}),
+        addPayment: vi.fn().mockResolvedValue({}),
     },
 }));
 
-const invoiceMock = {
+const invoiceMock: Order = {
     id: 1,
-    invoice_number: 'INV-001',
-    client_name: 'John Doe',
+    order_number: 'INV-001',
     client: 1,
-    invoice_type: 'retail' as const,
-    date_issued: '2023-01-01',
-    due_date: '2023-01-15',
-    total_amount: '100000',
-    paid_amount: '0',
-    balance: '100000',
-    status: 'unpaid' as const,
-    items: []
+    client_name: 'John Doe',
+    order_type: 'retail',
+    status: 'pending',
+    payment_status: 'unpaid',
+    date_created: '2023-01-01',
+    date_updated: '2023-01-01',
+    subtotal: 100000,
+    discount: 0,
+    total_amount: 100000,
+    amount_paid: 0,
+    stock_deducted: false,
+    notes: '',
+    created_by: 1,
+    point_of_sale: null,
+    items: [],
 };
 
 const createTestQueryClient = () => new QueryClient({

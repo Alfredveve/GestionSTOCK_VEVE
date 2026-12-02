@@ -21,7 +21,7 @@ import {
 import { toast } from 'sonner';
 import salesService from '@/services/salesService';
 import { formatCurrency } from '@/lib/utils';
-import type { Order } from '@/services/salesService';
+import type { Order } from '@/types';
 
 interface OrderPaymentDialogProps {
   open: boolean;

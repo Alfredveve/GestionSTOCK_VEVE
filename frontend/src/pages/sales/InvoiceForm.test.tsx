@@ -4,20 +4,22 @@ import { InvoiceForm } from './InvoiceForm';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { BrowserRouter } from 'react-router-dom';
 import inventoryService from '@/services/inventoryService';
+import salesService from '@/services/salesService';
 
 // Mock services
 vi.mock('@/services/inventoryService', () => ({
   default: {
     getProducts: vi.fn(),
-    getClients: vi.fn(),
   }
 }));
 
 vi.mock('@/services/salesService', () => ({
   default: {
-    createInvoice: vi.fn(),
-    updateInvoice: vi.fn(),
-    getInvoice: vi.fn(),
+    createOrder: vi.fn(),
+    updateOrder: vi.fn(),
+    getOrder: vi.fn(),
+    getClients: vi.fn(),
+    getPointsOfSale: vi.fn(() => Promise.resolve({ results: [] })),
   }
 }));
 
@@ -41,7 +43,7 @@ describe('InvoiceForm Component Tests', () => {
         { id: 1, name: 'Product A', selling_price: '500', current_stock: 50, sku: 'PA' }
       ]
     });
-    (inventoryService.getClients as any).mockResolvedValue({
+    (salesService.getClients as any).mockResolvedValue({
       results: [
         { id: 1, name: 'Client A' }
       ]

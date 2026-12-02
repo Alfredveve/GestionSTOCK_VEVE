@@ -9,7 +9,7 @@ import {
   DialogTitle, 
   DialogFooter 
 } from "@/components/ui/dialog";
-import inventoryService from '@/services/inventoryService';
+import financeService from '@/services/financeService';
 
 interface ExpenseFormProps {
   isOpen: boolean;
@@ -29,13 +29,13 @@ export function ExpenseForm({ isOpen, onClose }: ExpenseFormProps) {
   // Need categories for expenses
   const { data: categoriesData } = useQuery({
     queryKey: ['expense-categories'],
-    queryFn: () => inventoryService.getExpenseCategories(),
+    queryFn: () => financeService.getExpenseCategories(),
   });
 
   const categories = categoriesData?.results || (Array.isArray(categoriesData) ? categoriesData : []);
 
   const mutation = useMutation({
-    mutationFn: (data: { amount: string, category: string, description: string, date: string, reference: string }) => inventoryService.createExpense({
+    mutationFn: (data: { amount: string, category: string, description: string, date: string, reference: string }) => financeService.createExpense({
         amount: Number(data.amount),
         category: Number(data.category),
         description: data.description,

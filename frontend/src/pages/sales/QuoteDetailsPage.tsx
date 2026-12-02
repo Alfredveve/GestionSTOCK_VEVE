@@ -1,7 +1,7 @@
 import { useParams, useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { motion } from 'framer-motion';
-import inventoryService from '@/services/inventoryService';
+import salesService from '@/services/salesService';
 import type { QuoteItem } from '@/types';
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -58,12 +58,12 @@ export function QuoteDetailsPage() {
 
     const { data: quote, isLoading, error } = useQuery({
         queryKey: ['quote', id],
-        queryFn: () => inventoryService.getQuote(Number(id)),
+        queryFn: () => salesService.getQuote(Number(id)),
         enabled: !!id
     });
 
     const convertMutation = useMutation({
-        mutationFn: (id: number) => inventoryService.convertQuoteToInvoice(id),
+        mutationFn: (id: number) => salesService.convertQuoteToInvoice(id),
         onSuccess: (data) => {
             queryClient.invalidateQueries({ queryKey: ['quotes'] });
             queryClient.invalidateQueries({ queryKey: ['invoices'] });
@@ -88,7 +88,7 @@ export function QuoteDetailsPage() {
         if (!quote) return;
         try {
             toast.info("Génération du PDF...");
-            await inventoryService.exportQuotePdf(quote.id, quote.quote_number);
+            await salesService.exportQuotePdf(quote.id, quote.quote_number);
             toast.success("PDF téléchargé");
         } catch {
             toast.error("Erreur lors de l'export PDF");
@@ -337,7 +337,7 @@ export function QuoteDetailsPage() {
                             <motion.button 
                                 whileHover={{ scale: 1.02 }}
                                 whileTap={{ scale: 0.98 }}
-                                onClick={() => inventoryService.exportQuotesExcel()}
+                                onClick={() => salesService.exportQuotesExcel()}
                                 className="w-full flex items-center justify-between p-4 rounded-3xl bg-slate-50 border border-slate-100"
                             >
                                 <div className="flex items-center gap-3">

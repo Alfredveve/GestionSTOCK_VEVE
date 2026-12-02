@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, Printer, Download, Loader2 } from 'lucide-react';
+import { ArrowLeft, Printer, Download } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import type { Order as Invoice } from '@/services/salesService';
+import type { Order as Invoice } from '@/types';
 
 interface InvoiceHeaderProps {
     invoice: Invoice;

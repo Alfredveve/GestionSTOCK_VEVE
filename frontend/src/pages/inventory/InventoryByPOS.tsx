@@ -13,6 +13,7 @@ import {
   X
 } from 'lucide-react';
 import inventoryService from '@/services/inventoryService';
+import salesService from '@/services/salesService';
 import type { PointOfSale } from '@/types';
 import { cn } from '@/lib/utils';
 import { Card, CardContent } from "@/components/ui/card";
@@ -52,7 +53,7 @@ export function InventoryByPOS() {
   // Fetch POS list
   const { data: posData } = useQuery({
     queryKey: ['points-of-sale'],
-    queryFn: () => inventoryService.getPointsOfSale(),
+    queryFn: () => salesService.getPointsOfSale(),
   });
 
   // Fetch Inventory by POS

@@ -28,8 +28,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import salesService from '@/services/salesService';
-import type { Order } from '@/services/salesService';
-import inventoryService from '@/services/inventoryService';
+import type { Order } from '@/types';
 import { motion } from 'framer-motion';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
@@ -106,17 +105,17 @@ export function SalesDashboard() {
   // Fetch points of sale
   const { data: posData } = useQuery({
     queryKey: ['points-of-sale'],
-    queryFn: () => inventoryService.getPointsOfSale()
+    queryFn: () => salesService.getPointsOfSale()
   });
 
   // Calculate statistics from the "statsData" (full list)
   const stats: SalesStats = {
     total_sales: statsData?.results?.length || 0,
-    total_amount: statsData?.results?.reduce((sum: number, inv: Order) => sum + parseFloat(inv.total_amount || '0'), 0) || 0,
+    total_amount: statsData?.results?.reduce((sum: number, inv: Order) => sum + Number(inv.total_amount || 0), 0) || 0,
     pos_sales: statsData?.results?.filter((inv: Order) => inv.status === 'validated').length || 0,
     invoice_sales: statsData?.results?.filter((inv: Order) => inv.status !== 'validated').length || 0,
-    retail_amount: statsData?.results?.filter((inv: Order) => inv.order_type === 'retail').reduce((sum: number, inv: Order) => sum + parseFloat(inv.total_amount || '0'), 0) || 0,
-    wholesale_amount: statsData?.results?.filter((inv: Order) => inv.order_type === 'wholesale').reduce((sum: number, inv: Order) => sum + parseFloat(inv.total_amount || '0'), 0) || 0,
+    retail_amount: statsData?.results?.filter((inv: Order) => inv.order_type === 'retail').reduce((sum: number, inv: Order) => sum + Number(inv.total_amount || 0), 0) || 0,
+    wholesale_amount: statsData?.results?.filter((inv: Order) => inv.order_type === 'wholesale').reduce((sum: number, inv: Order) => sum + Number(inv.total_amount || 0), 0) || 0,
   };
 
 
@@ -475,7 +474,7 @@ export function SalesDashboard() {
                           </Badge>
                         </td>
                         <td className="hidden md:table-cell px-6 py-4">{getSourceIcon(invoice.status!)}</td>
-                        <td className="px-4 sm:px-6 py-4 text-sm font-black text-slate-900">{formatCurrency(parseFloat(invoice.total_amount!))}</td>
+                        <td className="px-4 sm:px-6 py-4 text-sm font-black text-slate-900">{formatCurrency(Number(invoice.total_amount))}</td>
                         <td className="px-4 sm:px-6 py-4 sticky right-0 bg-white group-hover:bg-slate-50/80 transition-colors">{getStatusBadge(invoice.status!)}</td>
                       </motion.tr>
                     ))}
@@ -492,7 +491,7 @@ export function SalesDashboard() {
               )}
 
               {/* Pagination */}
-              {listData?.count > pageSize && (
+              {(listData?.count ?? 0) > pageSize && listData && (
                  <div className="flex items-center justify-between px-6 py-4 border-t border-slate-100 bg-slate-50/30">
                    <div className="text-sm text-slate-500 font-medium">
                      Affichage de {Math.min(listData.count, (page - 1) * pageSize + 1)} à {Math.min(listData.count, page * pageSize)} sur {listData.count} résultats

@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import inventoryService from '@/services/inventoryService';
+import salesService from '@/services/salesService';
 import type { Product } from '@/types';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -60,7 +61,7 @@ export function QuoteForm() {
   const [quoteType, setQuoteType] = useState<'retail' | 'wholesale'>('retail');
   const [isSearchFocused, setIsSearchFocused] = useState(false);
 
-  const { data: clientsData } = useQuery({ queryKey: ['clients'], queryFn: () => inventoryService.getClients() });
+  const { data: clientsData } = useQuery({ queryKey: ['clients'], queryFn: () => salesService.getClients() });
   const { data: productsData } = useQuery({
     queryKey: ['products', productSearch],
     queryFn: () => inventoryService.getProducts({ search: productSearch, page_size: 20 }),
@@ -69,7 +70,7 @@ export function QuoteForm() {
 
   const { data: existingQuote } = useQuery({
     queryKey: ['quotes', id],
-    queryFn: () => inventoryService.getQuote(id!),
+    queryFn: () => salesService.getQuote(id!),
     enabled: isEdit
   });
 
@@ -104,7 +105,7 @@ export function QuoteForm() {
         items: items.map(item => ({ product: item.product.id, quantity: item.quantity, unit_price: item.unit_price, is_wholesale: item.is_wholesale, discount: item.discount })),
         notes: notes
       };
-      return isEdit ? inventoryService.updateQuote(parseInt(id!), payload) : inventoryService.createQuote(payload);
+      return isEdit ? salesService.updateQuote(parseInt(id!), payload) : salesService.createQuote(payload);
     },
     onSuccess: () => { toast.success("Succès"); queryClient.invalidateQueries({ queryKey: ['quotes'] }); navigate('/quotes'); },
     onError: (e: any) => toast.error(e.message || "Erreur")

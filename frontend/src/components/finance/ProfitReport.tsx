@@ -9,7 +9,7 @@ import {
   Legend
 } from 'recharts';
 import { useQuery } from '@tanstack/react-query';
-import inventoryService from '@/services/inventoryService';
+import financeService from '@/services/financeService';
 import { 
   Card, 
   CardContent, 
@@ -32,7 +32,7 @@ import { Calculator, TrendingUp, DollarSign, Loader2, BarChart3 } from 'lucide-r
 export function ProfitReport() {
   const { data: reports, isLoading } = useQuery({
     queryKey: ['profit-reports'],
-    queryFn: () => inventoryService.getProfitReports(),
+    queryFn: () => financeService.getProfitReports(),
   });
 
   // Prepare chart data from reports

@@ -63,7 +63,7 @@ export function POS() {
 
   const { data: posData } = useQuery({
     queryKey: ['points-of-sale'],
-    queryFn: () => inventoryService.getPointsOfSale(),
+    queryFn: () => salesService.getPointsOfSale(),
   });
 
   const { data: categoriesData } = useQuery({
@@ -83,7 +83,7 @@ export function POS() {
 
   const { data: clientsData } = useQuery({
     queryKey: ['clients'],
-    queryFn: () => inventoryService.getClients(),
+    queryFn: () => salesService.getClients(),
   });
 
   const addToCart = (product: Product, type: 'retail' | 'wholesale') => {

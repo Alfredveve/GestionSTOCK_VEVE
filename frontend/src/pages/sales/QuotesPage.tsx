@@ -1,7 +1,6 @@
 import { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import inventoryService from '@/services/inventoryService';
 import { Card, CardContent } from "@/components/ui/card";
 import {
   Table,
@@ -37,7 +36,7 @@ import {
 } from 'lucide-react';
 import { Input } from "@/components/ui/input";
 import type { Quote } from '@/types';
-import type { Order } from '@/services/salesService';
+import type { Order } from '@/types';
 import salesService from '@/services/salesService';
 import dashboardService from '@/services/dashboardService';
 import { toast } from 'sonner';
@@ -95,7 +94,7 @@ export function QuotesPage() {
 
   const { data: quotes, isLoading } = useQuery({
     queryKey: ['quotes', page, searchQuery, statusFilter, startDate, endDate],
-    queryFn: () => inventoryService.getQuotes({ 
+    queryFn: () => salesService.getQuotes({ 
       page, 
       search: searchQuery || undefined,
       status: statusFilter === 'all' ? undefined : statusFilter,
@@ -151,7 +150,7 @@ export function QuotesPage() {
   const handleExportExcel = async () => {
     try {
       setIsExporting('excel');
-      await inventoryService.exportQuotesExcel();
+      await salesService.exportQuotesExcel();
       toast.success("Registre des devis exporté (Excel)");
     } catch {
       toast.error("Erreur lors de l'exportation Excel");
@@ -163,7 +162,7 @@ export function QuotesPage() {
   const handleExportPdf = async () => {
     try {
       setIsExporting('pdf');
-      await inventoryService.exportQuotesPdf();
+      await salesService.exportQuotesPdf();
       toast.success("Journal des devis exporté (PDF)");
     } catch {
       toast.error("Erreur lors de l'exportation PDF");
@@ -173,7 +172,7 @@ export function QuotesPage() {
   };
 
   const convertMutation = useMutation({
-    mutationFn: (id: number) => inventoryService.convertQuoteToInvoice(id),
+    mutationFn: (id: number) => salesService.convertQuoteToInvoice(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['quotes'] });
       queryClient.invalidateQueries({ queryKey: ['invoices'] });
@@ -192,7 +191,7 @@ export function QuotesPage() {
   const handleConfirmDelete = async () => {
       try {
         if (selectedQuote) {
-             // await inventoryService.deleteQuote(selectedQuote.id); 
+             // await salesService.deleteQuote(selectedQuote.id); 
              // Service doesn't have deleteQuote. 
              toast.error("La suppression n'est pas encore activée pour les devis.");
         }
@@ -344,9 +343,9 @@ export function QuotesPage() {
                 {dashStats.pending_orders_count}
               </Badge>
             )}
-            {orders?.count > 0 && dashStats?.pending_orders_count === 0 && (
+            {(orders?.count ?? 0) > 0 && dashStats?.pending_orders_count === 0 && (
               <Badge variant="secondary" className="ml-2 bg-primary/10 text-primary border-none">
-                {orders.count}
+                {orders?.count}
               </Badge>
             )}
           </TabsTrigger>

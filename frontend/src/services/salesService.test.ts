@@ -29,7 +29,7 @@ describe('salesService', () => {
 
       const result = await salesService.createOrder(mockOrder);
 
-      expect(api.post).toHaveBeenCalledWith('invoices/', mockOrder);
+      expect(api.post).toHaveBeenCalledWith('orders/', mockOrder);
       expect(result).toEqual(mockResponse);
     });
   });
@@ -42,7 +42,7 @@ describe('salesService', () => {
       const params = { page: 1 };
       const result = await salesService.getOrders(params);
 
-      expect(api.get).toHaveBeenCalledWith('sales/', { params });
+      expect(api.get).toHaveBeenCalledWith('orders/', { params });
       expect(result).toEqual(mockOrders);
     });
   });

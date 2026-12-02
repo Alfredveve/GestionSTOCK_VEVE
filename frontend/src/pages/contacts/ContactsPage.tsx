@@ -15,7 +15,8 @@ import {
   Globe
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
-import inventoryService from '@/services/inventoryService';
+import purchasesService from '@/services/purchasesService';
+import salesService from '@/services/salesService';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
@@ -53,12 +54,12 @@ export function ContactsPage() {
 
   const { data: suppliersData, isLoading: isLoadingSuppliers } = useQuery({
     queryKey: ['suppliers'],
-    queryFn: () => inventoryService.getSuppliers(),
+    queryFn: () => purchasesService.getSuppliers(),
   });
 
   const { data: clientsData, isLoading: isLoadingClients } = useQuery({
     queryKey: ['clients'],
-    queryFn: () => inventoryService.getClients(),
+    queryFn: () => salesService.getClients(),
   });
 
   const suppliers = useMemo(() => suppliersData?.results || [], [suppliersData]);

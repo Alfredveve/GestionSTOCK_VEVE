@@ -222,8 +222,9 @@ export interface OrderItem {
   product_name?: string;
   product_sku?: string;
   quantity: number;
-  unit_price: number;
-  total_price?: number;
+  // DRF renvoie les décimaux sous forme de chaîne
+  unit_price: number | string;
+  total_price?: number | string;
   is_wholesale?: boolean;
   discount?: number;
 }
@@ -231,9 +232,13 @@ export interface OrderItem {
 export interface Order {
   id: number;
   order_number: string;
-  client: number;
+  client: number | null;
   client_name: string;
   order_type: 'retail' | 'wholesale';
+  // Champs en écriture seule côté API (envoyés à la création)
+  invoice_type?: 'retail' | 'wholesale';
+  date_issued?: string;
+  date_due?: string;
   status: string;
   payment_status: 'unpaid' | 'partial' | 'paid';
   date_created: string;
@@ -251,6 +256,7 @@ export interface Order {
   created_by: number;
   created_by_name?: string;
   point_of_sale: number | null;
+  pos_name?: string | null;
   point_of_sale_name?: string | null;
   items: OrderItem[];
 }
@@ -490,3 +496,16 @@ export interface DiscountAnalytics {
   by_point_of_sale?: DiscountAnalytics[];
 }
 
+
+export interface CommonQueryParams {
+  page?: number;
+  page_size?: number;
+  search?: string;
+  ordering?: string;
+  status?: string;
+  start_date?: string;
+  end_date?: string;
+  product?: number | string;
+  // Filtres dynamiques
+  [key: string]: string | number | boolean | undefined;
+}

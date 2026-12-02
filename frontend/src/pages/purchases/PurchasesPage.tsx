@@ -1,5 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import inventoryService from '@/services/inventoryService';
+import purchasesService from '@/services/purchasesService';
+import salesService from '@/services/salesService';
 import { Card, CardContent } from "@/components/ui/card";
 import {
   Table,
@@ -74,7 +76,7 @@ export function PurchasesPage() {
 
   const { data: receipts, isLoading, refetch } = useQuery({
     queryKey: ['receipts', page, searchQuery, statusFilter],
-    queryFn: () => inventoryService.getReceipts({ 
+    queryFn: () => purchasesService.getReceipts({ 
       page, 
       search: searchQuery || undefined,
       status: statusFilter === 'all' ? undefined : statusFilter
@@ -84,7 +86,7 @@ export function PurchasesPage() {
 
   const { data: suppliers } = useQuery({
     queryKey: ['suppliers'],
-    queryFn: () => inventoryService.getSuppliers(),
+    queryFn: () => purchasesService.getSuppliers(),
   });
 
   const { data: products } = useQuery({
@@ -94,11 +96,11 @@ export function PurchasesPage() {
 
   const { data: pointsOfSale } = useQuery({
     queryKey: ['points-of-sale'],
-    queryFn: () => inventoryService.getPointsOfSale(),
+    queryFn: () => salesService.getPointsOfSale(),
   });
 
   const createMutation = useMutation({
-    mutationFn: (data: ReceiptCreatePayload) => inventoryService.createReceipt(data),
+    mutationFn: (data: ReceiptCreatePayload) => purchasesService.createReceipt(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['receipts'] });
       toast.success('Le bon de réception a été créé avec succès.');
@@ -112,7 +114,7 @@ export function PurchasesPage() {
   });
 
   const updateMutation = useMutation({
-    mutationFn: ({ id, data }: { id: number; data: Partial<ReceiptCreatePayload> }) => inventoryService.updateReceipt(id, data),
+    mutationFn: ({ id, data }: { id: number; data: Partial<ReceiptCreatePayload> }) => purchasesService.updateReceipt(id, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['receipts'] });
       toast.success('Le bon de réception a été mis à jour avec succès.');
@@ -126,7 +128,7 @@ export function PurchasesPage() {
   });
 
   const deleteMutation = useMutation({
-    mutationFn: (id: number) => inventoryService.deleteReceipt(id),
+    mutationFn: (id: number) => purchasesService.deleteReceipt(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['receipts'] });
       toast.success('Le bon de réception a été supprimé avec succès.');
@@ -165,7 +167,7 @@ export function PurchasesPage() {
 
   const handleEdit = async (receipt: Receipt) => {
     try {
-      const fullReceipt = await inventoryService.getReceipt(receipt.id);
+      const fullReceipt = await purchasesService.getReceipt(receipt.id);
       setEditingReceiptId(receipt.id);
       setSelectedSupplier(fullReceipt.supplier.toString());
       setSelectedPOS(fullReceipt.point_of_sale?.toString() || '');
@@ -247,7 +249,7 @@ export function PurchasesPage() {
   const handleExportExcel = async () => {
     try {
       setIsExporting('excel');
-      await inventoryService.exportReceiptsExcel();
+      await purchasesService.exportReceiptsExcel();
       toast.success("Registre des achats exporté (Excel)");
     } catch {
       toast.error("Erreur lors de l'exportation Excel");
@@ -259,7 +261,7 @@ export function PurchasesPage() {
   const handleExportPdf = async () => {
     try {
       setIsExporting('pdf');
-      await inventoryService.exportReceiptsPdf();
+      await purchasesService.exportReceiptsPdf();
       toast.success("Journal des achats exporté (PDF)");
     } catch {
       toast.error("Erreur lors de l'exportation PDF");
