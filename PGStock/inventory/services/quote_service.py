@@ -8,10 +8,8 @@ Handles all quote-related business logic:
 - Quote expiration management
 """
 
-from decimal import Decimal
 from typing import Dict, Any, List, Optional
 from django.db import transaction
-from django.core.exceptions import ValidationError
 from django.contrib.auth.models import User
 from datetime import date, timedelta
 
@@ -55,7 +53,7 @@ class QuoteService(BaseService):
             ValidationError: If validation fails
             ServiceException: If business rules are violated
         """
-        from inventory.models import Quote, QuoteItem
+        from inventory.models import Quote
         
         # Validate inputs
         self.validate_required(client, "Client")

@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Loader2, KeyRound, ArrowRight, ArrowLeft, MailCheck } from 'lucide-react';
 import { useAuthStore } from '@/store/authStore';
 import { toast } from 'sonner';
+import { getApiErrorMessage } from '@/lib/utils';
 
 export function ForgotPassword() {
   const navigate = useNavigate();
@@ -22,8 +23,8 @@ export function ForgotPassword() {
       await resetPassword(identifier);
       setSubmitted(true);
       toast.success('Instructions de récupération envoyées.');
-    } catch (err: any) { // axios error
-      setError(err.response?.data?.message || 'Une erreur est survenue. Veuillez réessayer.');
+    } catch (err: unknown) {
+      setError(getApiErrorMessage(err) || 'Une erreur est survenue. Veuillez réessayer.');
       console.error(err);
     } finally {
       setLoading(false);

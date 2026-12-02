@@ -63,6 +63,8 @@ export function ThemeProvider({
   );
 }
 
+// Le hook vit à côté de son fournisseur de contexte ; le rechargement à chaud reste correct
+// eslint-disable-next-line react-refresh/only-export-components
 export const useTheme = () => {
   const context = useContext(ThemeProviderContext);
 

@@ -9,8 +9,9 @@ import {
   DialogTitle, 
   DialogFooter 
 } from "@/components/ui/dialog";
-import purchasesService from '@/services/purchasesService';
-import salesService from '@/services/salesService';
+import purchasesService, { type SupplierCreatePayload } from '@/services/purchasesService';
+import type { Client, Supplier } from '@/types';
+import salesService, { type ClientCreatePayload } from '@/services/salesService';
 
 interface ContactFormProps {
   isOpen: boolean;
@@ -32,7 +33,7 @@ export function ContactForm({ isOpen, onClose, type }: ContactFormProps) {
   });
 
   const mutation = useMutation({
-    mutationFn: (data: any): Promise<any> => 
+    mutationFn: (data: ClientCreatePayload & SupplierCreatePayload): Promise<Client | Supplier> => 
       type === 'clients' 
         ? salesService.createClient(data) 
         : purchasesService.createSupplier(data),

@@ -130,7 +130,7 @@ export function ReportsPage() {
                     <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{fontSize: 11, fill: 'hsl(var(--muted-foreground))'}} height={50} />
                     <YAxis axisLine={false} tickLine={false} tick={{fontSize: 11, fill: 'hsl(var(--muted-foreground))'}} width={60} />
                     <Tooltip 
-                      formatter={(value: any) => formatCurrency(Number(value || 0))}
+                      formatter={(value) => formatCurrency(Number(value || 0))}
                       contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 10px 15px -3px rgba(0,0,0,0.1)' }}
                     />
                     <Bar dataKey="revenue" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
@@ -157,12 +157,12 @@ export function ReportsPage() {
                 <ResponsiveContainer width="100%" height={300}>
                   <PieChart>
                     <Pie data={categoryData} cx="50%" cy="50%" innerRadius={60} outerRadius={80} paddingAngle={5} dataKey="value" animationBegin={0} animationDuration={800}>
-                      {categoryData.map((_: any, index: number) => (
+                      {categoryData.map((_entry: { name: string; value: number }, index: number) => (
                         <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
                       ))}
                     </Pie>
                     <Tooltip 
-                      formatter={(value: any) => formatCurrency(Number(value || 0))}
+                      formatter={(value) => formatCurrency(Number(value || 0))}
                       contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 10px 15px -3px rgba(0,0,0,0.1)' }}
                     />
                   </PieChart>
@@ -191,7 +191,7 @@ export function ReportsPage() {
                   <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{fontSize: 11, fill: 'hsl(var(--muted-foreground))'}} height={50} />
                   <YAxis axisLine={false} tickLine={false} tick={{fontSize: 11, fill: 'hsl(var(--muted-foreground))'}} width={60} />
                   <Tooltip 
-                    formatter={(value: any) => [`${value} commandes`, 'Commandes']}
+                    formatter={(value) => [`${value} commandes`, 'Commandes']}
                     contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 10px 15px -3px rgba(0,0,0,0.1)' }}
                   />
                   <Line type="monotone" dataKey="orders" stroke="hsl(var(--primary))" strokeWidth={3} dot={{ strokeWidth: 2, r: 4 }} activeDot={{ r: 6, strokeWidth: 0 }} />
@@ -222,7 +222,7 @@ export function ReportsPage() {
                   <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{fontSize: 11, fill: 'hsl(var(--muted-foreground))'}} height={50} />
                   <YAxis axisLine={false} tickLine={false} tick={{fontSize: 11, fill: 'hsl(var(--muted-foreground))'}} width={60} />
                   <Tooltip 
-                    formatter={(value: any) => formatCurrency(Number(value || 0))}
+                    formatter={(value) => formatCurrency(Number(value || 0))}
                     contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 10px 15px -3px rgba(0,0,0,0.1)' }}
                   />
                   <Area type="monotone" dataKey="revenue" stroke="hsl(var(--primary))" fillOpacity={1} fill="url(#colorRevenue)" strokeWidth={3} />

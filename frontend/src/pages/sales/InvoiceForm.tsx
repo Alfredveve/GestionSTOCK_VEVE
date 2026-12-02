@@ -1,9 +1,9 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useMemo } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import inventoryService from '@/services/inventoryService';
 import salesService from '@/services/salesService';
-import type { Product } from '@/types';
+import type { Order, Product } from '@/types';
 import { toast } from 'sonner';
 import { Loader2 } from 'lucide-react';
 import { useAuthStore } from '@/store/authStore';
@@ -61,7 +61,7 @@ export function InvoiceForm() {
 
   const [productSearch, setProductSearch] = useState('');
   const [posIdInitialized, setPosIdInitialized] = useState(false);
-  const [itemsInitialized, setItemsInitialized] = useState(false);
+  const [loadedInvoiceId, setLoadedInvoiceId] = useState<number | null>(null);
 
   // -- Queries --
   const { data: clientsData } = useQuery({
@@ -90,48 +90,40 @@ export function InvoiceForm() {
     enabled: isEdit
   });
 
-  // -- Effects --
-  useEffect(() => {
-    if (existingInvoice && !itemsInitialized) {
-      setTimeout(() => {
-        setSelectedClientId(existingInvoice.client?.toString() || '');
-        setSelectedPosId(existingInvoice.point_of_sale?.toString() || '1');
-        setDateIssued((existingInvoice.date_created || '').split('T')[0]);
-        setDateDue((existingInvoice.date_delivery_expected || existingInvoice.date_created || '').split('T')[0]);
-        setOrderType(existingInvoice.order_type === 'wholesale' ? 'wholesale' : 'retail');
-        setNotes(existingInvoice.notes || '');
-        setGlobalDiscount(Number(existingInvoice.discount || 0));
-        
-        const formItems: InvoiceFormItem[] = (existingInvoice.items || []).map(item => ({
-          product: {
-            id: item.product,
-            name: item.product_name,
-            sku: item.product_sku,
-            selling_price: item.unit_price.toString(),
-            wholesale_selling_price: item.unit_price.toString(),
-            current_stock: 0,
-            image: null,
-            category: 0,
-            category_name: '',
-          } as unknown as Product,
-          quantity: item.quantity,
-          unit_price: Number(item.unit_price),
-          is_wholesale: item.is_wholesale ?? false
-        }));
-        setItems(formItems);
-        setItemsInitialized(true);
-      }, 0);
-    }
-  }, [existingInvoice, itemsInitialized]);
+  // -- Chargement de la commande en édition (ajustement d'état pendant le rendu) --
+  if (existingInvoice && loadedInvoiceId !== existingInvoice.id) {
+    setLoadedInvoiceId(existingInvoice.id);
+    setSelectedClientId(existingInvoice.client?.toString() || '');
+    setSelectedPosId(existingInvoice.point_of_sale?.toString() || '1');
+    setDateIssued((existingInvoice.date_created || '').split('T')[0]);
+    setDateDue((existingInvoice.date_delivery_expected || existingInvoice.date_created || '').split('T')[0]);
+    setOrderType(existingInvoice.order_type === 'wholesale' ? 'wholesale' : 'retail');
+    setNotes(existingInvoice.notes || '');
+    setGlobalDiscount(Number(existingInvoice.discount || 0));
+    setItems((existingInvoice.items || []).map(item => ({
+      product: {
+        id: item.product,
+        name: item.product_name,
+        sku: item.product_sku,
+        selling_price: item.unit_price.toString(),
+        wholesale_selling_price: item.unit_price.toString(),
+        current_stock: 0,
+        image: null,
+        category: 0,
+        category_name: '',
+      } as unknown as Product,
+      quantity: item.quantity,
+      unit_price: Number(item.unit_price),
+      is_wholesale: item.is_wholesale ?? false
+    })));
+  }
 
-  useEffect(() => {
-    if (user?.point_of_sale?.id && !isEdit && !posIdInitialized) {
-      setTimeout(() => {
-        setSelectedPosId(user.point_of_sale.id.toString());
-        setPosIdInitialized(true);
-      }, 0);
-    }
-  }, [user, isEdit, posIdInitialized]);
+  // Point de vente par défaut : celui de l'utilisateur connecté (nouvelle facture)
+  const userPosId = user?.point_of_sale?.id;
+  if (userPosId && !isEdit && !posIdInitialized) {
+    setSelectedPosId(userPosId.toString());
+    setPosIdInitialized(true);
+  }
 
   // -- Mutations --
   const createInvoiceMutation = useMutation({
@@ -140,7 +132,7 @@ export function InvoiceForm() {
       if (!selectedPosId) throw new Error("Veuillez sélectionner un point de vente.");
       if (items.length === 0) throw new Error("Veuillez ajouter des articles.");
 
-      const payload: any = {
+      const payload: Partial<Order> = {
         client: parseInt(selectedClientId),
         invoice_type: invoiceType,
         status: status,
@@ -199,7 +191,7 @@ export function InvoiceForm() {
     setItems(prev => prev.filter((_, i) => i !== index));
   };
 
-  const updateItem = (index: number, field: keyof InvoiceFormItem, value: any) => {
+  const updateItem = <K extends keyof InvoiceFormItem>(index: number, field: K, value: InvoiceFormItem[K]) => {
     setItems(prev => prev.map((item, i) => {
       if (i !== index) return item;
       return { ...item, [field]: value };

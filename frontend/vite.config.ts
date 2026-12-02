@@ -1,5 +1,4 @@
-/// <reference types="vitest" />
-import { defineConfig } from 'vitest/config'
+import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import path from 'path'
 import { VitePWA } from 'vite-plugin-pwa'
@@ -20,11 +19,6 @@ export default defineConfig({
         alias: {
             "@": path.resolve(__dirname, "./src")
         }
-    },
-    test: {
-        globals: true,
-        environment: 'jsdom',
-        setupFiles: './src/tests/setup.ts',
     },
     server: {
         proxy: {

@@ -38,7 +38,7 @@ export function ChangePasswordModal({ isOpen, onClose }: ChangePasswordModalProp
       await new Promise(resolve => setTimeout(resolve, 1500));
       toast.success('Mot de passe modifié avec succès');
       handleClose();
-    } catch (error) {
+    } catch {
       toast.error('Erreur lors de la modification du mot de passe');
     } finally {
       setIsLoading(false);

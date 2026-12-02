@@ -13,13 +13,12 @@ from datetime import datetime
 from decimal import Decimal, ROUND_HALF_UP
 from typing import Optional, Dict, Any, List
 from django.db import transaction, IntegrityError
-from django.core.exceptions import ValidationError
 from django.contrib.auth.models import User
 
 from .base import BaseService, ServiceException
 from .stock_service import StockService
 from ..models import (
-    Invoice, InvoiceItem, Client, Product, PointOfSale, Quote
+    Invoice, InvoiceItem, Client, PointOfSale, Quote
 )
 
 

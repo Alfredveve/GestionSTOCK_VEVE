@@ -1,6 +1,5 @@
 from django.core.management.base import BaseCommand
-from django.contrib.auth.models import User, Permission
-from django.contrib.contenttypes.models import ContentType
+from django.contrib.auth.models import User
 
 class Command(BaseCommand):
     help = 'Crée un super-utilisateur par défaut et répare les permissions si nécessaire'

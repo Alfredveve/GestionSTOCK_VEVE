@@ -14,7 +14,7 @@ from .serializers import (
     InventorySerializer, StockMovementSerializer, InvoiceSerializer,
     ReceiptSerializer, PaymentSerializer, ExpenseSerializer, MonthlyProfitReportSerializer,
     QuoteSerializer, ClientSerializer, PointOfSaleSerializer, ExpenseCategorySerializer,
-    SettingsSerializer, NotificationSerializer, UserSerializer, DiscountAnalyticsSerializer
+    SettingsSerializer, NotificationSerializer, UserSerializer
 )
 
 class UserViewSet(viewsets.ReadOnlyModelViewSet):
@@ -122,9 +122,8 @@ class SettingsViewSet(viewsets.ModelViewSet):
         except Exception as e:
             return Response({"success": False, "message": str(e)}, status=500)
 
-from django.db.models import F, Sum, Count, Case, When, Value, CharField, DecimalField
-from django.db.models.functions import TruncDate, Coalesce
-from django.db import models
+from django.db.models import F, Sum, Count, Value, DecimalField
+from django.db.models.functions import Coalesce
 
 class ClientViewSet(viewsets.ModelViewSet):
     queryset = Client.objects.all()
@@ -539,8 +538,6 @@ class InvoiceViewSet(viewsets.ModelViewSet):
     @action(detail=True, methods=['get'], renderer_classes=[PDFRenderer])
     def download_pdf(self, request, pk=None):
         invoice = self.get_object()
-        print(f"DEBUG: Downloading PDF for invoice {invoice.invoice_number}")
-        print(f"DEBUG: Invoice items count: {invoice.invoiceitem_set.count()}")
         from .pdf_utils import export_invoice_to_pdf
         return export_invoice_to_pdf(invoice)
 
@@ -618,11 +615,11 @@ class DashboardView(viewsets.ViewSet):
 
     def list(self, request):
         from django.utils import timezone
-        from django.db.models import Sum, Count, F
+        from django.db.models import Sum, F
         from sales.models import Order, OrderItem
         from django.db.models.functions import TruncDate
         from .models import Expense
-        from datetime import datetime, date, timedelta
+        from datetime import datetime, timedelta
         
         today = timezone.now().date()
         
@@ -839,20 +836,25 @@ class DashboardView(viewsets.ViewSet):
             .order_by('day')
         )
         
+        # Une seule requête agrégée au lieu de deux requêtes par jour
+        entry_types = {'entry', 'return', 'adjustment'}
+        exit_types = {'exit', 'defective', 'transfer'}
+        daily_totals = {}
+        for row in movements_stats:
+            entries, exits = daily_totals.get(row['day'], (0, 0))
+            if row['movement_type'] in entry_types:
+                entries += row['total_qty'] or 0
+            elif row['movement_type'] in exit_types:
+                exits += row['total_qty'] or 0
+            daily_totals[row['day']] = (entries, exits)
+
         stock_movement_evolution = []
         current_date_loop = movement_start
         
         while current_date_loop <= movement_end:
-            date_str = current_date_loop.strftime('%Y-%m-%d')
-            display_date = current_date_loop.strftime('%d %b')
-            
-            daily_moves = StockMovement.objects.filter(created_at__date=current_date_loop)
-            
-            in_qty = daily_moves.filter(movement_type__in=['entry', 'return', 'adjustment']).aggregate(t=Sum('quantity'))['t'] or 0
-            out_qty = daily_moves.filter(movement_type__in=['exit', 'defective', 'transfer']).aggregate(t=Sum('quantity'))['t'] or 0
-            
+            in_qty, out_qty = daily_totals.get(current_date_loop, (0, 0))
             stock_movement_evolution.append({
-                "name": display_date,
+                "name": current_date_loop.strftime('%d %b'),
                 "entries": in_qty,
                 "exits": out_qty
             })

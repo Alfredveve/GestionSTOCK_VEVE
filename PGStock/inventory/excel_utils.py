@@ -11,7 +11,6 @@ def export_to_excel(headers, data, title, filename_prefix="Export"):
     sys.modules['lxml'] = None
     
     try:
-        import openpyxl
         from openpyxl import Workbook
         from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
         from openpyxl.utils import get_column_letter

@@ -2,12 +2,11 @@ from rest_framework.test import APITestCase, APIClient
 from rest_framework_simplejwt.tokens import RefreshToken
 from django.contrib.auth.models import User
 from decimal import Decimal
-from datetime import date, timedelta
 from django.utils import timezone
 
 from .models import (
     Category, Supplier, Client, Product, PointOfSale, Inventory,
-    Invoice, InvoiceItem, Expense, ExpenseCategory
+    Expense, ExpenseCategory
 )
 from sales.models import Order, OrderItem
 

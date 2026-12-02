@@ -146,7 +146,7 @@ export function SettingsPage() {
                 {activeSegment === 'general' && settings && (
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div className="space-y-2"><Label>Nom</Label><Input value={settings.company_name} onChange={e => { setSettings({...settings, company_name: e.target.value}); }} className="h-12 rounded-xl font-bold" /></div>
-                    <div className="space-y-2"><Label>Devise</Label><select title="Sélectionner la devise" value={settings.currency} onChange={e => { setSettings({...settings, currency: e.target.value as any}); }} className="flex h-12 w-full rounded-xl bg-muted/30 px-3 font-bold border-none outline-none"><option value="GNF">GNF</option><option value="USD">USD</option></select></div>
+                    <div className="space-y-2"><Label>Devise</Label><select title="Sélectionner la devise" value={settings.currency} onChange={e => { setSettings({...settings, currency: e.target.value as Settings['currency']}); }} className="flex h-12 w-full rounded-xl bg-muted/30 px-3 font-bold border-none outline-none"><option value="GNF">GNF</option><option value="USD">USD</option></select></div>
                   </div>
                 )}
                 {activeSegment === 'sales' && settings && (

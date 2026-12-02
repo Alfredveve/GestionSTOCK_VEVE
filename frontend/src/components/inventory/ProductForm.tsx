@@ -1,4 +1,4 @@
-import {useState, useEffect} from 'react';
+import {useState} from 'react';
 import {useQueryClient, useMutation, useQuery} from '@tanstack/react-query';
 import {toast} from 'sonner';
 import {
@@ -24,8 +24,9 @@ import {Separator} from "@/components/ui/separator";
 import { formatCurrency } from '@/lib/formatters';
 import inventoryService from '@/services/inventoryService';
 import purchasesService from '@/services/purchasesService';
-import type {Product, Category, Supplier}
+import type {Product, ProductPayload, Category, Supplier}
 from '@/types';
+import { getApiErrorMessage } from '@/lib/utils';
 
 interface ProductFormProps {
     isOpen: boolean;
@@ -33,58 +34,49 @@ interface ProductFormProps {
     product?: Product; // For editing existing products
 }
 
+type ProductFormData = ReturnType<typeof buildFormData>;
+
+function buildFormData(product?: Product) {
+    return {
+        name: product?.name || '',
+        sku: product?.sku || '',
+        category: product?.category?.toString() || '',
+        supplier: product?.supplier?.toString() || '',
+        description: product?.description || '',
+        // Prix au détail
+        purchase_price: product?.purchase_price?.toString() || '',
+        selling_price: product?.selling_price?.toString() || '',
+        // Prix de gros
+        units_per_box: product?.units_per_box?.toString() || '1',
+        wholesale_purchase_price: product?.wholesale_purchase_price?.toString() || '',
+        wholesale_selling_price: product?.wholesale_selling_price?.toString() || '',
+        reorder_level: product?.reorder_level?.toString() || '5'
+    };
+}
+
+function computeAutoWholesalePrice(formData: ProductFormData): string | null {
+    const purchasePrice = parseFloat(formData.purchase_price) || 0;
+    const unitsPerBox = parseInt(formData.units_per_box) || 1;
+    const currentWholesalePrice = parseFloat(formData.wholesale_purchase_price) || 0;
+    if (purchasePrice > 0 && unitsPerBox > 1 && currentWholesalePrice === 0) {
+        return (purchasePrice * unitsPerBox).toFixed(2);
+    }
+    return null;
+}
+
 export function ProductForm({isOpen, onClose, product} : ProductFormProps) {
     const queryClient = useQueryClient();
     const isEditing = !!product;
 
-    const [formData, setFormData] = useState({
-        name: '',
-        sku: '',
-        category: '',
-        supplier: '',
-        description: '',
-        // Retail pricing
-        purchase_price: '',
-        selling_price: '',
-        // Wholesale pricing
-        units_per_box: '1',
-        wholesale_purchase_price: '',
-        wholesale_selling_price: '',
-        reorder_level: '5'
-    });
+    const [formData, setFormData] = useState(() => buildFormData(product));
 
-    // Load product data when editing
-    useEffect(() => {
-        if (product) {
-            setFormData({
-                name: product.name || '',
-                sku: product.sku || '',
-                category: product.category ?. toString() || '',
-                supplier: product.supplier ?. toString() || '',
-                description: product.description || '',
-                purchase_price: product.purchase_price ?. toString() || '',
-                selling_price: product.selling_price ?. toString() || '',
-                units_per_box: product.units_per_box ?. toString() || '1',
-                wholesale_purchase_price: product.wholesale_purchase_price ?. toString() || '',
-                wholesale_selling_price: product.wholesale_selling_price ?. toString() || '',
-                reorder_level: product.reorder_level ?. toString() || '5'
-            });
-        } else {
-            setFormData({
-                name: '',
-                sku: '',
-                category: '',
-                supplier: '',
-                description: '',
-                purchase_price: '',
-                selling_price: '',
-                units_per_box: '1',
-                wholesale_purchase_price: '',
-                wholesale_selling_price: '',
-                reorder_level: '5'
-            });
-        }
-    }, [product, isOpen]);
+    // Recharge le formulaire quand le produit édité change ou que la fenêtre se rouvre
+    // (ajustement d'état pendant le rendu plutôt que dans un effet)
+    const [syncedWith, setSyncedWith] = useState({ product, isOpen });
+    if (syncedWith.product !== product || syncedWith.isOpen !== isOpen) {
+        setSyncedWith({ product, isOpen });
+        setFormData(buildFormData(product));
+    }
 
     const {data: categories} = useQuery({
         queryKey: ['categories'],
@@ -96,24 +88,15 @@ export function ProductForm({isOpen, onClose, product} : ProductFormProps) {
         queryFn: () => purchasesService.getSuppliers()
     });
 
-    // Auto-calculate wholesale purchase price based on units_per_box
-    // We use a restricted check to avoid cascading renders
-    useEffect(() => {
-        const purchasePrice = parseFloat(formData.purchase_price) || 0;
-        const unitsPerBox = parseInt(formData.units_per_box) || 1;
-        const currentWholesalePrice = parseFloat(formData.wholesale_purchase_price) || 0;
-
-        if (purchasePrice > 0 && unitsPerBox > 1 && currentWholesalePrice === 0) {
-            const calculatedWholesalePrice = purchasePrice * unitsPerBox;
-            setFormData(prev => ({
-                ...prev,
-                wholesale_purchase_price: calculatedWholesalePrice.toFixed(2)
-            }));
-        }
-    }, [formData.purchase_price, formData.units_per_box, formData.wholesale_purchase_price]);
+    // Calcule automatiquement le prix d'achat en gros (prix unitaire x unités par colis)
+    // tant qu'il n'a pas été saisi
+    const autoWholesalePrice = computeAutoWholesalePrice(formData);
+    if (autoWholesalePrice !== null) {
+        setFormData(prev => ({ ...prev, wholesale_purchase_price: autoWholesalePrice }));
+    }
 
     const mutation = useMutation({
-        mutationFn: (productData : Partial<Product> | any) => {
+        mutationFn: (productData: ProductPayload) => {
             if (isEditing && product) {
                 return inventoryService.updateProduct(product.id, productData);
             }
@@ -125,9 +108,9 @@ export function ProductForm({isOpen, onClose, product} : ProductFormProps) {
             toast.success(isEditing ? "Produit mis à jour avec succès" : "Produit créé avec succès");
             onClose();
         },
-        onError: (error : any) => {
+        onError: (error: unknown) => {
             console.error('Mutation error:', error);
-            const errorMessage = error.response?.data?.error || error.response?.data?.detail || "Une erreur est survenue lors de l'enregistrement";
+            const errorMessage = getApiErrorMessage(error) || "Une erreur est survenue lors de l'enregistrement";
             toast.error(errorMessage);
         }
     });

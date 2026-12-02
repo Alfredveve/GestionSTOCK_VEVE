@@ -8,7 +8,6 @@ Handles all order-related business logic:
 - Order cancellation
 """
 
-from decimal import Decimal
 from typing import Dict, Any, List, Optional
 from django.db import transaction
 from django.core.exceptions import ValidationError
@@ -66,7 +65,7 @@ class OrderService(BaseService):
             ServiceException: If business rules are violated
         """
         # Import here to avoid circular imports
-        from sales.models import Order, OrderItem
+        from sales.models import Order
         
         # Validate inputs
         self.validate_required(client, "Client")

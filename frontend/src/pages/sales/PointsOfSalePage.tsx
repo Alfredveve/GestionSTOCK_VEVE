@@ -38,6 +38,7 @@ import {
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { toast } from 'sonner';
+import { getApiErrorMessage, getErrorText } from '@/lib/utils';
 
 export function PointsOfSalePage() {
   const queryClient = useQueryClient();
@@ -87,8 +88,8 @@ export function PointsOfSalePage() {
       resetForm();
       toast.success('Point de vente créé avec succès');
     },
-    onError: (err: any) => {
-      const errorMsg = err.response?.data?.detail || err.message || 'Erreur lors de la création du point de vente';
+    onError: (err: unknown) => {
+      const errorMsg = getApiErrorMessage(err) || getErrorText(err) || 'Erreur lors de la création du point de vente';
       toast.error(errorMsg);
     }
   });
@@ -102,8 +103,8 @@ export function PointsOfSalePage() {
       resetForm();
       toast.success('Point de vente mis à jour avec succès');
     },
-    onError: (err: any) => {
-      const errorMsg = err.response?.data?.detail || err.message || 'Erreur lors de la mise à jour du point de vente';
+    onError: (err: unknown) => {
+      const errorMsg = getApiErrorMessage(err) || getErrorText(err) || 'Erreur lors de la mise à jour du point de vente';
       toast.error(errorMsg);
     }
   });

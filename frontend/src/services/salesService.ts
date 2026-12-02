@@ -51,7 +51,7 @@ const salesService = {
     return response.data;
   },
 
-  addPayment: async (id: number, amount: number, paymentMethod: string): Promise<any> => {
+  addPayment: async (id: number, amount: number, paymentMethod: string): Promise<unknown> => {
     const response = await api.post(`orders/${id}/add_payment/`, { amount, payment_method: paymentMethod });
     return response.data;
   },

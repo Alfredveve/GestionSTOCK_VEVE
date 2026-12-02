@@ -1,7 +1,6 @@
 from django.contrib.auth.models import User
 from rest_framework import serializers
 from .models import Category, Supplier, Product, Inventory, StockMovement, Client, PointOfSale, Settings, Notification
-from django.db.models import Sum
 
 class SettingsSerializer(serializers.ModelSerializer):
     class Meta:

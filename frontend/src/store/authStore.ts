@@ -1,14 +1,26 @@
 import { create } from 'zustand';
 import api from '@/services/api';
+import type { AuthUser } from '@/types';
+
+export interface LoginCredentials {
+  username: string;
+  password: string;
+}
+
+export interface RegisterData {
+  username: string;
+  email: string;
+  password: string;
+}
 
 interface AuthState {
   isAuthenticated: boolean;
-  user: any | null;
-  login: (credentials: any) => Promise<void>;
-  register: (data: any) => Promise<void>;
+  user: AuthUser | null;
+  login: (credentials: LoginCredentials) => Promise<void>;
+  register: (data: RegisterData) => Promise<void>;
   resetPassword: (email: string) => Promise<void>;
   logout: () => void;
-  checkAuth: () => void;
+  checkAuth: () => Promise<void>;
 }
 
 export const useAuthStore = create<AuthState>((set) => ({
@@ -41,7 +53,7 @@ export const useAuthStore = create<AuthState>((set) => ({
         try {
             const userResponse = await api.get('users/me/');
             set({ isAuthenticated: true, user: userResponse.data });
-        } catch (e) {
+        } catch {
             localStorage.removeItem('access_token');
             localStorage.removeItem('refresh_token');
             set({ isAuthenticated: false, user: null });

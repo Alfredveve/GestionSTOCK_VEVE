@@ -25,6 +25,8 @@ class OrderItemSerializer(serializers.ModelSerializer):
 class OrderSerializer(serializers.ModelSerializer):
     items = OrderItemSerializer(many=True)
     client_name = serializers.CharField(source='client.name', read_only=True)
+    client_address = serializers.CharField(source='client.address', read_only=True, default='')
+    client_phone = serializers.CharField(source='client.phone', read_only=True, default='')
     pos_name = serializers.CharField(source='point_of_sale.name', read_only=True, allow_null=True)
     created_by_name = serializers.CharField(source='created_by.username', read_only=True)
     invoice_type = serializers.CharField(write_only=True, required=False)
@@ -36,7 +38,7 @@ class OrderSerializer(serializers.ModelSerializer):
         model = Order
         fields = [
             'id', 'order_number', 
-            'client', 'client_name',
+            'client', 'client_name', 'client_address', 'client_phone',
             'point_of_sale', 'pos_name',
             'order_type', 'invoice_type', 'status', 'payment_status',
             'date_created', 'date_delivery_expected',

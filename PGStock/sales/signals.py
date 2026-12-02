@@ -14,6 +14,9 @@ from django.db import transaction
 
 from sales.models import Order
 from inventory.services import NotificationService, OrderService
+import logging
+
+logger = logging.getLogger(__name__)
 
 
 # Initialize services
@@ -75,7 +78,7 @@ def handle_order_status_change(sender, instance, created, **kwargs):
                     order_service.deduct_stock(instance, instance.created_by)
             except Exception as e:
                 # Log error but don't fail the save
-                print(f"Error deducting stock for order {instance.order_number}: {e}")
+                logger.exception("Erreur de déduction du stock pour la commande %s : %s", instance.order_number, e)
         
         elif new_status == 'cancelled' and instance.stock_deducted:
             # Restore stock when cancelling
@@ -84,7 +87,7 @@ def handle_order_status_change(sender, instance, created, **kwargs):
                     order_service.restore_stock(instance, instance.created_by)
             except Exception as e:
                 # Log error but don't fail the save
-                print(f"Error restoring stock for order {instance.order_number}: {e}")
+                logger.exception("Erreur de restauration du stock pour la commande %s : %s", instance.order_number, e)
         
         # Clean up temporary attribute
         if hasattr(instance, '_old_status'):

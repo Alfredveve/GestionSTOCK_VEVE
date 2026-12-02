@@ -8,14 +8,13 @@ Demonstrates testability of the service architecture.
 from decimal import Decimal
 from django.test import TestCase
 from django.contrib.auth.models import User
-from django.core.exceptions import ValidationError
 
 from inventory.models import (
-    Product, Category, Supplier, Client, PointOfSale, 
-    Inventory, Invoice, Receipt
+    Product, Category, Client, PointOfSale, Inventory, 
+    Invoice
 )
 from inventory.services import (
-    StockService, InvoiceService, ReceiptService, PaymentService
+    StockService, InvoiceService, PaymentService
 )
 from inventory.services.base import ServiceException
 

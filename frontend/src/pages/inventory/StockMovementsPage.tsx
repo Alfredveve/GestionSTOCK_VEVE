@@ -58,6 +58,7 @@ import {
   SelectValue 
 } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
+import type { CommonQueryParams } from '@/types';
 import { toast } from 'sonner';
 import {
   DropdownMenu,
@@ -174,7 +175,7 @@ export function StockMovementsPage() {
   const { data: movements, isLoading: isLoadingMovements, refetch: refetchMovements } = useQuery({
     queryKey: ['stock-movements', historyPage, filterType, searchQuery, dateFilterMode, singleDate, startDate, endDate],
     queryFn: () => {
-      const params: any = { 
+      const params: CommonQueryParams = { 
         page: historyPage, 
         movement_type: filterType === 'all' ? undefined : filterType,
         search: searchQuery || undefined

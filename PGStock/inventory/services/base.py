@@ -8,15 +8,13 @@ Provides common functionality for all services:
 """
 
 import logging
-from typing import Any, Dict, Optional
+from typing import Any
 from django.core.exceptions import ValidationError
-from django.db import transaction
 from decimal import Decimal
 
 
 class ServiceException(Exception):
     """Custom exception for service layer errors"""
-    pass
 
 
 class BaseService:

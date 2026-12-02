@@ -54,6 +54,7 @@ import { Label } from "@/components/ui/label";
 import { toast } from 'sonner';
 import { Trash2 } from 'lucide-react';
 import { formatCurrency } from '@/lib/formatters';
+import { getApiErrorMessage, getErrorText } from '@/lib/utils';
 
 
 export function PurchasesPage() {
@@ -107,9 +108,9 @@ export function PurchasesPage() {
       setIsModalOpen(false);
       resetForm();
     },
-    onError: (error: any) => {
+    onError: (error: unknown) => {
       console.error(error);
-      toast.error('Erreur lors de la création du bon : ' + (error.response?.data?.error || error.message));
+      toast.error('Erreur lors de la création du bon : ' + (getApiErrorMessage(error) || getErrorText(error)));
     }
   });
 
@@ -121,9 +122,9 @@ export function PurchasesPage() {
       setIsModalOpen(false);
       resetForm();
     },
-    onError: (error: any) => {
+    onError: (error: unknown) => {
       console.error(error);
-      toast.error('Erreur lors de la mise à jour du bon : ' + (error.response?.data?.error || error.message));
+      toast.error('Erreur lors de la mise à jour du bon : ' + (getApiErrorMessage(error) || getErrorText(error)));
     }
   });
 
@@ -135,9 +136,9 @@ export function PurchasesPage() {
       setIsDeleteModalOpen(false);
       setReceiptToDelete(null);
     },
-    onError: (error: any) => {
+    onError: (error: unknown) => {
       console.error(error);
-      toast.error('Erreur lors de la suppression du bon : ' + (error.response?.data?.error || error.message));
+      toast.error('Erreur lors de la suppression du bon : ' + (getApiErrorMessage(error) || getErrorText(error)));
     }
   });
 
@@ -590,7 +591,7 @@ export function PurchasesPage() {
                     <SelectValue placeholder="Choisir un fournisseur" />
                   </SelectTrigger>
                   <SelectContent className="bg-gray-800 border-white/10 text-white">
-                    {suppliers?.results?.map((s: any) => (
+                    {suppliers?.results?.map((s) => (
                       <SelectItem key={s.id} value={s.id.toString()}>{s.name}</SelectItem>
                     ))}
                   </SelectContent>
@@ -604,7 +605,7 @@ export function PurchasesPage() {
                     <SelectValue placeholder="Choisir un magasin" />
                   </SelectTrigger>
                   <SelectContent className="bg-gray-800 border-white/10 text-white">
-                    {pointsOfSale?.results?.map((pos: any) => (
+                    {pointsOfSale?.results?.map((pos) => (
                       <SelectItem key={pos.id} value={pos.id.toString()}>{pos.name}</SelectItem>
                     ))}
                   </SelectContent>
@@ -687,7 +688,7 @@ export function PurchasesPage() {
                                 <SelectValue placeholder="Rechercher..." />
                               </SelectTrigger>
                               <SelectContent className="bg-gray-800 border-white/10 text-white">
-                                {products?.results?.map((p: any) => (
+                                {products?.results?.map((p) => (
                                   <SelectItem key={p.id} value={p.id.toString()}>{p.name} ({p.sku})</SelectItem>
                                 ))}
                               </SelectContent>

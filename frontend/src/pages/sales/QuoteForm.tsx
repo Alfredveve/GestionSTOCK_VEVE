@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import inventoryService from '@/services/inventoryService';
@@ -32,6 +32,7 @@ import {
   Search
 } from 'lucide-react';
 import { Switch } from "@/components/ui/switch";
+import { getErrorText } from '@/lib/utils';
 
 interface QuoteFormItem {
   id?: number;
@@ -74,24 +75,28 @@ export function QuoteForm() {
     enabled: isEdit
   });
 
-  useEffect(() => {
-    if (existingQuote) {
-      setSelectedClientId(existingQuote.client.toString());
-      setValidUntil(existingQuote.valid_until.split('T')[0]);
-      setQuoteType(existingQuote.quote_type || 'retail');
-      setNotes(existingQuote.notes || '');
-      if ((existingQuote as any).items) {
-          const formItems: QuoteFormItem[] = (existingQuote as any).items.map((item: any) => ({
-            product: { id: item.product, name: item.product_name, sku: item.product_sku || 'N/A', selling_price: item.unit_price, wholesale_selling_price: item.unit_price } as any, 
-            quantity: item.quantity,
-            unit_price: Number(item.unit_price),
-            is_wholesale: !!item.is_wholesale,
-            discount: Number(item.discount || 0),
-          }));
-          setItems(formItems);
-      }
-    }
-  }, [existingQuote]);
+  // Chargement du devis en édition (ajustement d'état pendant le rendu)
+  const [loadedQuoteId, setLoadedQuoteId] = useState<number | null>(null);
+  if (existingQuote && loadedQuoteId !== existingQuote.id) {
+    setLoadedQuoteId(existingQuote.id);
+    setSelectedClientId(existingQuote.client.toString());
+    setValidUntil(existingQuote.valid_until.split('T')[0]);
+    setQuoteType(existingQuote.quote_type || 'retail');
+    setNotes(existingQuote.notes || '');
+    setItems((existingQuote.items || []).map(item => ({
+      product: {
+        id: item.product,
+        name: item.product_name,
+        sku: item.product_sku || 'N/A',
+        selling_price: String(item.unit_price),
+        wholesale_selling_price: String(item.unit_price),
+      } as unknown as Product,
+      quantity: item.quantity,
+      unit_price: Number(item.unit_price),
+      is_wholesale: !!item.is_wholesale,
+      discount: Number(item.discount || 0),
+    })));
+  }
 
   const createQuoteMutation = useMutation({
     mutationFn: async (status: 'draft' | 'sent') => {
@@ -108,7 +113,7 @@ export function QuoteForm() {
       return isEdit ? salesService.updateQuote(parseInt(id!), payload) : salesService.createQuote(payload);
     },
     onSuccess: () => { toast.success("Succès"); queryClient.invalidateQueries({ queryKey: ['quotes'] }); navigate('/quotes'); },
-    onError: (e: any) => toast.error(e.message || "Erreur")
+    onError: (e: unknown) => toast.error(getErrorText(e) || "Erreur")
   });
 
   const handleAddItem = (product: Product) => {
@@ -120,7 +125,7 @@ export function QuoteForm() {
     setProductSearch('');
   };
 
-  const updateItem = (index: number, field: keyof QuoteFormItem, value: any) => {
+  const updateItem = <K extends keyof QuoteFormItem>(index: number, field: K, value: QuoteFormItem[K]) => {
     setItems(prev => prev.map((item, i) => i === index ? { ...item, [field]: value } : item));
   };
 
@@ -146,7 +151,7 @@ export function QuoteForm() {
               </div>
               <div className="space-y-2"><Label>Validité</Label><Input type="date" value={validUntil} onChange={e => setValidUntil(e.target.value)} /></div>
               <div className="space-y-2"><Label>Type</Label>
-                <Select value={quoteType} onValueChange={(v: any) => setQuoteType(v)}>
+                <Select value={quoteType} onValueChange={(v) => setQuoteType(v as 'retail' | 'wholesale')}>
                   <SelectTrigger><SelectValue /></SelectTrigger>
                   <SelectContent><SelectItem value="retail">Détail</SelectItem><SelectItem value="wholesale">Gros</SelectItem></SelectContent>
                 </Select>

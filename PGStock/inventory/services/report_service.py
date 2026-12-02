@@ -11,9 +11,8 @@ Handles report generation and export:
 
 from decimal import Decimal
 from typing import Dict, Any, Optional
-from datetime import date, datetime, timedelta
+from datetime import date
 from django.db.models import Sum, Count, Q, F
-from django.contrib.auth.models import User
 
 from .base import BaseService
 
@@ -123,7 +122,7 @@ class ReportService(BaseService):
         Returns:
             Dict with stock data
         """
-        from inventory.models import Inventory, Product
+        from inventory.models import Inventory
         
         # Base query
         inventories = Inventory.objects.select_related('product', 'point_of_sale')

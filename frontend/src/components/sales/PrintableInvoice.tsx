@@ -53,8 +53,8 @@ function PremiumTemplate({ invoice }: { invoice: Invoice }) {
                     <p className="text-xl font-black text-gray-900 mb-1">{invoice.client_name}</p>
                     <div className="text-xs font-bold text-gray-500 space-y-1">
                         {/* Note: backend fields names might vary, using what was in the original file */}
-                        {(invoice as any).client_address && <p>📍 {(invoice as any).client_address}</p>}
-                        {(invoice as any).client_phone && <p>📞 {(invoice as any).client_phone}</p>}
+                        {invoice.client_address && <p>📍 {invoice.client_address}</p>}
+                        {invoice.client_phone && <p>📞 {invoice.client_phone}</p>}
                     </div>
                 </div>
                 <div className="bg-gray-50 rounded-3xl p-6 border border-gray-100">
@@ -114,12 +114,6 @@ function PremiumTemplate({ invoice }: { invoice: Invoice }) {
                         <span>Sous-total</span>
                         <span className="text-gray-900">{formatCurrency(Number(invoice.subtotal))}</span>
                     </div>
-                    {(invoice as any).tax_amount > 0 && (
-                        <div className="flex justify-between text-xs font-bold text-gray-400 uppercase tracking-widest px-2">
-                            <span>TVA {(invoice as any).tax_rate || 18}%</span>
-                            <span className="text-gray-900">{formatCurrency((invoice as any).tax_amount)}</span>
-                        </div>
-                    )}
                     {Number(invoice.discount) > 0 && (
                         <div className="flex justify-between text-xs font-bold text-rose-500 uppercase tracking-widest px-2">
                             <span>Remise</span>
@@ -177,8 +171,8 @@ function ClassicTemplate({ invoice }: { invoice: Invoice }) {
                     </div>
                     <div className="text-sm font-bold space-y-1 text-right">
                         <p className="text-lg font-black">{invoice.client_name}</p>
-                        <p>{(invoice as any).client_address || '-'}</p>
-                        <p>{(invoice as any).client_phone || '-'}</p>
+                        <p>{invoice.client_address || '-'}</p>
+                        <p>{invoice.client_phone || '-'}</p>
                     </div>
                 </div>
             </div>
@@ -218,10 +212,6 @@ function ClassicTemplate({ invoice }: { invoice: Invoice }) {
                     <div className="p-3 border-b border-gray-200 flex justify-between text-sm">
                         <span>Total Brut</span>
                         <span className="font-bold">{formatCurrency(Number(invoice.subtotal))}</span>
-                    </div>
-                    <div className="p-3 border-b border-gray-200 flex justify-between text-sm">
-                        <span>Total Taxes</span>
-                        <span className="font-bold">{formatCurrency(Number((invoice as any).tax_amount || 0))}</span>
                     </div>
                     {Number(invoice.discount) > 0 && (
                         <div className="p-3 border-b border-gray-200 flex justify-between text-sm text-rose-600">
@@ -274,7 +264,7 @@ function MinimalTemplate({ invoice }: { invoice: Invoice }) {
                 <div>
                     <p className="text-[10px] font-black uppercase tracking-widest text-gray-300 mb-4 italic">Client</p>
                     <p className="text-2xl font-black text-gray-900 leading-tight">{invoice.client_name}</p>
-                    <p className="text-sm font-bold text-gray-500 mt-2 max-w-xs">{(invoice as any).client_address || 'Adresse non spécifiée'}</p>
+                    <p className="text-sm font-bold text-gray-500 mt-2 max-w-xs">{invoice.client_address || 'Adresse non spécifiée'}</p>
                 </div>
                 <div className="text-right flex flex-col justify-end">
                     <p className="text-[10px] font-black uppercase tracking-widest text-gray-300 mb-4 italic">Statut</p>
@@ -311,10 +301,6 @@ function MinimalTemplate({ invoice }: { invoice: Invoice }) {
                     <div className="flex justify-between items-end">
                         <span className="text-[10px] font-black uppercase tracking-[0.4em] text-gray-300 italic">Pre-total</span>
                         <span className="text-xl font-black text-gray-400 tracking-tighter">{formatCurrency(Number(invoice.subtotal))}</span>
-                    </div>
-                    <div className="flex justify-between items-end">
-                        <span className="text-[10px] font-black uppercase tracking-[0.4em] text-gray-300 italic">Taxation</span>
-                        <span className="text-xl font-black text-gray-400 tracking-tighter">{formatCurrency(Number((invoice as any).tax_amount || 0))}</span>
                     </div>
                     {Number(invoice.discount) > 0 && (
                         <div className="flex justify-between items-end">

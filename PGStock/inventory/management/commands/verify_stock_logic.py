@@ -6,7 +6,6 @@ from inventory.models import (
     Invoice, InvoiceItem, Receipt, ReceiptItem, Client, Supplier
 )
 from decimal import Decimal
-import sys
 
 class Command(BaseCommand):
     help = 'Simulates comprehensive stock management scenarios to verify logic consistency'

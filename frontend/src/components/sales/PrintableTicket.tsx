@@ -56,12 +56,6 @@ export function PrintableTicket({ invoice }: PrintableTicketProps) {
                         <span>SOUS-TOTAL:</span>
                         <span>{formatCurrency(Number(invoice.subtotal))}</span>
                     </div>
-                    {Number((invoice as any).tax_amount) > 0 && (
-                        <div className="flex justify-between">
-                            <span>TVA ({(invoice as any).tax_rate || 18}%):</span>
-                            <span>{formatCurrency((invoice as any).tax_amount)}</span>
-                        </div>
-                    )}
                     {Number(invoice.discount) > 0 && (
                         <div className="flex justify-between">
                             <span>REMISE:</span>

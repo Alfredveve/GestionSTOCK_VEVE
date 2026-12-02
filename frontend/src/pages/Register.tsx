@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Eye, EyeOff, Loader2, UserPlus, ArrowRight, ArrowLeft } from 'lucide-react';
 import { useAuthStore } from '@/store/authStore';
 import { toast } from 'sonner';
+import { getApiErrorMessage } from '@/lib/utils';
 
 export function Register() {
   const navigate = useNavigate();
@@ -31,8 +32,8 @@ export function Register() {
       await register({ username, email, password });
       toast.success('Compte créé avec succès ! Connectez-vous maintenant.');
       navigate('/login');
-    } catch (err: any) { // axios error catch
-      setError(err.response?.data?.message || 'Échec de l\'inscription. Veuillez réessayer.');
+    } catch (err: unknown) {
+      setError(getApiErrorMessage(err) || 'Échec de l\'inscription. Veuillez réessayer.');
       console.error(err);
     } finally {
       setLoading(false);

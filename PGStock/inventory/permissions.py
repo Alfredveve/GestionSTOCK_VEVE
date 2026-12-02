@@ -6,11 +6,8 @@ les permissions des trois rôles : ADMIN, SUPERUSER, STAFF
 """
 
 from functools import wraps
-from django.contrib.auth.decorators import user_passes_test
-from django.core.exceptions import PermissionDenied
 from django.shortcuts import redirect
 from django.contrib import messages
-from django.db.models import Q
 
 
 # ==================== FONCTIONS DE VÉRIFICATION DE RÔLE ====================

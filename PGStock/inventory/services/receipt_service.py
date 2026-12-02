@@ -10,13 +10,12 @@ Handles all receipt (bon de réception) related business logic:
 from decimal import Decimal
 from typing import Dict, Any, List
 from django.db import transaction
-from django.core.exceptions import ValidationError
 from django.contrib.auth.models import User
 
 from .base import BaseService, ServiceException
 from .stock_service import StockService
 from ..models import (
-    Receipt, ReceiptItem, Supplier, Product, PointOfSale
+    Receipt, ReceiptItem, Supplier, PointOfSale
 )
 
 

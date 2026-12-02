@@ -7,7 +7,7 @@ Centralizes all notification creation and management:
 - Notification status management
 """
 
-from typing import List, Optional
+from typing import List
 from django.contrib.auth.models import User
 from django.db import transaction
 

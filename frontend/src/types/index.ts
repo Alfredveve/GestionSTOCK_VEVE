@@ -30,6 +30,25 @@ export interface Product {
   updated_at: string;
 }
 
+type ProductPriceField = 'purchase_price' | 'selling_price' | 'wholesale_purchase_price' | 'wholesale_selling_price';
+
+/** Données envoyées à l'API pour créer ou modifier un produit (les prix peuvent être des nombres). */
+export type ProductPayload = Partial<Omit<Product, ProductPriceField>> &
+  Partial<Record<ProductPriceField, string | number>>;
+
+/** Utilisateur connecté, tel que renvoyé par users/me/ */
+export interface AuthUser {
+  id: number;
+  username: string;
+  first_name: string;
+  last_name: string;
+  email: string;
+  is_superuser: boolean;
+  is_staff: boolean;
+  role: string;
+  point_of_sale: { id: number; name: string; code: string } | null;
+}
+
 export interface Category {
   id: number;
   name: string;
@@ -113,6 +132,7 @@ export interface QuoteItem {
   id: number;
   product: number;
   product_name: string;
+  product_sku?: string;
   quantity: number;
   unit_price: number;
   is_wholesale: boolean;
@@ -234,6 +254,8 @@ export interface Order {
   order_number: string;
   client: number | null;
   client_name: string;
+  client_address?: string;
+  client_phone?: string;
   order_type: 'retail' | 'wholesale';
   // Champs en écriture seule côté API (envoyés à la création)
   invoice_type?: 'retail' | 'wholesale';

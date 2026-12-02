@@ -2,7 +2,7 @@ from rest_framework.test import APITestCase, APIClient
 from rest_framework_simplejwt.tokens import RefreshToken
 from django.contrib.auth.models import User
 from decimal import Decimal
-from inventory.models import Category, Supplier, Client, Product, PointOfSale, Inventory, StockMovement
+from inventory.models import Category, Client, Product, PointOfSale, Inventory, StockMovement
 from .models import Order, OrderItem
 
 class SalesAPITestCase(APITestCase):

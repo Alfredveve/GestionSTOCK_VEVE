@@ -1,8 +1,7 @@
-from django.db.models import Sum, F
+from django.db.models import Sum
 from decimal import Decimal
-from ..models import Invoice, InvoiceItem, Expense, MonthlyProfitReport, PointOfSale
+from ..models import Invoice, Expense, MonthlyProfitReport, PointOfSale
 from sales.models import Order, OrderItem
-import datetime
 
 class FinanceService:
     """Service pour gérer les calculs financiers et les rapports de profit"""

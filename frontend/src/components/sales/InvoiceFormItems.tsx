@@ -13,7 +13,7 @@ interface InvoiceFormItem {
 interface InvoiceFormItemsProps {
   items: InvoiceFormItem[];
   onRemoveItem: (index: number) => void;
-  onUpdateItem: (index: number, field: keyof InvoiceFormItem, value: any) => void;
+  onUpdateItem: <K extends keyof InvoiceFormItem>(index: number, field: K, value: InvoiceFormItem[K]) => void;
 }
 
 export function InvoiceFormItems({

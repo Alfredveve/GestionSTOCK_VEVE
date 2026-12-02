@@ -1,5 +1,4 @@
 from django.core.mail import send_mail
-from django.conf import settings
 from .models import Settings
 
 def check_and_send_low_stock_alert(product):
@@ -39,11 +38,11 @@ def check_and_send_low_stock_alert(product):
                     ['admin@gestionstock.com'], # In a real app, this would be dynamic
                     fail_silently=True,
                 )
-                print(f"Email alert sent for {product.name}")
+                logger.info("Alerte e-mail envoyée pour %s", product.name)
             except Exception as e:
-                print(f"Failed to send email alert: {e}")
+                logger.warning("Échec de l'envoi de l'alerte e-mail : %s", e)
     except Exception as e:
-        print(f"Error checking stock: {e}")
+        logger.exception("Erreur lors de la vérification du stock : %s", e)
 
 from rest_framework.views import exception_handler
 from rest_framework_simplejwt.exceptions import InvalidToken, TokenError
@@ -61,7 +60,6 @@ def custom_exception_handler(exc, context):
     """
     # Get the exception class name for robust checking
     exc_class_name = exc.__class__.__name__
-    print(f"DEBUG: Catching exception in handler: {exc_class_name}")
     
     # Check for SimpleJWT errors or AuthenticationFailed
     # We also catch SystemError because sometimes DRF/SimpleJWT interactions cause 
@@ -112,7 +110,7 @@ def custom_exception_handler(exc, context):
     
     # Log validation errors for debugging
     if exc_class_name == 'ValidationError' and hasattr(exc, 'detail'):
-        print(f"DEBUG: ValidationError Details: {exc.detail}")
+        logger.debug("Détails de la ValidationError : %s", exc.detail)
     
     # Log unhandled exceptions for debugging
     if response is None:

@@ -22,6 +22,7 @@ import { toast } from 'sonner';
 import salesService from '@/services/salesService';
 import { formatCurrency } from '@/lib/utils';
 import type { Order } from '@/types';
+import { getApiErrorMessage } from '@/lib/utils';
 
 interface OrderPaymentDialogProps {
   open: boolean;
@@ -48,8 +49,8 @@ export function OrderPaymentDialog({ open, onOpenChange, order, onSuccess }: Ord
       setAmount('');
       onSuccess();
     },
-    onError: (error: any) => {
-      toast.error(error?.response?.data?.error || "Erreur lors de l'enregistrement du paiement");
+    onError: (error: unknown) => {
+      toast.error(getApiErrorMessage(error) || "Erreur lors de l'enregistrement du paiement");
     },
   });
 

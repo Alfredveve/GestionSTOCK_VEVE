@@ -152,15 +152,12 @@ class Order(models.Model):
     
     def deduct_stock(self):
         """Déduit le stock pour cette commande (appelé quand la commande est créée)"""
-        print(f"DEBUG: Entering deduct_stock for Order {self.order_number}")
         # Éviter de déduire deux fois
         if self.stock_deducted:
-            print(f"DEBUG: Stock already deducted for Order {self.order_number}")
             return
         
         # Vérifier qu'on a un point de vente
         if not self.point_of_sale:
-            print(f"DEBUG: No POS for Order {self.order_number}")
             raise ValueError("Impossible de déduire le stock : aucun point de vente associé à cette commande.")
         
         # Import StockMovement here to avoid circular imports

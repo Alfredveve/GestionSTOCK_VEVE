@@ -1,6 +1,7 @@
 import api from './api';
 import type { 
   Product, 
+  ProductPayload,
   Category, 
   StockMovement, 
   PaginatedResponse,
@@ -30,12 +31,12 @@ const inventoryService = {
     return response.data;
   },
 
-  createProduct: async (data: Partial<Product>): Promise<Product> => {
+  createProduct: async (data: ProductPayload): Promise<Product> => {
     const response = await api.post('products/', data);
     return response.data;
   },
 
-  updateProduct: async (id: number, data: Partial<Product>): Promise<Product> => {
+  updateProduct: async (id: number, data: ProductPayload): Promise<Product> => {
     const response = await api.put(`products/${id}/`, data);
     return response.data;
   },

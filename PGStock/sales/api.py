@@ -7,6 +7,9 @@ from .serializers import OrderSerializer
 from inventory.renderers import PDFRenderer
 
 from inventory.permissions import POSFilterMixin, get_user_pos, is_admin
+import logging
+
+logger = logging.getLogger(__name__)
 
 class OrderFilter(django_filters.FilterSet):
     payment_status = django_filters.ChoiceFilter(choices=Order.PAYMENT_STATUS_CHOICES)
@@ -51,8 +54,6 @@ class OrderViewSet(POSFilterMixin, viewsets.ModelViewSet):
             import logging
             logger = logging.getLogger(__name__)
             logger.error(f"Order Validation Error: {serializer.errors}")
-            # Also print to stdout for immediate visibility in runserver
-            print(f"Validation Error: {serializer.errors}")
         return super().create(request, *args, **kwargs)
 
     @action(detail=False, methods=['get'])
@@ -82,13 +83,12 @@ class OrderViewSet(POSFilterMixin, viewsets.ModelViewSet):
     def add_payment(self, request, pk=None):
         """Enregistrer un paiement pour cette commande"""
         from rest_framework.response import Response # Move import to top
-        print(f"DEBUG: add_payment payload: {request.data}") # Debug log
+        logger.debug("add_payment payload: %s", request.data)
         order = self.get_object()
         amount = request.data.get('amount')
         payment_method = request.data.get('payment_method')
         
         if amount is None: # Check strictly for None, allow 0 if needed (though 0 payment is useless)
-            print("DEBUG: Amount is None")
             from rest_framework.response import Response
             return Response({"error": "Montant requis (champ 'amount' manquant)"}, status=400)
             
@@ -115,7 +115,7 @@ class OrderViewSet(POSFilterMixin, viewsets.ModelViewSet):
                 "payment_status": order.payment_status
             })
         except Exception as e:
-            print(f"DEBUG: add_payment Error: {e}")
+            logger.exception("Erreur add_payment : %s", e)
             from rest_framework.response import Response
             return Response({"error": f"Erreur interne: {str(e)}"}, status=400)
 

@@ -11,6 +11,9 @@ from django.dispatch import receiver
 
 from inventory.models import StockMovement
 from inventory.services import NotificationService
+import logging
+
+logger = logging.getLogger(__name__)
 
 
 # Initialize services
@@ -61,4 +64,4 @@ def handle_transfer_validation(sender, instance, created, **kwargs):
                     pass
         except Exception as e:
             # Log any unexpected errors
-            print(f"Error validating transfer: {e}")
+            logger.exception("Erreur de validation du transfert : %s", e)

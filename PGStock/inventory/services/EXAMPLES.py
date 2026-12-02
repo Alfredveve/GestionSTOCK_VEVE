@@ -12,7 +12,7 @@ from django.core.exceptions import ValidationError
 from django.db import transaction
 
 from inventory.services import (
-    StockService, InvoiceService, ReceiptService, PaymentService
+    StockService, InvoiceService, PaymentService
 )
 from inventory.services.base import ServiceException
 from inventory.models import Invoice, Product, PointOfSale

@@ -12,7 +12,6 @@ from decimal import Decimal
 from typing import Dict, Any, List
 from datetime import date, timedelta
 from django.db.models import Sum, Avg, Count, F, Q
-from django.db.models.functions import TruncDate, TruncMonth
 
 from .base import BaseService
 
@@ -267,7 +266,7 @@ class AnalyticsService(BaseService):
         Returns:
             Dict with product performance data
         """
-        from inventory.models import InvoiceItem, Invoice
+        from inventory.models import InvoiceItem
         
         # Get sales data
         items = InvoiceItem.objects.filter(

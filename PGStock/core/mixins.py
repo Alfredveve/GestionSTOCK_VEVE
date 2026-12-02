@@ -4,11 +4,9 @@ Mixins réutilisables pour les vues Django du projet GestionSTOCK
 Ces mixins permettent de standardiser les patterns communs à travers toutes les applications.
 """
 
-from django.views.generic import CreateView, UpdateView
 from django.contrib import messages
 from django.db import transaction
 from django.shortcuts import redirect
-from django.utils.translation import gettext as _
 
 
 class FormsetMixin:
@@ -103,11 +101,9 @@ class FormsetCreateMixin(FormsetMixin):
     
     def pre_save_object(self, obj):
         """Hook appelé avant la sauvegarde de l'objet principal"""
-        pass
     
     def post_save_formset(self, formset):
         """Hook appelé après la sauvegarde du formset"""
-        pass
 
 
 class FormsetUpdateMixin(FormsetMixin):
@@ -151,11 +147,9 @@ class FormsetUpdateMixin(FormsetMixin):
     
     def pre_save_object(self, obj):
         """Hook appelé avant la sauvegarde de l'objet principal"""
-        pass
     
     def post_save_formset(self, formset):
         """Hook appelé après la sauvegarde du formset"""
-        pass
 
 
 class FilterMixin:

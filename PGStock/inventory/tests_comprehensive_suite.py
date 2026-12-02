@@ -10,7 +10,7 @@ from django.contrib.auth.models import User
 from django.urls import reverse
 from rest_framework.test import APIClient
 from decimal import Decimal
-from datetime import date, timedelta
+from datetime import date
 from .models import (
     Category, Supplier, Product, PointOfSale, Inventory, StockMovement,
     Invoice, InvoiceItem, Receipt, ReceiptItem, Client

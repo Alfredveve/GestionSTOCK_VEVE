@@ -26,7 +26,7 @@ def update_profit_report_on_invoice(sender, instance, **kwargs):
             return
 
     # Ensure date_issued is a date object (could be string if assigned manually)
-    from datetime import date, datetime
+    from datetime import datetime
     d = instance.date_issued
     if isinstance(d, str):
         try:
@@ -54,7 +54,7 @@ def update_profit_report_on_payment(sender, instance, **kwargs):
             return
 
     invoice = instance.invoice
-    from datetime import date, datetime
+    from datetime import datetime
     d = invoice.date_issued
     if isinstance(d, str):
         try:
@@ -107,8 +107,7 @@ def update_profit_report_on_expense_delete(sender, instance, **kwargs):
 
 
 # ===== NOTIFICATION SIGNALS =====
-from .models import Notification, Inventory
-from django.contrib.auth.models import User
+from .models import Inventory
 
 @receiver(post_save, sender=Inventory)
 def notify_low_stock(sender, instance, **kwargs):
@@ -178,7 +177,6 @@ def notify_product_price_changed(sender, instance, created, **kwargs):
 @receiver(pre_delete, sender=Product)
 def validate_product_deletion(sender, instance, **kwargs):
     """Validate that product can be deleted (no remaining stock)"""
-    from django.core.exceptions import ValidationError
     
     # Check if product has any stock
     total_stock = instance.get_total_stock_quantity()

@@ -2,7 +2,6 @@ from django.core.management.base import BaseCommand
 from inventory.models import MonthlyProfitReport
 from inventory.services.finance_service import FinanceService
 from sales.models import Order
-from django.utils import timezone
 
 class Command(BaseCommand):
     help = 'Régénère les rapports de profit mensuels basés sur les factures et commandes réelles'
