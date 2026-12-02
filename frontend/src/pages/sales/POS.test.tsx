@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
 import { POS } from './POS';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import inventoryService from '@/services/inventoryService';
@@ -179,25 +179,19 @@ describe('POS Component Deep Tests', () => {
     const retailBtn = await screen.findByText(/\(Détail\)/i);
     fireEvent.click(retailBtn);
 
-    // Select client
-    // Note: Select uses Radix, might need specific way to select. Usually finding the trigger and then the item.
-    // For simplicity, we assume the component renders the list of clients and we find by text after clicking trigger
-    const clientTrigger = await screen.findByText(/Sélectionner un client/i);
-    fireEvent.click(clientTrigger);
-    
-    const clientItem = await screen.findByText(/Client Test/i);
-    fireEvent.click(clientItem);
+    // Select client (native <select>; the cart may be rendered for desktop and mobile)
+    const [clientSelect] = await screen.findAllByLabelText(/Sélectionner un client/i);
+    await screen.findAllByRole('option', { name: 'Client Test' });
+    fireEvent.change(clientSelect, { target: { value: '1' } });
 
-    // Click Checkout
-    const checkoutBtn = screen.getByText(/Valider la vente/i);
+    // Click checkout in the cart
+    const [checkoutBtn] = screen.getAllByRole('button', { name: /Confirmer la Vente/i });
     fireEvent.click(checkoutBtn);
 
-    // Verify Modal opens (look for modal text)
-    expect(await screen.findByText(/Confirmer la vente/i)).toBeDefined();
-    
-    // Confirm in Modal
-    const confirmBtn = screen.getByText(/Confirmer et Valider/i);
-    fireEvent.click(confirmBtn);
+    // Checkout modal opens, then confirm inside it
+    const dialog = await screen.findByRole('dialog');
+    expect(within(dialog).getByText(/Finaliser la Vente/i)).toBeInTheDocument();
+    fireEvent.click(within(dialog).getByRole('button', { name: /Confirmer la Vente/i }));
 
     await waitFor(() => {
       expect(salesService.createOrder).toHaveBeenCalled();

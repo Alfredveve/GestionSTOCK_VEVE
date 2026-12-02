@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, fireEvent } from '@testing-library/react';
 import { render } from '@/tests/test-utils';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { ReportsPage } from './ReportsPage';
@@ -8,6 +8,8 @@ import dashboardService from '@/services/dashboardService';
 vi.mock('@/services/dashboardService', () => ({
   default: {
     getStats: vi.fn(),
+    exportExcel: vi.fn(),
+    exportPdf: vi.fn(),
   },
 }));
 
@@ -33,26 +35,23 @@ vi.mock('recharts', async () => {
 });
 
 const mockStats = {
+  total_revenue: 4200000,
   monthly_revenue: 2500000,
-  monthly_history: [
-    { name: 'Jan', revenue: 150000, expenses: 50000, profit: 100000 },
-    { name: 'Feb', revenue: 160000, expenses: 60000, profit: 100000 },
+  sales_history: [
+    { date: '2024-01-15', revenue: 150000, orders: 3 },
+    { date: '2024-01-16', revenue: 160000, orders: 4 },
   ],
-  stock_distribution_by_category: [
-    { name: 'Electronics', value: 5000000 },
-    { name: 'Clothing', value: 3000000 },
+  category_stats: [
+    { category_name: 'Electronics', total_revenue: 5000000 },
+    { category_name: 'Clothing', total_revenue: 3000000 },
   ],
-  top_selling_products: [
-    { name: 'Laptop', value: 1200000 },
-    { name: 'Phone', value: 800000 },
-  ]
 };
 
 const emptyStats = {
+  total_revenue: 0,
   monthly_revenue: 0,
-  monthly_history: [],
-  stock_distribution_by_category: [],
-  top_selling_products: []
+  sales_history: [],
+  category_stats: [],
 };
 
 describe('ReportsPage', () => {
@@ -61,58 +60,57 @@ describe('ReportsPage', () => {
   });
 
   it('should render page title and description', () => {
-    (dashboardService.getStats as any).mockResolvedValue(mockStats);
+    vi.mocked(dashboardService.getStats).mockResolvedValue(mockStats as never);
     render(<ReportsPage />);
-    
+
     expect(screen.getByText('Rapports & Analyses')).toBeInTheDocument();
-    expect(screen.getByText('Visualisez les performances de votre entreprise.')).toBeInTheDocument();
+    expect(screen.getByText(/Visualisez les performances de votre entreprise/)).toBeInTheDocument();
   });
 
-  it('should render action buttons', () => {
-    (dashboardService.getStats as any).mockResolvedValue(mockStats);
+  it('should render export buttons that trigger the exports', () => {
+    vi.mocked(dashboardService.getStats).mockResolvedValue(mockStats as never);
     render(<ReportsPage />);
-    
-    expect(screen.getByText('Derniers 30 jours')).toBeInTheDocument();
-    expect(screen.getByText('PDF')).toBeInTheDocument();
-    expect(screen.getByText('Excel')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /Excel/ }));
+    fireEvent.click(screen.getByRole('button', { name: /PDF/ }));
+
+    expect(dashboardService.exportExcel).toHaveBeenCalledTimes(1);
+    expect(dashboardService.exportPdf).toHaveBeenCalledTimes(1);
   });
 
   it('should render summary cards with data', async () => {
-    (dashboardService.getStats as any).mockResolvedValue(mockStats);
+    vi.mocked(dashboardService.getStats).mockResolvedValue(mockStats as never);
     render(<ReportsPage />);
 
-    await waitFor(() => {
-        expect(screen.getByText(`MOCK_${mockStats.monthly_revenue}_GNF`)).toBeInTheDocument();
-    });
-    expect(screen.getByText('CA Total (30j)')).toBeInTheDocument();
+    expect(await screen.findByText(`MOCK_${mockStats.total_revenue}_GNF`)).toBeInTheDocument();
+    expect(screen.getByText(`MOCK_${mockStats.monthly_revenue}_GNF`)).toBeInTheDocument();
+    expect(screen.getByText("Chiffre d'Affaires")).toBeInTheDocument();
+    expect(screen.getByText('Volume Mensuel')).toBeInTheDocument();
   });
 
-  it('should render charts when data is available', async () => {
-    (dashboardService.getStats as any).mockResolvedValue(mockStats);
+  it('should render all charts when data is available', async () => {
+    vi.mocked(dashboardService.getStats).mockResolvedValue(mockStats as never);
     render(<ReportsPage />);
 
-    // Wait for data to be loaded (look for mocked currency or specific data text)
     await waitFor(() => {
-      expect(screen.getAllByText(/MOCK_.*_GNF/i).length).toBeGreaterThan(0);
+      expect(screen.getAllByTestId('recharts-container')).toHaveLength(4);
     });
-
-    const charts = screen.getAllByTestId('recharts-container');
-    expect(charts.length).toBeGreaterThanOrEqual(4);
+    expect(screen.queryByText('Aucune donnée disponible')).not.toBeInTheDocument();
   });
 
-  it('should display "Pas de données disponibles" when data is empty', async () => {
-    (dashboardService.getStats as any).mockResolvedValue(emptyStats);
+  it('should display "Aucune donnée disponible" when data is empty', async () => {
+    vi.mocked(dashboardService.getStats).mockResolvedValue(emptyStats as never);
     render(<ReportsPage />);
 
     await waitFor(() => {
-        const emptyMessages = screen.getAllByText('Pas de données disponibles');
-        expect(emptyMessages.length).toBeGreaterThanOrEqual(4);
+      expect(screen.getAllByText('Aucune donnée disponible')).toHaveLength(2);
     });
   });
 
   it('should handle loading state gracefully', () => {
-    (dashboardService.getStats as any).mockReturnValue(new Promise(() => {}));
+    vi.mocked(dashboardService.getStats).mockReturnValue(new Promise(() => {}));
     render(<ReportsPage />);
-    expect(screen.getByText('...')).toBeInTheDocument();
+
+    expect(screen.getAllByText('...')).toHaveLength(2);
   });
 });

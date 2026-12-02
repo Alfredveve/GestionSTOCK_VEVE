@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, type Mock } from 'vitest';
 import { useAuthStore } from '../authStore';
 import api from '@/services/api';
 
@@ -6,8 +6,12 @@ import api from '@/services/api';
 vi.mock('@/services/api', () => ({
   default: {
     post: vi.fn(),
+    get: vi.fn(),
   },
 }));
+
+const mockedApi = api as unknown as { post: Mock; get: Mock };
+const mockUser = { id: 1, username: 'test' };
 
 describe('authStore', () => {
   beforeEach(() => {
@@ -21,20 +25,20 @@ describe('authStore', () => {
     expect(useAuthStore.getState().isAuthenticated).toBe(false);
   });
 
-  it('login should store tokens and set isAuthenticated to true', async () => {
-    const mockResponse = {
-      data: {
-        access: 'mock-access-token',
-        refresh: 'mock-refresh-token',
-      },
-    };
-    (api.post as any).mockResolvedValue(mockResponse);
+  it('login should store tokens, load the user and set isAuthenticated to true', async () => {
+    mockedApi.post.mockResolvedValue({
+      data: { access: 'mock-access-token', refresh: 'mock-refresh-token' },
+    });
+    mockedApi.get.mockResolvedValue({ data: mockUser });
 
     await useAuthStore.getState().login({ username: 'test', password: 'password' });
 
+    expect(mockedApi.post).toHaveBeenCalledWith('auth/token/', { username: 'test', password: 'password' });
+    expect(mockedApi.get).toHaveBeenCalledWith('users/me/');
     expect(localStorage.getItem('access_token')).toBe('mock-access-token');
     expect(localStorage.getItem('refresh_token')).toBe('mock-refresh-token');
     expect(useAuthStore.getState().isAuthenticated).toBe(true);
+    expect(useAuthStore.getState().user).toEqual(mockUser);
   });
 
   it('logout should remove tokens and set isAuthenticated to false', () => {
@@ -47,13 +51,32 @@ describe('authStore', () => {
     expect(useAuthStore.getState().isAuthenticated).toBe(false);
   });
 
-  it('checkAuth should update isAuthenticated based on token existence', () => {
+  it('checkAuth should authenticate when a token exists and the user loads', async () => {
     localStorage.setItem('access_token', 'token');
-    useAuthStore.getState().checkAuth();
-    expect(useAuthStore.getState().isAuthenticated).toBe(true);
+    mockedApi.get.mockResolvedValue({ data: mockUser });
 
-    localStorage.removeItem('access_token');
-    useAuthStore.getState().checkAuth();
+    await useAuthStore.getState().checkAuth();
+
+    expect(useAuthStore.getState().isAuthenticated).toBe(true);
+    expect(useAuthStore.getState().user).toEqual(mockUser);
+  });
+
+  it('checkAuth should clear tokens when the user cannot be loaded', async () => {
+    localStorage.setItem('access_token', 'expired');
+    localStorage.setItem('refresh_token', 'expired');
+    mockedApi.get.mockRejectedValue(new Error('401'));
+
+    await useAuthStore.getState().checkAuth();
+
+    expect(useAuthStore.getState().isAuthenticated).toBe(false);
+    expect(localStorage.getItem('access_token')).toBeNull();
+    expect(localStorage.getItem('refresh_token')).toBeNull();
+  });
+
+  it('checkAuth should stay unauthenticated without a token', async () => {
+    await useAuthStore.getState().checkAuth();
+
+    expect(mockedApi.get).not.toHaveBeenCalled();
     expect(useAuthStore.getState().isAuthenticated).toBe(false);
   });
 });

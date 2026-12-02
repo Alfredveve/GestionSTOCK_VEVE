@@ -98,7 +98,8 @@ describe('ProfitReport', () => {
         expect(screen.getByText('Historique des Rapports Mensuels')).toBeInTheDocument();
     });
 
-    expect(screen.getAllByText(/2024/i).length).toBeGreaterThan(0);
+    // L'en-tête s'affiche pendant le chargement : attendre les lignes du tableau
+    expect((await screen.findAllByText(/2024/i)).length).toBeGreaterThan(0);
 
     const netInterest1 = 40000;
     const grossProfit1 = 60000;

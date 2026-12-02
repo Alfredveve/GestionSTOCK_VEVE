@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
 import { InvoiceForm } from './InvoiceForm';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { BrowserRouter } from 'react-router-dom';
@@ -52,21 +52,23 @@ describe('InvoiceForm Component Tests', () => {
 
   it('should render form fields correctly', async () => {
     render(<InvoiceForm />, { wrapper });
-    
-    expect(await screen.findByText(/Informations Client/i)).toBeDefined();
-    expect(screen.getByText(/Sélectionner un client/i)).toBeDefined();
-    expect(screen.getByText(/Articles de la facture/i)).toBeDefined();
+
+    expect(await screen.findByText('Product A')).toBeInTheDocument();
+    expect(screen.getByPlaceholderText('Rechercher un produit...')).toBeInTheDocument();
+    expect(screen.getByText(/Sélectionner un client/i)).toBeInTheDocument();
+    expect(screen.getByText('Le panier est vide')).toBeInTheDocument();
+    expect(screen.getByText('Total à Payer')).toBeInTheDocument();
   });
 
   it('should calculate totals when adding an item', async () => {
     render(<InvoiceForm />, { wrapper });
-    
-    // Simuler l'ajout d'un produit (dépend de l'implémentation exacte du formulaire)
-    // Ici on suppose qu'on peut cliquer sur un bouton ou sélectionner dans une liste
-    // Pour cet exemple, cherchons le bouton d'ajout ou l'input produit
-    
-    // Note: InvoiceForm uses a complex UI, usually with a product search
-    // let's verify if the "Total" display is present
-    expect(screen.getByText(/Total/i)).toBeDefined();
+
+    fireEvent.click(await screen.findByText('Product A'));
+
+    await waitFor(() => {
+      expect(screen.queryByText('Le panier est vide')).not.toBeInTheDocument();
+    });
+    const totalRow = screen.getByText('Total à Payer').parentElement as HTMLElement;
+    expect(within(totalRow).getByText(/500/)).toBeInTheDocument();
   });
 });
