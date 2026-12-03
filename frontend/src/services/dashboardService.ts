@@ -115,11 +115,6 @@ const dashboardService = {
     return response.data;
   },
 
-  getMonthlyReport: async () => {
-    const response = await api.get('monthly-profit/');
-    return response.data;
-  },
-
   exportPdf: async (params?: { start_date?: string; end_date?: string }) => {
     const response = await api.get('dashboard/export_pdf/', { 
       params,

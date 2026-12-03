@@ -23,7 +23,7 @@ export function Login() {
       await login({ username, password });
       navigate('/');
     } catch (err) {
-      setError('Échec de la connexion. Vérifiez vos identifiants.');
+      setError("Échec de la connexion : identifiants incorrects, ou compte pas encore activé par un administrateur.");
       console.error(err);
     } finally {
       setLoading(false);

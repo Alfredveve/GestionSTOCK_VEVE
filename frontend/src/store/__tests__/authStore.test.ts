@@ -64,13 +64,22 @@ describe('authStore', () => {
   it('checkAuth should clear tokens when the user cannot be loaded', async () => {
     localStorage.setItem('access_token', 'expired');
     localStorage.setItem('refresh_token', 'expired');
-    mockedApi.get.mockRejectedValue(new Error('401'));
+    mockedApi.get.mockRejectedValue({ response: { status: 401 } });
 
     await useAuthStore.getState().checkAuth();
 
     expect(useAuthStore.getState().isAuthenticated).toBe(false);
     expect(localStorage.getItem('access_token')).toBeNull();
     expect(localStorage.getItem('refresh_token')).toBeNull();
+  });
+
+  it('checkAuth should keep the session on a network error', async () => {
+    localStorage.setItem('access_token', 'valid');
+    mockedApi.get.mockRejectedValue(new Error('Network Error'));
+
+    await useAuthStore.getState().checkAuth();
+
+    expect(localStorage.getItem('access_token')).toBe('valid');
   });
 
   it('checkAuth should stay unauthenticated without a token', async () => {

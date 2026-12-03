@@ -22,7 +22,7 @@ export function ForgotPassword() {
     try {
       await resetPassword(identifier);
       setSubmitted(true);
-      toast.success('Instructions de récupération envoyées.');
+      toast.success('Demande envoyée.');
     } catch (err: unknown) {
       setError(getApiErrorMessage(err) || 'Une erreur est survenue. Veuillez réessayer.');
       console.error(err);
@@ -64,7 +64,7 @@ export function ForgotPassword() {
             {!submitted ? (
               <form className="space-y-6" onSubmit={handleSubmit}>
                 <p className="text-sm text-slate-400 leading-relaxed italic">
-                  Entrez votre <strong>Email</strong> ou votre <strong>Numéro de Téléphone</strong> pour recevoir un lien de réinitialisation.
+                  Entrez votre <strong>email</strong> ou votre <strong>nom d'utilisateur</strong> pour recevoir un lien de réinitialisation.
                 </p>
 
                 {error && (
@@ -76,14 +76,14 @@ export function ForgotPassword() {
                 <div className="space-y-4 text-left">
                   <div className="space-y-2">
                     <label htmlFor="identifier" className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] ml-1">
-                      Email ou Téléphone
+                      Email ou nom d'utilisateur
                     </label>
                     <input
                       id="identifier"
                       name="identifier"
                       type="text"
                       required
-                      placeholder="votre@email.com ou +224..."
+                      placeholder="votre@email.com ou identifiant"
                       className="block w-full h-14 rounded-2xl border border-white/10 bg-white/5 px-6 text-sm font-semibold text-white placeholder:text-slate-500 focus:border-blue-500/50 focus:bg-white/10 focus:outline-none focus:ring-4 focus:ring-blue-500/10 transition-all duration-300"
                     />
                   </div>
@@ -121,7 +121,7 @@ export function ForgotPassword() {
             ) : (
               <div className="space-y-6">
                 <div className="p-4 bg-green-500/10 border border-green-500/20 rounded-2xl text-green-400 text-sm font-medium">
-                  Un email contient un lien de réinitialisation a été envoyé à votre adresse.
+                  Si un compte actif correspond à cet identifiant, un email contenant un lien de réinitialisation vient d'être envoyé. Pensez à vérifier vos courriers indésirables.
                 </div>
                 <button
                   type="button"

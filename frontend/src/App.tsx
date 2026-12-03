@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { Layout } from '@/components/layout/Layout';
 import { Toaster } from 'sonner';
@@ -5,6 +6,7 @@ import { Dashboard } from '@/pages/Dashboard';
 import { Login } from '@/pages/Login';
 import { Register } from '@/pages/Register';
 import { ForgotPassword } from '@/pages/ForgotPassword';
+import { ResetPassword } from '@/pages/ResetPassword';
 import { ProductList } from '@/pages/inventory/ProductList';
 import { ListglobalProduits } from '@/pages/inventory/ListglobalProduits';
 import { CategoryPage } from '@/pages/inventory/CategoryPage';
@@ -32,7 +34,12 @@ import { NotificationPage } from '@/pages/notifications/NotificationPage';
 import { SalesDashboard } from '@/pages/sales/SalesDashboard';
 
 function App() {
-  const { isAuthenticated } = useAuthStore();
+  const { isAuthenticated, user, checkAuth } = useAuthStore();
+
+  // Après un rechargement, le jeton est conservé mais pas le profil : on le recharge
+  useEffect(() => {
+    if (isAuthenticated && !user) checkAuth();
+  }, [isAuthenticated, user, checkAuth]);
 
   return (
     <Router>
@@ -41,6 +48,7 @@ function App() {
         <Route path="/login" element={!isAuthenticated ? <Login /> : <Navigate to="/" />} />
         <Route path="/register" element={!isAuthenticated ? <Register /> : <Navigate to="/" />} />
         <Route path="/forgot-password" element={!isAuthenticated ? <ForgotPassword /> : <Navigate to="/" />} />
+        <Route path="/reset-password/:uid/:token" element={<ResetPassword />} />
         
         <Route element={isAuthenticated ? <Layout /> : <Navigate to="/login" />}>
           <Route path="/" element={<Dashboard />} />

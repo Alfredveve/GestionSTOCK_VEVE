@@ -18,7 +18,8 @@ interface AuthState {
   user: AuthUser | null;
   login: (credentials: LoginCredentials) => Promise<void>;
   register: (data: RegisterData) => Promise<void>;
-  resetPassword: (email: string) => Promise<void>;
+  resetPassword: (identifier: string) => Promise<void>;
+  confirmResetPassword: (uid: string, token: string, newPassword: string) => Promise<void>;
   logout: () => void;
   checkAuth: () => Promise<void>;
 }
@@ -42,6 +43,9 @@ export const useAuthStore = create<AuthState>((set) => ({
   resetPassword: async (identifier) => {
     await api.post('auth/users/reset_password/', { identifier });
   },
+  confirmResetPassword: async (uid, token, newPassword) => {
+    await api.post('auth/users/reset_password_confirm/', { uid, token, new_password: newPassword });
+  },
   logout: () => {
     localStorage.removeItem('access_token');
     localStorage.removeItem('refresh_token');
@@ -53,10 +57,13 @@ export const useAuthStore = create<AuthState>((set) => ({
         try {
             const userResponse = await api.get('users/me/');
             set({ isAuthenticated: true, user: userResponse.data });
-        } catch {
-            localStorage.removeItem('access_token');
-            localStorage.removeItem('refresh_token');
-            set({ isAuthenticated: false, user: null });
+        } catch (error) {
+            // Seul un refus d'authentification invalide la session ; une coupure réseau ne déconnecte pas
+            if ((error as { response?: { status?: number } })?.response?.status === 401) {
+              localStorage.removeItem('access_token');
+              localStorage.removeItem('refresh_token');
+              set({ isAuthenticated: false, user: null });
+            }
         }
     } else {
         set({ isAuthenticated: false, user: null });

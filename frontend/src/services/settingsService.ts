@@ -18,6 +18,20 @@ export interface ChangePasswordPayload {
   new_password: string;
 }
 
+/** Compte utilisateur tel que listé dans Paramètres > Utilisateurs. */
+export interface ManagedUser {
+  id: number;
+  username: string;
+  first_name: string;
+  last_name: string;
+  email: string;
+  is_superuser: boolean;
+  is_staff: boolean;
+  is_active: boolean;
+  date_joined: string;
+  last_login: string | null;
+}
+
 const settingsService = {
   getSettings: async (): Promise<Settings> => {
     const response = await api.get('settings/current/');
@@ -31,6 +45,16 @@ const settingsService = {
 
   changePassword: async (data: ChangePasswordPayload): Promise<{ message: string }> => {
     const response = await api.post('users/change_password/', data);
+    return response.data;
+  },
+
+  getUsers: async (): Promise<ManagedUser[]> => {
+    const response = await api.get('users/', { params: { page_size: 1000 } });
+    return Array.isArray(response.data) ? response.data : (response.data.results || []);
+  },
+
+  setUserActive: async (id: number, isActive: boolean): Promise<ManagedUser> => {
+    const response = await api.post(`users/${id}/set_active/`, { is_active: isActive });
     return response.data;
   },
 

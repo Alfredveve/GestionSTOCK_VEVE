@@ -30,7 +30,7 @@ export function Register() {
 
     try {
       await register({ username, email, password });
-      toast.success('Compte créé avec succès ! Connectez-vous maintenant.');
+      toast.success("Compte créé. Un administrateur doit l'activer avant votre première connexion.", { duration: 8000 });
       navigate('/login');
     } catch (err: unknown) {
       setError(getApiErrorMessage(err) || 'Échec de l\'inscription. Veuillez réessayer.');
@@ -57,7 +57,7 @@ export function Register() {
           <h1 className="text-4xl font-black text-white tracking-tighter mb-2 uppercase italic">
             Rejoindre<span className="text-blue-500">Veve</span>
           </h1>
-          <p className="text-slate-400 font-medium tracking-wide">Créez votre compte administrateur</p>
+          <p className="text-slate-400 font-medium tracking-wide">Demandez la création de votre compte</p>
         </div>
 
         <div className="group relative">

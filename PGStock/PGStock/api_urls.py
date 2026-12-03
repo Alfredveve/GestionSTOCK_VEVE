@@ -2,6 +2,7 @@ from django.urls import path, include
 from rest_framework.routers import DefaultRouter
 from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 
+from inventory.auth_api import RegisterView, PasswordResetRequestView, PasswordResetConfirmView
 from inventory.api import (
     CategoryViewSet, SupplierViewSet, ProductViewSet, 
     InventoryViewSet, StockMovementViewSet, InvoiceViewSet,
@@ -46,4 +47,7 @@ urlpatterns = [
     # Auth Endpoints (JWT)
     path('auth/token/', TokenObtainPairView.as_view(), name='token_obtain_pair'),
     path('auth/token/refresh/', TokenRefreshView.as_view(), name='token_refresh'),
+    path('auth/users/', RegisterView.as_view(), name='auth_register'),
+    path('auth/users/reset_password/', PasswordResetRequestView.as_view(), name='auth_reset_password'),
+    path('auth/users/reset_password_confirm/', PasswordResetConfirmView.as_view(), name='auth_reset_password_confirm'),
 ]

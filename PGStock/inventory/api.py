@@ -65,6 +65,22 @@ class UserViewSet(viewsets.ReadOnlyModelViewSet):
         user.set_password(new)
         user.save(update_fields=['password'])
         return Response({"message": "Mot de passe modifié avec succès."})
+
+    @action(detail=True, methods=['post'])
+    def set_active(self, request, pk=None):
+        """Active ou désactive un compte (Paramètres > Utilisateurs). Réservé aux administrateurs."""
+        from .permissions import is_admin
+        if not is_admin(request.user):
+            return Response({"error": "Seul un administrateur peut activer ou désactiver un compte."}, status=403)
+        user = self.get_object()
+        active = request.data.get('is_active')
+        if not isinstance(active, bool):
+            return Response({"is_active": ["Valeur attendue : true ou false."]}, status=400)
+        if user == request.user and not active:
+            return Response({"error": "Vous ne pouvez pas désactiver votre propre compte."}, status=400)
+        user.is_active = active
+        user.save(update_fields=['is_active'])
+        return Response(self.get_serializer(user).data)
 from .renderers import PDFRenderer
 
 class SettingsViewSet(viewsets.ModelViewSet):
@@ -186,6 +202,7 @@ class ProductViewSet(viewsets.ModelViewSet):
     filterset_fields = ['category', 'supplier']
     search_fields = ['name', 'sku', 'description']
     ordering_fields = ['name', 'created_at', 'selling_price']
+    ordering = ['name', 'id']  # ordre stable pour la pagination
 
     def get_queryset(self):
         queryset = Product.objects.select_related('category', 'supplier').annotate(
@@ -436,7 +453,7 @@ class ProductViewSet(viewsets.ModelViewSet):
         })
 
 class InventoryViewSet(viewsets.ModelViewSet):
-    queryset = Inventory.objects.all()
+    queryset = Inventory.objects.select_related('product', 'point_of_sale').order_by('product__name', 'point_of_sale__name', 'id')
     serializer_class = InventorySerializer
     permission_classes = [permissions.IsAuthenticated]
     filter_backends = [DjangoFilterBackend]

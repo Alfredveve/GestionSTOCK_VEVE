@@ -10,6 +10,7 @@ import {
   Shield,
   AlertTriangle,
   Trash2,
+  Users,
 } from 'lucide-react';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -21,7 +22,18 @@ import settingsService from '@/services/settingsService';
 import type { Settings } from '@/services/settingsService';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChangePasswordModal } from '@/components/settings/ChangePasswordModal';
+import { UsersPanel } from '@/components/settings/UsersPanel';
 import { getApiErrorMessage } from '@/lib/utils';
+
+const TAB_IDS = ['general', 'sales', 'notifications', 'users', 'security', 'maintenance'];
+/** Anciens noms d'onglets encore utilisés par certains liens. */
+const TAB_ALIASES: Record<string, string> = { administration: 'maintenance' };
+
+function resolveTab(tab: unknown): string | null {
+  if (typeof tab !== 'string') return null;
+  const id = TAB_ALIASES[tab] ?? tab;
+  return TAB_IDS.includes(id) ? id : null;
+}
 
 export function SettingsPage() {
   const location = useLocation();
@@ -32,8 +44,9 @@ export function SettingsPage() {
 
   useEffect(() => { fetchSettings(); }, []);
   useEffect(() => {
-    const params = new URLSearchParams(location.search);
-    const tab = params.get('tab');
+    // Onglet demandé par ?tab=… (liens, notifications) ou par le menu du compte (state.activeTab)
+    const tab = resolveTab(new URLSearchParams(location.search).get('tab'))
+      ?? resolveTab((location.state as { activeTab?: string } | null)?.activeTab);
     if (tab) setActiveSegment(tab);
   }, [location]);
 
@@ -41,8 +54,8 @@ export function SettingsPage() {
     try {
       const data = await settingsService.getSettings();
       setSettings(data);
-    } catch {
-      toast.error('Erreur lors du chargement des paramètres');
+    } catch (error) {
+      toast.error(getApiErrorMessage(error) || 'Erreur lors du chargement des paramètres');
     } finally {
       // No isLoading state defined, isSaving is used for buttons
     }
@@ -72,6 +85,7 @@ export function SettingsPage() {
     { id: 'general', icon: Building2, label: 'Général', desc: 'Identité de l\'entreprise' },
     { id: 'sales', icon: ShoppingBag, label: 'Ventes', desc: 'Ventes et facturation' },
     { id: 'notifications', icon: Bell, label: 'Alertes', desc: 'Stocks et rappels' },
+    { id: 'users', icon: Users, label: 'Utilisateurs', desc: 'Comptes et activations' },
     { id: 'security', icon: ShieldCheck, label: 'Sécurité', desc: 'Accès et authentification' },
     { id: 'maintenance', icon: AlertTriangle, label: 'Maintenance', desc: 'Nettoyage et système' },
   ];
@@ -178,6 +192,7 @@ export function SettingsPage() {
                     <NotificationToggle title="Notifications nouveaux clients" checked={settings.new_customer_notifications} onChange={v => setSettings({...settings, new_customer_notifications: v})} />
                   </div>
                 )}
+                {activeSegment === 'users' && <UsersPanel />}
                 {activeSegment === 'security' && (
                   <div className="space-y-6">
                     <div className="flex items-center justify-between p-6 bg-muted/10 rounded-3xl">

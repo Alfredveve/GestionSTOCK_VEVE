@@ -228,7 +228,14 @@ REST_FRAMEWORK = {
     'DEFAULT_PAGINATION_CLASS': 'inventory.pagination.CustomPageNumberPagination',
     'PAGE_SIZE': 10,
     'EXCEPTION_HANDLER': 'inventory.utils.custom_exception_handler',
+    # Limite les abus sur les pages publiques (inscription, mot de passe oublié)
+    'DEFAULT_THROTTLE_RATES': {
+        'auth': config('AUTH_THROTTLE_RATE', default='10/hour'),
+    },
 }
+
+# Adresse du frontend, utilisée dans les liens envoyés par email
+FRONTEND_URL = config('FRONTEND_URL', default='http://localhost:5173')
 
 # JWT Configuration
 from datetime import timedelta
