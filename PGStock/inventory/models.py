@@ -115,6 +115,28 @@ class Product(models.Model):
     )
     
     # --- Champs pour la vente en gros ---
+    # Conditionnements standards du dépôt de boissons. Le nombre d'unités est
+    # fixé automatiquement pour les types connus ; 'other' permet une saisie libre.
+    PACKAGING_UNITS = {
+        'unit': 1,     # Vendu uniquement à l'unité
+        'carton': 12,  # 1 carton = 12 bouteilles
+        'crate': 24,   # 1 casier (ex : Guilux) = 24 bouteilles
+        'pack': 12,    # 1 paquet de jus = 12 canettes
+    }
+    PACKAGING_TYPES = [
+        ('unit', "Unité seule"),
+        ('carton', "Carton (12 bouteilles)"),
+        ('crate', "Casier (24 bouteilles)"),
+        ('pack', "Paquet (12 canettes)"),
+        ('other', "Autre (saisie libre)"),
+    ]
+    packaging_type = models.CharField(
+        max_length=20,
+        choices=PACKAGING_TYPES,
+        default='other',
+        verbose_name="Type de conditionnement",
+        help_text="Carton = 12, Casier = 24, Paquet = 12. 'Autre' pour un nombre d'unités libre."
+    )
     units_per_box = models.PositiveIntegerField(
         default=1, 
         verbose_name="Unités par colis/casier/carton",
@@ -190,6 +212,10 @@ class Product(models.Model):
         # Génération automatique du SKU si vide
         if not self.sku:
             self.sku = self.generate_unique_sku()
+
+        # Le conditionnement standard impose le nombre d'unités par colis
+        if self.packaging_type in self.PACKAGING_UNITS:
+            self.units_per_box = self.PACKAGING_UNITS[self.packaging_type]
             
         # Logique de calcul automatique des prix (Bidirectionnel)
         from decimal import Decimal
@@ -222,6 +248,32 @@ class Product(models.Model):
         self.wholesale_purchase_price = w_pp
         
         super().save(*args, **kwargs)
+
+    def get_wholesale_price_errors(self):
+        """
+        Contrôle de cohérence des prix de gros (prix d'un colis entier).
+        Un colis de plusieurs unités ne peut pas coûter moins cher qu'une seule unité :
+        c'est le signe qu'un prix unitaire a été saisi dans un champ « gros ».
+        Retourne un dict {champ: message}.
+        """
+        errors = {}
+        units = self.units_per_box or 1
+        if units <= 1:
+            return errors
+        checks = [
+            ('wholesale_purchase_price', self.wholesale_purchase_price, self.purchase_price, "d'achat"),
+            ('wholesale_selling_price', self.wholesale_selling_price, self.selling_price, "de vente"),
+        ]
+        for field, box_price, unit_price, label in checks:
+            box_price = Decimal(str(box_price or 0))
+            unit_price = Decimal(str(unit_price or 0))
+            if box_price > 0 and unit_price > 0 and box_price < unit_price:
+                errors[field] = (
+                    f"Le prix {label} en gros ({box_price}) est le prix d'un colis de {units} unités : "
+                    f"il ne peut pas être inférieur au prix d'une seule unité ({unit_price}). "
+                    f"Prix de référence : {unit_price * units} ({units} x {unit_price})."
+                )
+        return errors
 
     def get_total_stock_quantity(self):
         """Retourne la quantité totale en stock sur tous les points de vente"""

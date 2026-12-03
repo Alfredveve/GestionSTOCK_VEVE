@@ -1,6 +1,9 @@
 // Types centralisés pour éviter les erreurs d'import de modules
 // Ces types sont définis ici au lieu d'être importés depuis les services
 
+/** Conditionnement d'un produit (carton = 12, casier = 24, paquet = 12, autre = libre) */
+export type PackagingType = 'unit' | 'carton' | 'crate' | 'pack' | 'other';
+
 export interface Product {
   id: number;
   name: string;
@@ -13,6 +16,7 @@ export interface Product {
   purchase_price: string;
   selling_price: string;
   margin: string;
+  packaging_type: PackagingType;
   units_per_box: number;
   wholesale_purchase_price: string;
   wholesale_selling_price: string;

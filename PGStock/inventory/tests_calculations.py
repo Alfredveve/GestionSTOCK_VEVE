@@ -520,3 +520,64 @@ class FinanceAndDashboardTests(CalcFixtureMixin, APITestCase):
         evo = resp.data['stock_movement_evolution'][-1]
         self.assertEqual(evo['exits'], 20)
         self.assertEqual(evo['entries'], 5)
+
+
+# ---------------------------------------------------------------------------
+# Conditionnements du dépôt de boissons
+# ---------------------------------------------------------------------------
+class PackagingRulesTests(APITestCase):
+    def setUp(self):
+        self.user = User.objects.create_superuser('pack_admin', 'pack@example.test', 'pass1234')
+        self.client.force_authenticate(self.user)
+        self.category = Category.objects.create(name="Bières")
+        self.pos = PointOfSale.objects.create(name="Dépôt", code="DEP")
+
+    def create(self, **data):
+        payload = {'name': 'Produit', 'category': self.category.id,
+                   'purchase_price': '1000', 'selling_price': '1500'}
+        payload.update(data)
+        return self.client.post('/api/v1/products/', payload, format='json')
+
+    def test_standard_packaging_sets_units(self):
+        for packaging, units in [('carton', 12), ('crate', 24), ('pack', 12), ('unit', 1)]:
+            resp = self.create(name=f"P-{packaging}", packaging_type=packaging, units_per_box=7)
+            self.assertEqual(resp.status_code, 201, resp.data)
+            self.assertEqual(resp.data['units_per_box'], units, packaging)
+
+    def test_other_packaging_keeps_free_value(self):
+        resp = self.create(packaging_type='other', units_per_box=6)
+        self.assertEqual(resp.data['units_per_box'], 6)
+
+    def test_crate_defaults_wholesale_prices_to_24_bottles(self):
+        resp = self.create(name="Guilux", packaging_type='crate')
+        self.assertEqual(D(resp.data['wholesale_purchase_price']), D('24000'))
+        self.assertEqual(D(resp.data['wholesale_selling_price']), D('36000'))
+
+    def test_box_price_below_unit_price_is_rejected(self):
+        resp = self.create(packaging_type='carton', wholesale_purchase_price='800',
+                           wholesale_selling_price='1200')
+        self.assertEqual(resp.status_code, 400)
+        self.assertEqual(Product.objects.count(), 0)
+
+    def test_editing_inconsistent_existing_product_is_rejected(self):
+        """Cas réel trouvé en base : prix « gros » saisis par bouteille."""
+        p = Product.objects.create(name="pastis", sku="PAS-1", category=self.category, units_per_box=12,
+                                   purchase_price=D('12000'), selling_price=D('17000'),
+                                   wholesale_purchase_price=D('10000'), wholesale_selling_price=D('15000'))
+        resp = self.client.patch(f'/api/v1/products/{p.id}/', {'name': 'Pastis'}, format='json')
+        self.assertEqual(resp.status_code, 400)
+        resp = self.client.patch(f'/api/v1/products/{p.id}/', {
+            'wholesale_purchase_price': '144000', 'wholesale_selling_price': '195000'}, format='json')
+        self.assertEqual(resp.status_code, 200, resp.data)
+
+    def test_crate_sale_deducts_24_bottles(self):
+        resp = self.create(name="Guilux", packaging_type='crate')
+        product = Product.objects.get(pk=resp.data['id'])
+        Inventory.objects.create(product=product, point_of_sale=self.pos, quantity=100, reorder_level=0)
+        customer = Client.objects.create(name="Bar")
+        resp = self.client.post('/api/v1/orders/', {
+            'client': customer.id, 'point_of_sale': self.pos.id, 'status': 'delivered',
+            'items': [{'product': product.id, 'quantity': 3, 'unit_price': '36000', 'is_wholesale': True}],
+        }, format='json')
+        self.assertEqual(resp.status_code, 201, resp.data)
+        self.assertEqual(Inventory.objects.get(product=product).quantity, 100 - 72)

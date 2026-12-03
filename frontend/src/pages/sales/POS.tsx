@@ -11,6 +11,7 @@ import { CheckoutModal } from '@/components/sales/CheckoutModal';
 import { CartSection } from '@/components/sales/CartSection';
 import { formatCurrency } from '@/lib/formatters';
 import { toast } from 'sonner';
+import { quantityInUnits } from '@/lib/packaging';
 import settingsService from '@/services/settingsService';
 import {
   Sheet,
@@ -86,16 +87,35 @@ export function POS() {
     queryFn: () => salesService.getClients(),
   });
 
+  /**
+   * Bouteilles (unités) déjà réservées dans le panier pour un produit, toutes lignes
+   * confondues (détail + gros). Une ligne en gros compte colis x unités par colis.
+   */
+  const unitsInCart = (items: CartItem[], productId: number, exclude?: 'retail' | 'wholesale') =>
+    items
+      .filter(item => item.id === productId && item.saleType !== exclude)
+      .reduce((sum, item) => sum + quantityInUnits(item.cartQuantity, item.saleType === 'wholesale', item.units_per_box), 0);
+
+  /** Message d'erreur si le stock (en unités) ne couvre pas la quantité demandée, sinon null. */
+  const stockError = (product: Product, type: 'retail' | 'wholesale', requestedUnits: number) => {
+    if (requestedUnits <= product.current_stock) return null;
+    const perBox = Math.max(product.units_per_box || 1, 1);
+    return type === 'wholesale'
+      ? `Stock insuffisant ! Disponible : ${product.current_stock} unités (${Math.floor(product.current_stock / perBox)} colis de ${perBox})`
+      : `Stock insuffisant ! Max disponible : ${product.current_stock} unités`;
+  };
+
   const addToCart = (product: Product, type: 'retail' | 'wholesale') => {
     setOrderType(type);
 
     setCart(prev => {
       const existing = prev.find(item => item.id === product.id && item.saleType === type);
-      const currentQtyInCart = existing ? existing.cartQuantity : 0;
-      
-      // Stock Validation
-      if (currentQtyInCart + 1 > product.current_stock) {
-         toast.error(`Stock insuffisant ! Max disponible: ${product.current_stock}`);
+
+      // Stock Validation (en unités : 1 colis = units_per_box unités)
+      const requested = unitsInCart(prev, product.id) + quantityInUnits(1, type === 'wholesale', product.units_per_box);
+      const error = stockError(product, type, requested);
+      if (error) {
+         toast.error(error);
          return prev;
       }
 
@@ -117,15 +137,17 @@ export function POS() {
   const updateQuantity = (productId: number, saleType: 'retail' | 'wholesale', delta: number) => {
     setCart(prev => prev.map(item => {
       if (item.id === productId && item.saleType === saleType) {
-        const itemStock = productsData?.results?.find(p => p.id === productId)?.current_stock || 0;
         const newQty = item.cartQuantity + delta;
-        
-        if (newQty > itemStock) {
-            toast.error(`Stock insuffisant ! Max disponible: ${itemStock}`);
+        if (newQty < 1) return item; // Min 1
+
+        const product = productsData?.results?.find(p => p.id === productId) ?? item;
+        const requested = unitsInCart(prev, productId, saleType)
+          + quantityInUnits(newQty, saleType === 'wholesale', product.units_per_box);
+        const error = delta > 0 ? stockError(product, saleType, requested) : null;
+        if (error) {
+            toast.error(error);
             return item;
         }
-
-        if (newQty < 1) return item; // Min 1
 
         return { ...item, cartQuantity: newQty };
       }

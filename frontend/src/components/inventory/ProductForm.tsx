@@ -24,9 +24,10 @@ import {Separator} from "@/components/ui/separator";
 import { formatCurrency } from '@/lib/formatters';
 import inventoryService from '@/services/inventoryService';
 import purchasesService from '@/services/purchasesService';
-import type {Product, ProductPayload, Category, Supplier}
+import type {Product, ProductPayload, Category, Supplier, PackagingType}
 from '@/types';
 import { getApiErrorMessage } from '@/lib/utils';
+import { PACKAGING_OPTIONS, unitsForPackaging, wholesalePriceError } from '@/lib/packaging';
 
 interface ProductFormProps {
     isOpen: boolean;
@@ -47,6 +48,7 @@ function buildFormData(product?: Product) {
         purchase_price: product?.purchase_price?.toString() || '',
         selling_price: product?.selling_price?.toString() || '',
         // Prix de gros
+        packaging_type: (product?.packaging_type || 'other') as PackagingType,
         units_per_box: product?.units_per_box?.toString() || '1',
         wholesale_purchase_price: product?.wholesale_purchase_price?.toString() || '',
         wholesale_selling_price: product?.wholesale_selling_price?.toString() || '',
@@ -129,6 +131,12 @@ export function ProductForm({isOpen, onClose, product} : ProductFormProps) {
             return;
         }
 
+        // Cohérence des prix de gros (prix d'un colis entier)
+        if (wholesalePurchaseError || wholesaleSellingError) {
+            toast.error("Prix de gros incohérents : un colis ne peut pas coûter moins qu'une unité.");
+            return;
+        }
+
         // Prepare data for API
         const apiData = {
             name: formData.name.trim(),
@@ -138,6 +146,7 @@ export function ProductForm({isOpen, onClose, product} : ProductFormProps) {
             description: formData.description,
             purchase_price: parseFloat(formData.purchase_price) || 0,
             selling_price: parseFloat(formData.selling_price) || 0,
+            packaging_type: formData.packaging_type,
             units_per_box: parseInt(formData.units_per_box) || 1,
             wholesale_purchase_price: parseFloat(formData.wholesale_purchase_price) || 0,
             wholesale_selling_price: parseFloat(formData.wholesale_selling_price) || 0,
@@ -174,6 +183,17 @@ export function ProductForm({isOpen, onClose, product} : ProductFormProps) {
     };
 
 
+    // Le conditionnement standard fixe le nombre d'unités par colis
+    const handlePackagingChange = (e : React.ChangeEvent<HTMLSelectElement>) => {
+        const packaging = e.target.value as PackagingType;
+        const units = unitsForPackaging(packaging);
+        setFormData(prev => ({
+            ...prev,
+            packaging_type: packaging,
+            units_per_box: units !== null ? units.toString() : prev.units_per_box
+        }));
+    };
+
     // Derivative values
     const purchasePrice = parseFloat(formData.purchase_price) || 0;
     const sellingPrice = parseFloat(formData.selling_price) || 0;
@@ -182,6 +202,13 @@ export function ProductForm({isOpen, onClose, product} : ProductFormProps) {
     const wholesalePurchasePrice = parseFloat(formData.wholesale_purchase_price) || 0;
     const wholesaleSellingPrice = parseFloat(formData.wholesale_selling_price) || 0;
     const wholesaleMargin = wholesaleSellingPrice - wholesalePurchasePrice;
+
+    const unitsPerBox = parseInt(formData.units_per_box) || 1;
+    const isStandardPackaging = unitsForPackaging(formData.packaging_type) !== null;
+    const wholesalePurchaseError = wholesalePriceError(wholesalePurchasePrice, purchasePrice, unitsPerBox);
+    const wholesaleSellingError = wholesalePriceError(wholesaleSellingPrice, sellingPrice, unitsPerBox);
+    const referencePurchase = purchasePrice * unitsPerBox;
+    const referenceSelling = sellingPrice * unitsPerBox;
 
     return (
         <Dialog open={isOpen}
@@ -403,6 +430,20 @@ export function ProductForm({isOpen, onClose, product} : ProductFormProps) {
                                 <div className="absolute -top-10 -right-10 w-32 h-32 bg-violet-50 rounded-full blur-3xl opacity-50 pointer-events-none"/>
 
                                 <div className="space-y-2 relative">
+                                    <Label htmlFor="packaging_type" className="text-xs font-black uppercase tracking-widest text-slate-500">
+                                        Conditionnement
+                                    </Label>
+                                    <select id="packaging_type" name="packaging_type" title="Type de conditionnement"
+                                        value={formData.packaging_type}
+                                        onChange={handlePackagingChange}
+                                        className="flex h-12 w-full rounded-xl border border-slate-200 bg-white px-4 py-1 text-sm font-bold shadow-sm transition-colors outline-none focus:ring-2 focus:ring-violet-500/20">
+                                        {PACKAGING_OPTIONS.map(option => (
+                                            <option key={option.value} value={option.value}>{option.label}</option>
+                                        ))}
+                                    </select>
+                                </div>
+
+                                <div className="space-y-2 relative">
                                     <Label htmlFor="units_per_box" className="text-xs font-black uppercase tracking-widest text-slate-500 flex items-center gap-2">
                                         Unités par colis
                                         <span className="text-violet-500">(Composition)</span>
@@ -416,8 +457,10 @@ export function ProductForm({isOpen, onClose, product} : ProductFormProps) {
                                                 formData.units_per_box
                                             }
                                             onChange={handleChange}
+                                            disabled={isStandardPackaging}
+                                            title={isStandardPackaging ? "Fixé par le conditionnement" : undefined}
                                             placeholder="1"
-                                            className="pl-14 h-14 text-lg font-bold rounded-2xl border-slate-200 focus:ring-4 focus:ring-violet-500/10 transition-all bg-slate-50/50"/>
+                                            className="pl-14 disabled:opacity-70 disabled:cursor-not-allowed h-14 text-lg font-bold rounded-2xl border-slate-200 focus:ring-4 focus:ring-violet-500/10 transition-all bg-slate-50/50"/>
                                     </div>
                                 </div>
 
@@ -430,7 +473,14 @@ export function ProductForm({isOpen, onClose, product} : ProductFormProps) {
                                             }
                                             onChange={handleChange}
                                             placeholder="0.00"
-                                            className="h-12 font-bold rounded-xl border-slate-200 focus:ring-2 focus:ring-violet-500/20 bg-slate-50/50"/>
+                                            aria-invalid={!!wholesalePurchaseError}
+                                            className="h-12 font-bold rounded-xl border-slate-200 focus:ring-2 focus:ring-violet-500/20 bg-slate-50/50 aria-invalid:border-rose-400"/>
+                                        {wholesalePurchaseError ? (
+                                            <p className="text-[11px] font-semibold text-rose-600">{wholesalePurchaseError}</p>
+                                        ) : null}
+                                        {unitsPerBox > 1 && purchasePrice > 0 ? (
+                                            <p className="text-[11px] text-slate-500">Référence : {formatCurrency(referencePurchase)} ({unitsPerBox} × {formatCurrency(purchasePrice)})</p>
+                                        ) : null}
                                     </div>
                                     <div className="space-y-2">
                                         <Label htmlFor="wholesale_selling_price" className="text-xs font-black uppercase tracking-widest text-slate-500">Vente (Gros)</Label>
@@ -440,7 +490,14 @@ export function ProductForm({isOpen, onClose, product} : ProductFormProps) {
                                             }
                                             onChange={handleChange}
                                             placeholder="0.00"
-                                            className="h-12 font-bold rounded-xl border-slate-200 focus:ring-2 focus:ring-violet-500/20 bg-slate-50/50"/>
+                                            aria-invalid={!!wholesaleSellingError}
+                                            className="h-12 font-bold rounded-xl border-slate-200 focus:ring-2 focus:ring-violet-500/20 bg-slate-50/50 aria-invalid:border-rose-400"/>
+                                        {wholesaleSellingError ? (
+                                            <p className="text-[11px] font-semibold text-rose-600">{wholesaleSellingError}</p>
+                                        ) : null}
+                                        {unitsPerBox > 1 && sellingPrice > 0 ? (
+                                            <p className="text-[11px] text-slate-500">Référence : {formatCurrency(referenceSelling)} ({unitsPerBox} × {formatCurrency(sellingPrice)})</p>
+                                        ) : null}
                                     </div>
                                 </div>
                                 <div className="bg-violet-50 p-5 rounded-2xl flex justify-between items-center border border-violet-100 relative">

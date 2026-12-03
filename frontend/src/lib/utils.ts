@@ -15,7 +15,13 @@ export function getApiErrorMessage(error: unknown): string | undefined {
   if (typeof data !== 'object' || data === null) return undefined;
   const { error: err, detail, message } = data as { error?: unknown; detail?: unknown; message?: unknown };
   const found = [err, detail, message].find((v): v is string => typeof v === 'string' && v.length > 0);
-  return found;
+  if (found) return found;
+  // Erreurs de validation DRF par champ : { champ: ["message", ...] } ou { non_field_errors: [...] }
+  for (const value of Object.values(data as Record<string, unknown>)) {
+    const first = Array.isArray(value) ? value[0] : value;
+    if (typeof first === 'string' && first.length > 0) return first;
+  }
+  return undefined;
 }
 
 /** Message de l'erreur JavaScript, ou chaîne vide. */

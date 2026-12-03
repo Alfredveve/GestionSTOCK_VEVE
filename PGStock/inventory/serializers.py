@@ -77,7 +77,7 @@ class ProductSerializer(serializers.ModelSerializer):
             'category', 'category_name',
             'supplier', 'supplier_name',
             'purchase_price', 'selling_price', 'margin',
-            'units_per_box', 'wholesale_purchase_price', 
+            'packaging_type', 'units_per_box', 'wholesale_purchase_price', 
             'wholesale_selling_price', 'wholesale_margin',
             'image', 'current_stock', 'stock_status', 'stock_analysis',
             'reorder_level', 'created_at', 'updated_at'
@@ -85,6 +85,30 @@ class ProductSerializer(serializers.ModelSerializer):
         extra_kwargs = {
             'sku': {'required': False, 'allow_blank': True}
         }
+
+    def validate(self, attrs):
+        # Valeurs finales (celles envoyées, sinon celles du produit existant)
+        def value(field, default=None):
+            if field in attrs:
+                return attrs[field]
+            return getattr(self.instance, field, default) if self.instance else default
+
+        candidate = Product(
+            purchase_price=value('purchase_price', 0),
+            selling_price=value('selling_price', 0),
+            units_per_box=value('units_per_box', 1),
+            wholesale_purchase_price=value('wholesale_purchase_price', 0),
+            wholesale_selling_price=value('wholesale_selling_price', 0),
+        )
+        packaging = value('packaging_type', 'other')
+        if packaging in Product.PACKAGING_UNITS:
+            candidate.units_per_box = Product.PACKAGING_UNITS[packaging]
+            attrs['units_per_box'] = candidate.units_per_box
+
+        errors = candidate.get_wholesale_price_errors()
+        if errors:
+            raise serializers.ValidationError(errors)
+        return attrs
 
 class InventorySerializer(serializers.ModelSerializer):
     product_name = serializers.CharField(source='product.name', read_only=True)
