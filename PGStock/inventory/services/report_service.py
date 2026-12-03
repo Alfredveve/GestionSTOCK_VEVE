@@ -53,7 +53,7 @@ class ReportService(BaseService):
         invoices = Invoice.objects.filter(
             date_issued__gte=start_date,
             date_issued__lte=end_date,
-            status__in=['paid', 'sent', 'partially_paid']
+            status__in=['paid', 'sent']
         )
         
         if point_of_sale:
@@ -73,7 +73,7 @@ class ReportService(BaseService):
             'product__name'
         ).annotate(
             quantity_sold=Sum('quantity'),
-            revenue=Sum(F('quantity') * F('unit_price'))
+            revenue=Sum('total')  # CA net après remises ligne
         ).order_by('-revenue')[:10]
         
         # Calculate by client
@@ -224,6 +224,8 @@ class ReportService(BaseService):
         total_sales = sum(r.total_sales_brut for r in reports)
         total_cogs = sum(r.total_cost_of_goods for r in reports)
         total_expenses = sum(r.total_expenses for r in reports)
+        total_discounts = sum(r.total_discounts for r in reports)
+        net_sales = total_sales - total_discounts
         gross_profit = sum(r.gross_profit for r in reports)
         net_profit = sum(r.net_interest for r in reports)
         
@@ -234,11 +236,14 @@ class ReportService(BaseService):
             },
             'summary': {
                 'total_sales': total_sales,
+                'total_discounts': total_discounts,
+                'net_sales': net_sales,
                 'total_cogs': total_cogs,
                 'total_expenses': total_expenses,
                 'gross_profit': gross_profit,
                 'net_profit': net_profit,
-                'profit_margin': (gross_profit / total_sales * 100) if total_sales > 0 else 0
+                # Taux de marge calculé sur le CA net (après remises), pas sur le brut
+                'profit_margin': (gross_profit / net_sales * 100) if net_sales > 0 else 0
             },
             'by_location': [
                 {

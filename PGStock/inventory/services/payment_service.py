@@ -69,7 +69,7 @@ class PaymentService(BaseService):
             )
         
         # Validate payment method
-        valid_methods = ['cash', 'card', 'check', 'transfer', 'mobile']
+        valid_methods = [choice[0] for choice in Payment.PAYMENT_METHODS]
         if payment_method not in valid_methods:
             raise ValidationError(f"Méthode de paiement invalide: {payment_method}")
         
@@ -113,21 +113,13 @@ class PaymentService(BaseService):
         Args:
             invoice: Invoice to update
         """
-        total_paid = invoice.get_amount_paid()
-        total_amount = invoice.total_amount
-        
-        if total_paid >= total_amount:
-            # Fully paid
-            invoice.status = 'paid'
-        elif total_paid > 0:
-            # Partially paid
-            invoice.status = 'partially_paid'
-        else:
-            # Not paid (keep current status if draft or sent)
-            if invoice.status not in ['draft', 'sent']:
-                invoice.status = 'sent'
-        
-        invoice.save()
+        # 'partially_paid' n'existe pas dans Invoice.STATUS_CHOICES : une facture
+        # partiellement payée reste 'sent'. La logique est centralisée dans le modèle.
+        invoice.refresh_from_db()
+        if invoice.status == 'draft' and invoice.get_amount_paid() > 0:
+            invoice.status = 'sent'
+            invoice.save()
+        invoice.update_status()
     
     @transaction.atomic
     def process_full_payment(

@@ -1,24 +1,58 @@
+from decimal import Decimal
+
+from django.core.exceptions import ValidationError as DjangoValidationError
+from django.db import transaction
 from rest_framework import serializers
 from .models import Order, OrderItem
+
+
+def _sync_order_stock(order):
+    """
+    Aligne le stock sur le statut de la commande :
+    - vente effective (ni brouillon, ni annulée) -> stock déduit
+    - brouillon / annulée -> stock restauré
+    """
+    if order.is_effective and not order.stock_deducted:
+        order.deduct_stock()
+    elif not order.is_effective and order.stock_deducted:
+        order.restore_stock()
+
+
+def _stock_error(exc):
+    if isinstance(exc, DjangoValidationError):
+        message = ' '.join(exc.messages)
+    else:
+        message = str(exc)
+    return serializers.ValidationError({'detail': f'Échec de la mise à jour du stock: {message}'})
 
 class OrderItemSerializer(serializers.ModelSerializer):
     product_name = serializers.CharField(source='product.name', read_only=True)
     product_sku = serializers.CharField(source='product.sku', read_only=True)
     
-    is_wholesale = serializers.BooleanField(write_only=True, required=False)
+    is_wholesale = serializers.BooleanField(required=False)
     
     class Meta:
         model = OrderItem
         fields = [
             'id', 'product', 'product_name', 'product_sku',
             'quantity', 'unit_price', 'discount', 'total_price',
-            'is_wholesale'
+            'is_wholesale', 'purchase_price'
         ]
-        read_only_fields = ['total_price']
+        read_only_fields = ['total_price', 'purchase_price']
 
     def validate_discount(self, value):
         if value < 0 or value > 100:
             raise serializers.ValidationError("La remise doit être comprise entre 0 et 100%.")
+        return value
+
+    def validate_quantity(self, value):
+        if value is None or value < 1:
+            raise serializers.ValidationError("La quantité doit être au moins 1.")
+        return value
+
+    def validate_unit_price(self, value):
+        if value is None or value < 0:
+            raise serializers.ValidationError("Le prix unitaire ne peut pas être négatif.")
         return value
 
 
@@ -58,7 +92,20 @@ class OrderSerializer(serializers.ModelSerializer):
             'client': {'required': False, 'allow_null': True},
         }
 
+    def validate_discount(self, value):
+        if value is not None and value < 0:
+            raise serializers.ValidationError("La remise globale ne peut pas être négative.")
+        return value
+
+    def validate_amount_paid(self, value):
+        if value is not None and value < 0:
+            raise serializers.ValidationError("Le montant payé ne peut pas être négatif.")
+        return value
+
     def validate(self, attrs):
+        # En mise à jour partielle (ex : changement de statut), le client existe déjà
+        if self.instance is not None:
+            return attrs
         if not attrs.get('client') and not attrs.get('walk_in_name'):
             raise serializers.ValidationError("Veuillez sélectionner un client ou saisir un nom pour le client de passage.")
         return attrs
@@ -108,23 +155,73 @@ class OrderSerializer(serializers.ModelSerializer):
             # Update the order to point to this specific client
             validated_data['client'] = client
 
-        order = Order.objects.create(**validated_data)
-        
-        for item_data in items_data:
-            item_data.pop('is_wholesale', None) # Remove if present
-            OrderItem.objects.create(order=order, **item_data)
-        
-        # Recalculate totals after items are added
-        order.update_totals()
-        
-        # Deduct stock after order and items are created
-        try:
-            order.deduct_stock()
-        except Exception as e:
-            # If stock deduction fails, delete the order and raise the error
-            order.delete()
-            raise serializers.ValidationError({
-                'detail': f'Échec de la déduction du stock: {str(e)}'
-            })
-        
+        with transaction.atomic():
+            order = Order.objects.create(**validated_data)
+            self._create_items(order, items_data)
+
+            # Recalculate totals after items are added
+            order.update_totals()
+
+            # Le montant encaissé ne peut pas dépasser le total de la vente :
+            # l'excédent donné par le client est de la monnaie rendue, pas du CA.
+            if order.amount_paid > order.total_amount:
+                order.amount_paid = order.total_amount
+                order.payment_status = order.compute_payment_status()
+                order.save(update_fields=['amount_paid', 'payment_status'])
+
+            # Deduct stock only for effective sales (not drafts / cancelled)
+            try:
+                _sync_order_stock(order)
+            except Exception as e:
+                # Annule toute la création (commande + lignes + mouvements)
+                raise _stock_error(e)
+
         return order
+
+    def _create_items(self, order, items_data):
+        default_wholesale = (order.order_type == 'wholesale')
+        for item_data in items_data:
+            item_data = dict(item_data)
+            # Chaque ligne peut être vendue en gros (colis) ou au détail (unité),
+            # indépendamment du type de la commande (panier mixte au POS).
+            if item_data.get('is_wholesale') is None:
+                item_data['is_wholesale'] = default_wholesale
+            OrderItem.objects.create(order=order, **item_data)
+
+    def update(self, instance, validated_data):
+        items_data = validated_data.pop('items', None)
+
+        if 'invoice_type' in validated_data and 'order_type' not in validated_data:
+            validated_data['order_type'] = validated_data.pop('invoice_type')
+        validated_data.pop('invoice_type', None)
+        validated_data.pop('date_issued', None)
+        validated_data.pop('date_due', None)
+
+        with transaction.atomic():
+            # La gestion du stock est faite ici explicitement : on désactive
+            # le signal de changement de statut pour éviter une double gestion.
+            instance._skip_stock_signal = True
+            try:
+                # Si les lignes changent, il faut d'abord restituer le stock
+                # correspondant aux anciennes lignes.
+                if items_data is not None and instance.stock_deducted:
+                    instance.restore_stock()
+
+                for attr, value in validated_data.items():
+                    setattr(instance, attr, value)
+                instance.save()
+
+                if items_data is not None:
+                    instance.items.all().delete()
+                    self._create_items(instance, items_data)
+
+                instance.update_totals()
+                _sync_order_stock(instance)
+            except serializers.ValidationError:
+                raise
+            except Exception as e:
+                raise _stock_error(e)
+            finally:
+                instance._skip_stock_signal = False
+
+        return instance

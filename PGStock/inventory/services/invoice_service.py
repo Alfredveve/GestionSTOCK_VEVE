@@ -204,41 +204,35 @@ class InvoiceService(BaseService):
         if old_status == 'draft' and new_status in ['sent', 'paid']:
             self._validate_has_items(invoice)
         
-        # Update invoice fields
-        for field, value in kwargs.items():
-            if hasattr(invoice, field):
-                setattr(invoice, field, value)
-        
-        invoice.save()
-        
+        # Restituer le stock des ANCIENNES lignes avant de les supprimer
+        # (sinon la restauration portait sur les nouvelles lignes).
+        if old_stock_deducted:
+            self.restore_stock(invoice, user)
+
+        # Update invoice fields (sans déclencher la déduction automatique du modèle
+        # avant que les nouvelles lignes soient créées)
+        updated_fields = [f for f in kwargs if f != 'status' and hasattr(invoice, f)]
+        for field in updated_fields:
+            setattr(invoice, field, kwargs[field])
+        if updated_fields:
+            invoice.save(update_fields=updated_fields)
+
         # Delete existing items and create new ones
         invoice.invoiceitem_set.all().delete()
         for item_data in items_data:
             self._create_invoice_item(invoice, item_data)
-        
-        # Recalculate totals
+
+        # Appliquer le nouveau statut puis recalculer les totaux
+        invoice.status = new_status
         self.calculate_totals(invoice)
-        
-        # Handle stock updates
-        new_status = invoice.status
-        
-        # If stock was already deducted and invoice is still paid/sent
-        if old_stock_deducted and new_status in ['paid', 'sent']:
-            # Restore old stock, then deduct new stock
-            self.restore_stock(invoice, user)
+
+        # Synchroniser le stock avec le statut final
+        if invoice.status in ['paid', 'sent']:
             self.deduct_stock(invoice, user)
-            self.log_info(f"Invoice {invoice.invoice_number} updated: stock restored and re-deducted")
-        
-        # If status changed to paid/sent and stock wasn't deducted
-        elif new_status in ['paid', 'sent'] and not old_stock_deducted:
-            self.deduct_stock(invoice, user)
-            self.log_info(f"Invoice {invoice.invoice_number} status changed to {new_status}: stock deducted")
-        
-        # If status changed to cancelled/draft and stock was deducted
-        elif new_status in ['cancelled', 'draft'] and old_stock_deducted:
+        elif invoice.status in ['cancelled', 'draft']:
             self.restore_stock(invoice, user)
-            self.log_info(f"Invoice {invoice.invoice_number} cancelled: stock restored")
-        
+
+        self.log_info(f"Invoice {invoice.invoice_number} updated (status: {invoice.status})")
         return invoice
     
     @transaction.atomic
@@ -310,26 +304,8 @@ class InvoiceService(BaseService):
         Args:
             invoice: Invoice to calculate totals for
         """
-        items = invoice.invoiceitem_set.all()
-        
-        # Calculate subtotal
-        invoice.subtotal = sum(item.get_total() for item in items)
-        invoice.subtotal = Decimal(str(invoice.subtotal)).quantize(
-            Decimal('0.01'), rounding=ROUND_HALF_UP
-        )
-        
-        # Calculate total (No Tax)
-        invoice.total_amount = (invoice.subtotal - invoice.discount_amount).quantize(
-            Decimal('0.01'), rounding=ROUND_HALF_UP
-        )
-        
-        # Calculate total profit
-        invoice.total_profit = sum(item.margin for item in items) - invoice.discount_amount
-        invoice.total_profit = Decimal(str(invoice.total_profit)).quantize(
-            Decimal('0.01'), rounding=ROUND_HALF_UP
-        )
-        
-        invoice.save()
+        # Source unique de vérité : le calcul du modèle (remise plafonnée, bénéfice)
+        invoice.calculate_totals()
     
     @transaction.atomic
     def deduct_stock(self, invoice: Invoice, user: User):

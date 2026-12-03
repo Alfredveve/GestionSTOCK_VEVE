@@ -1,4 +1,8 @@
+from decimal import Decimal
+
 from django.contrib.auth.models import User
+from django.core.exceptions import ValidationError as DjangoValidationError
+from django.db import transaction
 from rest_framework import serializers
 from .models import Category, Supplier, Product, Inventory, StockMovement, Client, PointOfSale, Settings, Notification
 
@@ -133,6 +137,13 @@ class StockMovementSerializer(serializers.ModelSerializer):
 
 from .models import Invoice, InvoiceItem, Receipt, ReceiptItem, Payment, Expense, ExpenseCategory, MonthlyProfitReport, Quote, QuoteItem
 
+
+def _to_drf_error(exc):
+    """Convertit une erreur métier (stock insuffisant, etc.) en erreur 400 lisible."""
+    if isinstance(exc, DjangoValidationError):
+        return serializers.ValidationError({'detail': ' '.join(exc.messages)})
+    return serializers.ValidationError({'detail': str(exc)})
+
 class InvoiceItemSerializer(serializers.ModelSerializer):
     product_name = serializers.CharField(source='product.name', read_only=True)
     product_sku = serializers.CharField(source='product.sku', read_only=True)
@@ -149,6 +160,16 @@ class InvoiceItemSerializer(serializers.ModelSerializer):
     def validate_discount(self, value):
         if value is not None and (value < 0 or value > 100):
             raise serializers.ValidationError("La remise doit être comprise entre 0 et 100%.")
+        return value
+
+    def validate_quantity(self, value):
+        if value is None or value < 1:
+            raise serializers.ValidationError("La quantité doit être au moins 1.")
+        return value
+
+    def validate_unit_price(self, value):
+        if value is None or value < 0:
+            raise serializers.ValidationError("Le prix unitaire ne peut pas être négatif.")
         return value
 
 
@@ -175,7 +196,26 @@ class InvoiceSerializer(serializers.ModelSerializer):
             'created_at', 'items', 'payment_method', 'amount_paid'
         ]
         read_only_fields = ['invoice_number', 'subtotal', 'total_amount', 'total_profit', 'created_by']
-    
+
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        # Le frontend calcule le reste à payer avec amount_paid : on expose donc
+        # le montant réellement encaissé (somme des paiements). Avant, ce champ
+        # était en écriture seule et le reste à payer affiché était toujours le total.
+        data['amount_paid'] = str(instance.get_amount_paid())
+        return data
+
+    def validate_discount_amount(self, value):
+        if value is not None and value < 0:
+            raise serializers.ValidationError("La remise globale ne peut pas être négative.")
+        return value
+
+    def validate_amount_paid(self, value):
+        if value is not None and value < 0:
+            raise serializers.ValidationError("Le montant payé ne peut pas être négatif.")
+        return value
+
+    @transaction.atomic
     def create(self, validated_data):
         from datetime import date, timedelta
         
@@ -217,23 +257,30 @@ class InvoiceSerializer(serializers.ModelSerializer):
             except PointOfSale.DoesNotExist:
                 pass
 
-        # Create the invoice
-        invoice = Invoice.objects.create(**validated_data)
-        
-        # Create items
-        for item_data in items_data:
-            # Let the model handle calculations (total, purchase_price, margin)
-            # as it already correctly handles Decimal conversion and logic.
-            InvoiceItem.objects.create(
-                invoice=invoice,
-                **item_data
-            )
-            
-        # Recalculate totals
-        invoice.calculate_totals()
-        
-        # Handle payment if provided
-        if payment_method and amount_paid is not None:
+        try:
+            # Create the invoice
+            invoice = Invoice.objects.create(**validated_data)
+
+            # Create items
+            for item_data in items_data:
+                # Let the model handle calculations (total, purchase_price, margin)
+                InvoiceItem.objects.create(
+                    invoice=invoice,
+                    **item_data
+                )
+
+            # Recalculate totals (déclenche la déduction du stock si payée/envoyée)
+            invoice.calculate_totals()
+        except (DjangoValidationError, ValueError) as e:
+            raise _to_drf_error(e)
+
+        # Handle payment if provided (montant > 0, plafonné au total : l'excédent
+        # remis par le client est de la monnaie rendue, pas un encaissement)
+        if payment_method and amount_paid is not None and amount_paid > 0:
+            amount_paid = min(Decimal(str(amount_paid)), invoice.total_amount)
+        else:
+            amount_paid = None
+        if amount_paid:
             Payment.objects.create(
                 invoice=invoice,
                 amount=amount_paid,
@@ -249,34 +296,220 @@ class InvoiceSerializer(serializers.ModelSerializer):
             
         return invoice
 
+    @transaction.atomic
+    def update(self, instance, validated_data):
+        items_data = validated_data.pop('invoiceitem_set', None)
+        validated_data.pop('items', None)
+        validated_data.pop('payment_method', None)
+        validated_data.pop('amount_paid', None)
+
+        new_status = validated_data.pop('status', instance.status)
+        try:
+            # Restituer le stock des anciennes lignes avant de les remplacer
+            if items_data is not None and instance.stock_deducted:
+                instance.restore_stock()
+
+            for attr, value in validated_data.items():
+                setattr(instance, attr, value)
+
+            if items_data is not None:
+                instance.invoiceitem_set.all().delete()
+                for item_data in items_data:
+                    InvoiceItem.objects.create(invoice=instance, **item_data)
+
+            # Le statut est appliqué en dernier, une fois les lignes à jour :
+            # calculate_totals() sauvegarde et synchronise le stock avec le statut.
+            instance.status = new_status
+            instance.calculate_totals()
+        except (DjangoValidationError, ValueError) as e:
+            raise _to_drf_error(e)
+        return instance
+
 class ReceiptItemSerializer(serializers.ModelSerializer):
     product_name = serializers.CharField(source='product.name', read_only=True)
+    is_wholesale = serializers.BooleanField(required=False, default=True)
     
     class Meta:
         model = ReceiptItem
         fields = ['id', 'product', 'product_name', 'quantity', 'unit_cost', 'is_wholesale', 'total']
+        read_only_fields = ['total']
+
+    def validate_quantity(self, value):
+        if value is None or value < 1:
+            raise serializers.ValidationError("La quantité doit être au moins 1.")
+        return value
+
+    def validate_unit_cost(self, value):
+        if value is None or value < 0:
+            raise serializers.ValidationError("Le coût unitaire ne peut pas être négatif.")
+        return value
+
 
 class ReceiptSerializer(serializers.ModelSerializer):
-    items = ReceiptItemSerializer(source='receiptitem_set', many=True, read_only=True)
+    """
+    Bon de réception (achat fournisseur).
+
+    Avant correction, les lignes envoyées par le frontend étaient ignorées
+    (champ en lecture seule) : le bon était créé sans article, avec un total de 0,
+    sans numéro et sans entrée en stock.
+    """
+    STOCK_STATUSES = ('received', 'validated')
+
+    items = ReceiptItemSerializer(source='receiptitem_set', many=True, required=False)
     supplier_name = serializers.CharField(source='supplier.name', read_only=True)
     pos_name = serializers.CharField(source='point_of_sale.name', read_only=True, allow_null=True)
+    # Alias envoyés par le frontend
+    reference = serializers.CharField(write_only=True, required=False, allow_blank=True)
+    status = serializers.CharField(required=False)
+    date_received = serializers.DateField(required=False)
     
     class Meta:
         model = Receipt
         fields = [
             'id', 'receipt_number', 'supplier', 'supplier_name',
             'point_of_sale', 'pos_name',
-            'date_received', 'supplier_reference', 'status',
+            'date_received', 'supplier_reference', 'reference', 'status',
             'total_amount', 'delivery_costs', 'notes',
             'created_at', 'items'
         ]
+        read_only_fields = ['receipt_number', 'total_amount']
+
+    def validate_status(self, value):
+        # 'pending' (frontend) correspond au brouillon côté backend
+        if value == 'pending':
+            value = 'draft'
+        if value not in dict(Receipt.STATUS_CHOICES):
+            raise serializers.ValidationError(f"Statut invalide : {value}")
+        return value
+
+    def validate_delivery_costs(self, value):
+        if value is not None and value < 0:
+            raise serializers.ValidationError("Les frais de livraison ne peuvent pas être négatifs.")
+        return value
+
+    def validate(self, attrs):
+        status = attrs.get('status', getattr(self.instance, 'status', 'draft'))
+        items = attrs.get('receiptitem_set')
+        has_items = bool(items) if items is not None else (
+            self.instance is not None and self.instance.receiptitem_set.exists()
+        )
+        if status in self.STOCK_STATUSES:
+            if not has_items:
+                raise serializers.ValidationError("Impossible de réceptionner un bon sans articles.")
+            pos = attrs.get('point_of_sale', getattr(self.instance, 'point_of_sale', None))
+            if not pos:
+                raise serializers.ValidationError("Un point de vente est requis pour réceptionner la marchandise.")
+        return attrs
+
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        # Le frontend ne connaît que 'pending' / 'received'
+        if data.get('status') == 'draft':
+            data['status'] = 'pending'
+        return data
+
+    @staticmethod
+    def _create_items(receipt, items_data):
+        for item_data in items_data:
+            ReceiptItem.objects.create(receipt=receipt, **item_data)
+
+    @staticmethod
+    def _sync_stock(receipt):
+        if receipt.status in ReceiptSerializer.STOCK_STATUSES and not receipt.stock_added:
+            receipt.add_stock()  # répartit aussi les frais de livraison (une seule fois)
+        elif receipt.status not in ReceiptSerializer.STOCK_STATUSES and receipt.stock_added:
+            receipt.revert_stock()
+
+    @transaction.atomic
+    def create(self, validated_data):
+        from datetime import date
+        items_data = validated_data.pop('receiptitem_set', [])
+        reference = validated_data.pop('reference', None)
+        if reference and not validated_data.get('supplier_reference'):
+            validated_data['supplier_reference'] = reference
+        validated_data.setdefault('date_received', date.today())
+        validated_data.setdefault('status', 'draft')
+
+        request = self.context.get('request')
+        if request and getattr(request, 'user', None) and request.user.is_authenticated:
+            validated_data['created_by'] = request.user
+
+        receipt = Receipt(**validated_data)
+        receipt.receipt_number = receipt.generate_receipt_number()
+        try:
+            receipt.save()
+            self._create_items(receipt, items_data)
+            receipt.calculate_total()
+            self._sync_stock(receipt)
+        except (DjangoValidationError, ValueError) as e:
+            raise _to_drf_error(e)
+        return receipt
+
+    @transaction.atomic
+    def update(self, instance, validated_data):
+        items_data = validated_data.pop('receiptitem_set', None)
+        reference = validated_data.pop('reference', None)
+        if reference is not None and 'supplier_reference' not in validated_data:
+            validated_data['supplier_reference'] = reference
+
+        try:
+            if items_data is not None:
+                # Annuler l'entrée en stock des anciennes lignes avant de les remplacer
+                if instance.stock_added:
+                    instance.revert_stock()
+                instance.receiptitem_set.all().delete()
+                # Les nouvelles lignes sont saisies hors frais : les frais seront
+                # répartis à nouveau lors de l'entrée en stock.
+                instance.delivery_costs_distributed = False
+
+            for attr, value in validated_data.items():
+                setattr(instance, attr, value)
+            if 'delivery_costs' in validated_data and not instance.stock_added:
+                instance.delivery_costs_distributed = False
+            instance.save()
+
+            if items_data is not None:
+                self._create_items(instance, items_data)
+            instance.calculate_total()
+            self._sync_stock(instance)
+        except (DjangoValidationError, ValueError) as e:
+            raise _to_drf_error(e)
+        return instance
 
 class PaymentSerializer(serializers.ModelSerializer):
     created_by_name = serializers.CharField(source='created_by.username', read_only=True)
+    payment_date = serializers.DateField(required=False)
     
     class Meta:
         model = Payment
         fields = ['id', 'invoice', 'amount', 'payment_date', 'payment_method', 'reference', 'notes', 'created_by_name', 'created_at']
+
+    def validate(self, attrs):
+        invoice = attrs.get('invoice', getattr(self.instance, 'invoice', None))
+        amount = attrs.get('amount', getattr(self.instance, 'amount', None))
+        if amount is None or amount <= 0:
+            raise serializers.ValidationError({'amount': "Le montant doit être strictement positif."})
+        if invoice is not None:
+            if invoice.status == 'cancelled':
+                raise serializers.ValidationError({'invoice': "Impossible d'encaisser une facture annulée."})
+            # Reste à payer réel (hors paiement en cours de modification)
+            already_paid = invoice.get_amount_paid()
+            if self.instance is not None:
+                already_paid -= self.instance.amount
+            remaining = invoice.total_amount - already_paid
+            if amount > remaining:
+                raise serializers.ValidationError({
+                    'amount': f"Le montant ({amount}) dépasse le reste à payer ({max(remaining, Decimal('0'))})."
+                })
+        return attrs
+
+    def create(self, validated_data):
+        from datetime import date
+        validated_data.setdefault('payment_date', date.today())
+        request = self.context.get('request')
+        if request and getattr(request, 'user', None) and request.user.is_authenticated:
+            validated_data['created_by'] = request.user
+        return super().create(validated_data)
 
 class ExpenseCategorySerializer(serializers.ModelSerializer):
     class Meta:

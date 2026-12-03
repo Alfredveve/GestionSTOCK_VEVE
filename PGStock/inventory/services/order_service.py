@@ -103,8 +103,8 @@ class OrderService(BaseService):
         # Calculate totals
         self.calculate_totals(order)
         
-        # If status is validated or delivered, deduct stock immediately
-        if status in ['validated', 'processing', 'shipped', 'delivered']:
+        # Vente effective (ni brouillon, ni annulée) -> déduire le stock immédiatement
+        if order.is_effective:
             self.deduct_stock(order, user)
         
         self.log_info(
@@ -124,13 +124,16 @@ class OrderService(BaseService):
         quantity = item_data.get('quantity', 1)
         unit_price = item_data.get('unit_price')
         discount = item_data.get('discount', 0)
+        is_wholesale = item_data.get('is_wholesale')
+        if is_wholesale is None:
+            is_wholesale = (order.order_type == 'wholesale')
         
         self.validate_required(product, "Produit")
         quantity = self.validate_positive_decimal(quantity, "Quantité")
         
         # Use product price if not provided
         if unit_price is None:
-            if order.order_type == 'wholesale':
+            if is_wholesale:
                 unit_price = product.wholesale_selling_price
             else:
                 unit_price = product.selling_price
@@ -143,7 +146,8 @@ class OrderService(BaseService):
             product=product,
             quantity=int(quantity),
             unit_price=unit_price,
-            discount=discount
+            discount=discount,
+            is_wholesale=is_wholesale
         )
         
         # Calculate total before validation
@@ -205,8 +209,8 @@ class OrderService(BaseService):
         # Recalculate totals
         self.calculate_totals(order)
         
-        # If status requires stock deduction, deduct it
-        if order.status in ['validated', 'processing', 'shipped', 'delivered']:
+        # Vente effective -> déduire le stock avec les nouvelles lignes
+        if order.is_effective:
             self.deduct_stock(order, user)
         
         order.save()
@@ -285,27 +289,7 @@ class OrderService(BaseService):
         Args:
             order: Order to calculate totals for
         """
-        items = order.items.all()
-        from decimal import Decimal, ROUND_HALF_UP
-        
-        # Calculate subtotal
-        order.subtotal = sum(item.total_price for item in items)
-        order.subtotal = Decimal(str(order.subtotal)).quantize(Decimal('0.01'), rounding=ROUND_HALF_UP)
-        
-        # Calculate total (No tax)
-        order.total_amount = (order.subtotal - order.discount).quantize(Decimal('0.01'), rounding=ROUND_HALF_UP)
-        if order.total_amount < 0:
-            order.total_amount = Decimal('0.00')
-        
-        # Update payment status
-        if order.amount_paid >= order.total_amount:
-            order.payment_status = 'paid'
-        elif order.amount_paid > 0:
-            order.payment_status = 'partial'
-        else:
-            order.payment_status = 'unpaid'
-        
-        order.save()
+        order.update_totals()
     
     @transaction.atomic
     def deduct_stock(self, order, user: User):
@@ -347,8 +331,10 @@ class OrderService(BaseService):
         """Deduct stock for a single order item"""
         from inventory.models import StockMovement
         
-        # Determine if wholesale based on unit price
-        is_wholesale = (item.unit_price == item.product.wholesale_selling_price)
+        # La ligne indique elle-même si elle est vendue en gros (colis) ou au détail.
+        # (L'ancienne détection par comparaison de prix échouait dès qu'un prix était
+        # modifié et rendait déduction et restauration incohérentes.)
+        is_wholesale = item.is_wholesale
         
         StockMovement.objects.create(
             product=item.product,
@@ -398,8 +384,10 @@ class OrderService(BaseService):
         """Restore stock for a single order item"""
         from inventory.models import StockMovement
         
-        # Determine if wholesale based on unit price
-        is_wholesale = (item.unit_price == item.product.wholesale_selling_price)
+        # La ligne indique elle-même si elle est vendue en gros (colis) ou au détail.
+        # (L'ancienne détection par comparaison de prix échouait dès qu'un prix était
+        # modifié et rendait déduction et restauration incohérentes.)
+        is_wholesale = item.is_wholesale
         
         StockMovement.objects.create(
             product=item.product,
@@ -456,15 +444,16 @@ class OrderService(BaseService):
         old_status = order.status
         
         # Validate status
-        valid_statuses = ['pending', 'validated', 'processing', 'shipped', 'delivered', 'cancelled']
+        valid_statuses = [choice[0] for choice in order.STATUS_CHOICES]
         if new_status not in valid_statuses:
             raise ValidationError(f"Statut invalide: {new_status}")
         
         # Handle stock based on status change
-        if new_status in ['validated', 'processing', 'shipped', 'delivered'] and not order.stock_deducted:
-            # Deduct stock when moving to these statuses
+        is_effective = new_status not in order.NON_EFFECTIVE_STATUSES
+        if is_effective and not order.stock_deducted:
+            # Vente effective -> déduire le stock
             self.deduct_stock(order, user)
-        elif new_status == 'cancelled' and order.stock_deducted:
+        elif not is_effective and order.stock_deducted:
             # Restore stock when cancelling
             self.restore_stock(order, user)
         

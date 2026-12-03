@@ -200,11 +200,10 @@ class Product(models.Model):
         pp = self.purchase_price if self.purchase_price is not None else Decimal('0')
         sp = self.selling_price if self.selling_price is not None else Decimal('0')
         
-        if pp > Decimal('0'): # Détail
-            if sp > Decimal('0'):
-                self.margin = (sp - pp).quantize(Decimal('0.01'))
-            elif self.margin:
-                self.selling_price = (pp + self.margin).quantize(Decimal('0.01'))
+        if sp > Decimal('0'):  # Détail : la marge découle toujours des deux prix
+            self.margin = (sp - pp).quantize(Decimal('0.01'))
+        elif pp > Decimal('0') and self.margin:
+            self.selling_price = (pp + self.margin).quantize(Decimal('0.01'))
 
         # Calculs pour le gros
         w_pp = self.wholesale_purchase_price or (pp * self.units_per_box)
@@ -496,7 +495,9 @@ class StockMovement(models.Model):
                 current_quantity = inventory.quantity if inventory.quantity is not None else 0
                 min_quantity = inventory.reorder_level if inventory.reorder_level is not None else 0
                 
-                stock_after_movement = current_quantity - self.quantity
+                # La quantité d'un mouvement en gros est exprimée en colis :
+                # on la convertit en unités avant de la comparer au stock.
+                stock_after_movement = current_quantity - self.get_unit_quantity()
                 
                 # [FIX] Autoriser les corrections/annulations même si en dessous du stock minimum
                 is_correction = self.notes and ("Correction" in self.notes or "Annulation" in self.notes)
@@ -523,6 +524,12 @@ class StockMovement(models.Model):
                     f"le produit '{self.product.name}' au point de vente '{self.from_point_of_sale.code}'."
                 )
 
+    def get_unit_quantity(self):
+        """Quantité réelle du mouvement en unités (colis x unités par colis si en gros)."""
+        if self.is_wholesale:
+            return self.quantity * self.product.units_per_box
+        return self.quantity
+
     def save(self, *args, **kwargs):
         """Mise Ã  jour automatique de l'inventaire multi-points de vente"""
         # Valider avant de sauvegarder
@@ -540,8 +547,11 @@ class StockMovement(models.Model):
                 from django.core.exceptions import ValidationError
                 raise ValidationError("Les mouvements de stock ne peuvent pas être modifiés une fois créés. Créez un mouvement de correction Ã  la place.")
         
-        # Force is_wholesale=True for entries as per user request
-        if is_new and self.movement_type == 'entry':
+        # Les entrées manuelles sont saisies en colis (demande utilisateur).
+        # Les entrées automatiques (bons de réception, services) précisent elles-mêmes
+        # l'unité via _explicit_wholesale, sinon une ligne reçue à l'unité serait
+        # multipliée par units_per_box (et son annulation deviendrait incohérente).
+        if is_new and self.movement_type == 'entry' and not getattr(self, '_explicit_wholesale', False):
             self.is_wholesale = True
 
         super().save(*args, **kwargs)
@@ -555,9 +565,7 @@ class StockMovement(models.Model):
             )
             
             # Calculer la quantité réelle en unités
-            actual_move_qty = self.quantity
-            if self.is_wholesale:
-                actual_move_qty = self.quantity * self.product.units_per_box
+            actual_move_qty = self.get_unit_quantity()
                 
             # Logique selon le type de mouvement
             if self.movement_type == 'entry':
@@ -660,14 +668,14 @@ class Invoice(models.Model):
         # Déduction automatique du stock si la facture est validée (payée ou envoyée)
         # et que le stock n'a pas encore été déduit.
         # Skip this if we're doing a partial update with update_fields
+        # L'erreur de stock (stock insuffisant...) est propagée : avant, elle était
+        # ignorée et la facture passait payée/envoyée sans que le stock soit déduit.
         if 'update_fields' not in kwargs:
             if self.status in ['paid', 'sent'] and not self.stock_deducted and self.point_of_sale:
-                try:
-                    self.deduct_stock()
-                except Exception:
-                    # On ne bloque pas la sauvegarde si la déduction échoue ici
-                    # (déjà géré par les logs ou d'autres mécanismes)
-                    pass
+                self.deduct_stock()
+            elif self.status in ['cancelled', 'draft'] and self.stock_deducted and self.point_of_sale:
+                # Annulation / retour en brouillon : on restitue le stock
+                self.restore_stock()
 
 
     def calculate_totals(self):
@@ -678,17 +686,16 @@ class Invoice(models.Model):
         self.subtotal = sum(item.get_total() for item in items)
         self.subtotal = Decimal(str(self.subtotal)).quantize(Decimal('0.01'), rounding=ROUND_HALF_UP)
 
+        # La remise globale effective ne peut pas dépasser le sous-total
+        discount = min(Decimal(str(self.discount_amount or 0)), self.subtotal)
+
         # Calculer le total (NO TAX)
-        self.total_amount = (self.subtotal - self.discount_amount).quantize(Decimal('0.01'), rounding=ROUND_HALF_UP)
-        
-        # Calculer le bénéfice total (Somme des marges des lignes - remise globale)
-        self.total_profit = sum(item.margin for item in items) - self.discount_amount
+        self.total_amount = (self.subtotal - discount).quantize(Decimal('0.01'), rounding=ROUND_HALF_UP)
+
+        # Calculer le bénéfice total (Somme des marges des lignes - remise globale effective)
+        self.total_profit = sum((item.margin for item in items), Decimal('0.00')) - discount
         self.total_profit = Decimal(str(self.total_profit)).quantize(Decimal('0.01'), rounding=ROUND_HALF_UP)
-        
-        # S'assurer que le total n'est pas négatif
-        if self.total_amount < Decimal('0.00'):
-            self.total_amount = Decimal('0.00')
-            
+
         self.save()
 
     def generate_invoice_number(self):
@@ -724,8 +731,8 @@ class Invoice(models.Model):
         balance = self.total_amount - self.get_amount_paid()
         # Quantifier Ã  2 décimales
         balance = Decimal(str(balance)).quantize(Decimal('0.01'), rounding=ROUND_HALF_UP)
-        # Si le solde est très proche de zéro (erreur d'arrondi), le mettre Ã  zéro
-        if abs(balance) < Decimal('0.01'):
+        # Un trop-perçu ne crée pas de solde négatif
+        if balance < Decimal('0.01'):
             balance = Decimal('0.00')
         return balance
 
@@ -753,19 +760,19 @@ class Invoice(models.Model):
 
     def update_status(self):
         """Met Ã  jour le statut de la facture en fonction des paiements"""
-        balance = self.get_remaining_amount()
-        # Utiliser == pour zéro exact grÃ¢ce Ã  la quantification dans get_balance
-        if balance == Decimal('0.00') and self.status != 'paid':
+        if self.status == 'cancelled':
+            return
+        paid = self.get_amount_paid()
+        if self.status != 'paid' and self.total_amount > 0 and paid >= self.total_amount:
+            # Payée intégralement (y compris en cas de trop-perçu)
             self.status = 'paid'
-            self.save()
+            self.save(update_fields=['status', 'updated_at'])
             try:
                 self.deduct_stock()
             except Exception:
-                # Log error silently or handle it, but don't break the payment flow
-                pass
-        elif Decimal('0.00') < balance < self.total_amount and self.status == 'sent':
-            # Optionnel: ajouter un statut 'partial' si désiré, sinon garder 'sent'
-            pass
+                # Le paiement est enregistré même si la déduction échoue (stock à corriger)
+                logger.exception("Déduction du stock impossible pour la facture %s", self.invoice_number)
+
     
     def deduct_stock(self):
         """Déduit le stock pour cette facture (appelé quand la facture est payée/envoyée)"""
@@ -783,22 +790,24 @@ class Invoice(models.Model):
             raise ValueError("Impossible de déduire le stock : aucun point de vente associé à cette facture.")
         
         # Créer un mouvement de stock pour chaque item de la facture
-        for item in items:
+        # (atomique : soit toutes les lignes sont déduites, soit aucune)
+        from django.db import transaction
+        with transaction.atomic():
+            for item in items:
+                StockMovement.objects.create(
+                    product=item.product,
+                    movement_type='exit',
+                    quantity=item.quantity,
+                    is_wholesale=item.is_wholesale,
+                    from_point_of_sale=self.point_of_sale,
+                    reference=f"Facture {self.invoice_number}",
+                    notes=f"Sortie automatique ({'Gros' if item.is_wholesale else 'Détail'}) pour facture {self.invoice_number}",
+                    user=self.created_by
+                )
 
-            StockMovement.objects.create(
-                product=item.product,
-                movement_type='exit',
-                quantity=item.quantity,
-                is_wholesale=item.is_wholesale,
-                from_point_of_sale=self.point_of_sale,
-                reference=f"Facture {self.invoice_number}",
-                notes=f"Sortie automatique ({'Gros' if item.is_wholesale else 'Détail'}) pour facture {self.invoice_number}",
-                user=self.created_by
-            )
-        
-        # Marquer comme déduit
-        self.stock_deducted = True
-        self.save(update_fields=['stock_deducted'])
+            # Marquer comme déduit
+            self.stock_deducted = True
+            self.save(update_fields=['stock_deducted'])
 
     def restore_stock(self):
         """Restaure le stock pour cette facture (appelé quand la facture est annulée)"""
@@ -868,7 +877,9 @@ class InvoiceItem(models.Model):
         # Fixer le prix d'achat au moment de la vente pour l'historique
         if not hasattr(self, 'purchase_price') or not self.purchase_price :
             if self.is_wholesale:
-                self.purchase_price = self.product.wholesale_purchase_price
+                self.purchase_price = self.product.wholesale_purchase_price or (
+                    self.product.purchase_price * self.product.units_per_box
+                )
             else:
                 self.purchase_price = self.product.purchase_price
         
@@ -909,6 +920,11 @@ class Receipt(models.Model):
     updated_at = models.DateTimeField(auto_now=True, verbose_name="Dernière modification")
     stock_added = models.BooleanField(default=False, verbose_name="Stock ajouté", help_text="Indique si le stock a déjÃ  été ajouté pour ce bon")
     delivery_costs = models.DecimalField(max_digits=20, decimal_places=2, default=0, verbose_name="Frais de livraison", help_text="Frais de transport, douane, etc. Ã  repartir sur le coût des produits")
+    delivery_costs_distributed = models.BooleanField(
+        default=False,
+        verbose_name="Frais répartis",
+        help_text="Indique si les frais de livraison ont déjà été intégrés au coût unitaire des lignes"
+    )
 
     class Meta:
         verbose_name = "Bon de réception"
@@ -922,7 +938,11 @@ class Receipt(models.Model):
         """Calcule le total du bon"""
         from decimal import Decimal, ROUND_HALF_UP
         items = self.receiptitem_set.all()
-        total = sum(item.get_total() for item in items)
+        total = sum((item.get_total() for item in items), Decimal('0.00'))
+        # Tant que les frais de livraison ne sont pas intégrés au coût des lignes,
+        # ils s'ajoutent au total (le montant total du bon est toujours marchandise + frais).
+        if not self.delivery_costs_distributed:
+            total += Decimal(str(self.delivery_costs or 0))
         # Quantifier Ã  2 décimales
         self.total_amount = Decimal(str(total)).quantize(Decimal('0.01'), rounding=ROUND_HALF_UP)
         self.save()
@@ -946,7 +966,9 @@ class Receipt(models.Model):
         Cette méthode doit être appelée AVANT l'ajout en stock.
         """
         from decimal import Decimal, ROUND_HALF_UP
-        if self.delivery_costs <= 0:
+        # Les frais ne doivent être répartis qu'une seule fois (sinon une
+        # annulation puis revalidation du bon les ajoutait deux fois au coût)
+        if self.delivery_costs_distributed or self.delivery_costs <= 0:
             return
 
         items = self.receiptitem_set.all()
@@ -979,7 +1001,8 @@ class Receipt(models.Model):
                 item.unit_cost = Decimal(str(raw_new_cost)).quantize(Decimal('0.01'), rounding=ROUND_HALF_UP)
                 
                 item.save()
-        
+
+        self.delivery_costs_distributed = True
         # Recalculer le total
         self.calculate_total()
 
@@ -999,22 +1022,26 @@ class Receipt(models.Model):
         self.distribute_delivery_costs()
 
         # Créer un mouvement de stock pour chaque item du bon
-        items = self.receiptitem_set.all()
-        for item in items:
-            StockMovement.objects.create(
-                product=item.product,
-                movement_type='entry',
-                quantity=item.quantity,
-                is_wholesale=item.is_wholesale,
-                from_point_of_sale=self.point_of_sale,
-                reference=f"Bon {self.receipt_number}",
-                notes=f"Entrée automatique ({'Gros' if item.is_wholesale else 'Détail'}) pour bon de réception {self.receipt_number}",
-                user=self.created_by
-            )
-        
-        # Marquer comme ajouté
-        self.stock_added = True
-        self.save(update_fields=['stock_added'])
+        from django.db import transaction
+        with transaction.atomic():
+            for item in self.receiptitem_set.all():
+                movement = StockMovement(
+                    product=item.product,
+                    movement_type='entry',
+                    quantity=item.quantity,
+                    is_wholesale=item.is_wholesale,
+                    from_point_of_sale=self.point_of_sale,
+                    reference=f"Bon {self.receipt_number}",
+                    notes=f"Entrée automatique ({'Gros' if item.is_wholesale else 'Détail'}) pour bon de réception {self.receipt_number}",
+                    user=self.created_by
+                )
+                # Respecter l'unité de la ligne (gros ou détail)
+                movement._explicit_wholesale = True
+                movement.save()
+
+            # Marquer comme ajouté
+            self.stock_added = True
+            self.save(update_fields=['stock_added'])
 
     def revert_stock(self):
         """Annule l'ajout de stock pour ce bon (appelé quand le bon est annulé/brouillon)"""
@@ -1267,22 +1294,22 @@ class Quote(models.Model):
         if self.status == 'converted':
             return None
         
-        # Créer la facture
+        point_of_sale = None
+        if self.created_by_id:
+            profile = getattr(self.created_by, 'profile', None)
+            point_of_sale = getattr(profile, 'point_of_sale', None)
+
+        # Créer la facture (le numéro est généré automatiquement par Invoice.save)
         invoice = Invoice.objects.create(
             client=self.client,
             invoice_type=self.quote_type,
+            point_of_sale=point_of_sale,
             date_issued=self.date_issued,
             date_due=self.valid_until,
             status='draft',
-            subtotal=self.subtotal,
-            total_amount=self.total_amount,
             notes=f"Converti du devis {self.quote_number}\n{self.notes}",
             created_by=self.created_by
         )
-        
-        # Générer le numéro de facture
-        invoice.invoice_number = invoice.generate_invoice_number()
-        invoice.save()
         
         # Copier les items
         for quote_item in self.quoteitem_set.all():
@@ -1295,7 +1322,10 @@ class Quote(models.Model):
                 discount=quote_item.discount,
                 total=quote_item.total
             )
-        
+
+        # Recalculer les totaux ET le bénéfice (prix d'achat figés sur les lignes)
+        invoice.calculate_totals()
+
         # Mettre Ã  jour le statut du devis
         self.status = 'converted'
         self.save()
@@ -1323,8 +1353,8 @@ class QuoteItem(models.Model):
     def get_total(self):
         """Calcule le total de la ligne"""
         from decimal import Decimal, ROUND_HALF_UP
-        subtotal = Decimal(str(self.quantity)) * self.unit_price
-        discount_amount = subtotal * (self.discount / Decimal('100'))
+        subtotal = Decimal(str(self.quantity)) * Decimal(str(self.unit_price))
+        discount_amount = subtotal * (Decimal(str(self.discount or 0)) / Decimal('100'))
         total = subtotal - discount_amount
         # Quantifier Ã  2 décimales
         return Decimal(str(total)).quantize(Decimal('0.01'), rounding=ROUND_HALF_UP)

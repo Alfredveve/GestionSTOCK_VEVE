@@ -73,6 +73,21 @@ def update_profit_report_on_payment(sender, instance, **kwargs):
             pass
 
 
+@receiver(post_delete, sender=Payment)
+def update_invoice_on_payment_delete(sender, instance, **kwargs):
+    """
+    Quand un paiement est supprimé, une facture marquée payée dont les paiements
+    ne couvrent plus le total redevient due ('sent').
+    """
+    try:
+        invoice = Invoice.objects.get(pk=instance.invoice_id)
+    except Invoice.DoesNotExist:
+        return  # facture supprimée en cascade
+    if invoice.status == 'paid' and invoice.get_amount_paid() < invoice.total_amount:
+        invoice.status = 'sent'
+        invoice.save(update_fields=['status', 'updated_at'])
+
+
 @receiver(post_save, sender=Expense)
 def update_profit_report_on_expense(sender, instance, **kwargs):
     """Met à jour le rapport financier lors d'une nouvelle dépense ou modification"""

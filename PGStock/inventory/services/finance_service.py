@@ -24,63 +24,48 @@ class FinanceService:
         total_cogs = Decimal('0.00')
         total_net_profit = Decimal('0.00')
         
-        for inv in invoices:
-            # total_sales_brut += inv.subtotal # Subtotal is brut before global discount
-            # We will calculate total_sales_brut from items to be truly "Gross" (before item discounts)
-            total_discounts += inv.discount_amount
-            
-            items = inv.invoiceitem_set.all()
-            for item in items:
-                # Add item-level discount to total_discounts if we want to show it separately
-                # But in our model, 'subtotal' already accounts for item-level discounts if we use item.get_total()
-                # Actually, Invoice.subtotal = sum(item.get_total())
-                # And item.get_total() = (qty * price) - item_discount
-                
-                # To get TRUE brut sales:
-                brut_line = item.quantity * item.unit_price
+        for inv in invoices.prefetch_related('invoiceitem_set'):
+            # Remise globale effective (plafonnée au sous-total, comme dans calculate_totals)
+            total_discounts += min(inv.discount_amount, inv.subtotal)
+
+            for item in inv.invoiceitem_set.all():
+                # Ventes brutes = Qté x PU (avant toute remise)
+                brut_line = Decimal(item.quantity) * item.unit_price
                 total_sales_brut += brut_line
-                
-                # COGS using the purchase_price stored on the item (fixed for wholesale)
-                total_cogs += item.quantity * item.purchase_price
-                
-                # If we want to track item-level discounts for display:
-                if item.discount:
-                    total_discounts += (brut_line * (item.discount / Decimal('100')))
-            
+
+                # COGS avec le prix d'achat figé sur la ligne au moment de la vente
+                total_cogs += Decimal(item.quantity) * item.purchase_price
+
+                # Remise ligne = brut - total net de la ligne
+                total_discounts += brut_line - item.total
+
             total_net_profit += inv.total_profit
 
-        # Also include Orders (POS sales)
+        # Ventes POS / commandes : toute commande effective (stock déduit),
+        # c'est-à-dire ni brouillon ni annulée.
         orders = Order.objects.filter(
             date_created__month=month,
             date_created__year=year,
             point_of_sale=point_of_sale,
-            status__in=['paid', 'validated', 'delivered']
-        )
-        
+        ).exclude(status__in=Order.NON_EFFECTIVE_STATUSES).prefetch_related('items')
+
         for order in orders:
-            # Add order discount to total discounts
-            total_discounts += order.discount
-            
-            # Determine if this is a wholesale order
-            is_wholesale = (order.order_type == 'wholesale')
-            
-            # Process order items
-            order_items = OrderItem.objects.filter(order=order)
+            order_items = list(order.items.all())
+            order_brut = Decimal('0.00')
+            order_cost = Decimal('0.00')
             for item in order_items:
-                # Brut sales (before discount)
-                brut_line = item.quantity * item.unit_price
-                total_sales_brut += brut_line
-                
-                # COGS - use purchase price from product at time of sale
-                purchase_price = item.product.wholesale_purchase_price if is_wholesale else item.product.purchase_price
-                total_cogs += item.quantity * purchase_price
-            
-            # Add order profit (total_amount - cost)
-            order_profit = order.total_amount - sum(
-                (item.quantity * (item.product.wholesale_purchase_price if is_wholesale else item.product.purchase_price))
-                for item in order_items
-            )
-            total_net_profit += order_profit
+                brut_line = Decimal(item.quantity) * item.unit_price
+                order_brut += brut_line
+                # COGS avec le prix d'achat figé sur la ligne (gros = prix du colis)
+                order_cost += item.get_cost()
+
+            total_sales_brut += order_brut
+            total_cogs += order_cost
+            # Remises = remises lignes + remise globale effective
+            total_discounts += order_brut - order.total_amount
+
+            # Bénéfice de la commande = total net - coût d'achat
+            total_net_profit += order.total_amount - order_cost
 
 
         # 2. Calculer le total des dépenses pour ce mois et ce POS
@@ -185,12 +170,12 @@ class FinanceService:
         order_filter = {
             'date_created__month': month,
             'date_created__year': year,
-            'status__in': ['paid', 'validated', 'delivered']
         }
         if point_of_sale:
             order_filter['point_of_sale'] = point_of_sale
-            
-        orders = Order.objects.filter(**order_filter)
+
+        # Toute commande effective (ni brouillon ni annulée) est une vente
+        orders = Order.objects.filter(**order_filter).exclude(status__in=Order.NON_EFFECTIVE_STATUSES)
         
         # Filtrer les paiements pour le mois/année
         payment_filter = {
@@ -225,8 +210,8 @@ class FinanceService:
                 inv_items_discount += (line_gross - item.total)
             
             invoice_gross += inv_items_gross
-            # Total remises = Remises lignes + Remise globale
-            invoice_discounts += inv_items_discount + inv.discount_amount
+            # Total remises = Remises lignes + Remise globale effective (plafonnée)
+            invoice_discounts += inv_items_discount + min(inv.discount_amount, inv.subtotal)
             invoice_net += inv.total_amount
         
         # Calculer les métriques pour les commandes
@@ -248,8 +233,8 @@ class FinanceService:
                 ord_items_discount += (line_gross - item.total_price)
                 
             order_gross += ord_items_gross
-            # Total remises = Remises lignes + Remise globale
-            order_discounts += ord_items_discount + order.discount
+            # Total remises = Remises lignes + Remise globale effective (plafonnée)
+            order_discounts += ord_items_discount + min(order.discount, order.subtotal)
             order_net += order.total_amount
         
         # Totaux combinés

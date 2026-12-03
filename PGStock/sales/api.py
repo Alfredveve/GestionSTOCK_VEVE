@@ -1,4 +1,6 @@
+from decimal import Decimal
 from rest_framework import viewsets, filters, permissions
+from rest_framework.response import Response
 from rest_framework.decorators import action
 from django_filters.rest_framework import DjangoFilterBackend
 import django_filters
@@ -99,6 +101,15 @@ class OrderViewSet(POSFilterMixin, viewsets.ModelViewSet):
             if amount_decimal <= 0:
                  from rest_framework.response import Response
                  return Response({"error": "Le montant doit être positif"}, status=400)
+
+            if order.status == 'cancelled':
+                return Response({"error": "Impossible d'encaisser une commande annulée."}, status=400)
+
+            remaining = order.total_amount - order.amount_paid
+            if amount_decimal > remaining:
+                return Response({
+                    "error": f"Le montant ({amount_decimal}) dépasse le reste à payer ({max(remaining, Decimal('0'))})."
+                }, status=400)
 
             # Mise à jour
             order.amount_paid += amount_decimal

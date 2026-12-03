@@ -654,13 +654,18 @@ class DashboardView(viewsets.ViewSet):
         # 1. KPI Cards Data
         # -----------------
         
+        # Seules les ventes effectives comptent (les brouillons et commandes
+        # annulées n'ont pas déduit de stock et ne sont pas du chiffre d'affaires)
+        sales_orders = Order.objects.exclude(status__in=Order.NON_EFFECTIVE_STATUSES)
+        sales_items = OrderItem.objects.exclude(order__status__in=Order.NON_EFFECTIVE_STATUSES)
+
         # Ventes du jour (Always Today)
-        today_orders = Order.objects.filter(date_created__date=today)
+        today_orders = sales_orders.filter(date_created__date=today)
         today_sales_count = today_orders.count()
         today_revenue = today_orders.aggregate(total=Sum('total_amount'))['total'] or 0
         
         # Ventes totales (Global)
-        total_sales_value = Order.objects.aggregate(total=Sum('total_amount'))['total'] or 0
+        total_sales_value = sales_orders.aggregate(total=Sum('total_amount'))['total'] or 0
         
         # Commandes en attente (Pending)
         pending_orders_count = Order.objects.filter(status='pending').count()
@@ -809,15 +814,22 @@ class DashboardView(viewsets.ViewSet):
             history_end = today
 
         # Revenu sur la période
-        period_orders = Order.objects.filter(date_created__date__gte=period_start, date_created__date__lte=period_end)
+        period_orders = sales_orders.filter(date_created__date__gte=period_start, date_created__date__lte=period_end)
         monthly_revenue = period_orders.aggregate(total=Sum('total_amount'))['total'] or 0
+
+        # Coût d'achat des marchandises vendues sur la période (prix figés sur les lignes)
+        period_cogs = sales_items.filter(
+            order__date_created__date__gte=period_start, order__date_created__date__lte=period_end
+        ).aggregate(total=Sum(F('quantity') * F('purchase_price')))['total'] or 0
         
         # Dépenses sur la période
         period_expenses = Expense.objects.filter(date__gte=period_start, date__lte=period_end)
         monthly_expenses = period_expenses.aggregate(total=Sum('amount'))['total'] or 0
         
-        # Profit net estimé
-        estimated_profit = float(monthly_revenue) - float(monthly_expenses)
+        # Profit net = CA net - coût d'achat des ventes - dépenses
+        # (avant correction, le coût d'achat n'était pas déduit : le profit était surévalué)
+        gross_profit = float(monthly_revenue) - float(period_cogs)
+        estimated_profit = gross_profit - float(monthly_expenses)
 
         # Historique (Graphique)
         history_results = self._get_history_data(request)
@@ -831,7 +843,7 @@ class DashboardView(viewsets.ViewSet):
             StockMovement.objects
             .filter(created_at__date__range=[movement_start, movement_end])
             .annotate(day=TruncDate('created_at'))
-            .values('day', 'movement_type')
+            .values('day', 'movement_type', 'is_wholesale', 'product__units_per_box')
             .annotate(total_qty=Sum('quantity'))
             .order_by('day')
         )
@@ -842,10 +854,14 @@ class DashboardView(viewsets.ViewSet):
         daily_totals = {}
         for row in movements_stats:
             entries, exits = daily_totals.get(row['day'], (0, 0))
+            # Les mouvements en gros sont en colis : conversion en unités
+            qty = row['total_qty'] or 0
+            if row['is_wholesale']:
+                qty *= (row['product__units_per_box'] or 1)
             if row['movement_type'] in entry_types:
-                entries += row['total_qty'] or 0
+                entries += qty
             elif row['movement_type'] in exit_types:
-                exits += row['total_qty'] or 0
+                exits += qty
             daily_totals[row['day']] = (entries, exits)
 
         stock_movement_evolution = []
@@ -880,7 +896,7 @@ class DashboardView(viewsets.ViewSet):
         # Top Selling Products (NEW)
         # Based on revenue in the selected period (or default 30 days history period)
         top_selling_qs = (
-            OrderItem.objects
+            sales_items
             .filter(order__date_created__date__range=[history_start, history_end])
             .values('product__name')
             .annotate(value=Sum('total_price'), quantity=Sum('quantity'))
@@ -915,6 +931,8 @@ class DashboardView(viewsets.ViewSet):
             "low_stock_count": low_stock_count,
             "monthly_revenue": float(monthly_revenue),
             "monthly_expenses": float(monthly_expenses),
+            "monthly_cogs": float(period_cogs),
+            "gross_profit": float(gross_profit),
             "net_profit": float(estimated_profit),
             "total_sales_value": float(total_sales_value),
             "total_revenue": float(total_sales_value),  # Alias for frontend reports
@@ -943,7 +961,7 @@ class DashboardView(viewsets.ViewSet):
 
     def _get_history_data(self, request, default_start_date=None, default_end_date=None):
         """Helper to get history data for exports and display"""
-        from sales.models import Order
+        from sales.models import Order, OrderItem
         from .models import Expense
         from django.db.models import Sum
         from django.db.models.functions import TruncDate
@@ -970,6 +988,7 @@ class DashboardView(viewsets.ViewSet):
         # Sales & Orders Count
         daily_stats = (
             Order.objects
+            .exclude(status__in=Order.NON_EFFECTIVE_STATUSES)
             .filter(date_created__date__range=[history_start, history_end])
             .annotate(day=TruncDate('date_created'))
             .values('day')
@@ -983,6 +1002,21 @@ class DashboardView(viewsets.ViewSet):
                 day_key = stat['day'].strftime('%Y-%m-%d') if isinstance(stat['day'], (date, datetime)) else str(stat['day'])
                 stats_dict[day_key] = float(stat['revenue'] or 0)
                 order_counts_dict[day_key] = stat['orders'] or 0
+
+        # Coût d'achat des ventes par jour (pour un profit = CA - coût - dépenses)
+        daily_cogs_stats = (
+            OrderItem.objects
+            .exclude(order__status__in=Order.NON_EFFECTIVE_STATUSES)
+            .filter(order__date_created__date__range=[history_start, history_end])
+            .annotate(day=TruncDate('order__date_created'))
+            .values('day')
+            .annotate(cogs=Sum(F('quantity') * F('purchase_price')))
+        )
+        cogs_dict = {}
+        for stat in daily_cogs_stats:
+            if stat['day']:
+                day_key = stat['day'].strftime('%Y-%m-%d') if isinstance(stat['day'], (date, datetime)) else str(stat['day'])
+                cogs_dict[day_key] = float(stat['cogs'] or 0)
 
         # Expenses
         daily_expenses_stats = (
@@ -1007,6 +1041,8 @@ class DashboardView(viewsets.ViewSet):
             display_date = current_date_loop.strftime('%d %b')
             rev = float(stats_dict.get(date_str, 0))
             exp = float(expenses_dict.get(date_str, 0))
+            cogs = float(cogs_dict.get(date_str, 0))
+            profit = rev - cogs - exp
             order_count = int(order_counts_dict.get(date_str, 0))
             
             monthly_list.append({
@@ -1014,7 +1050,8 @@ class DashboardView(viewsets.ViewSet):
                 "month": display_date,
                 "revenue": rev,
                 "expenses": exp,
-                "profit": rev - exp,
+                "cogs": cogs,
+                "profit": profit,
                 "orders": order_count
             })
             
@@ -1028,7 +1065,7 @@ class DashboardView(viewsets.ViewSet):
                 current_date_loop.strftime('%d/%m/%Y'),
                 rev,
                 exp,
-                rev - exp
+                profit
             ])
             current_date_loop += timedelta(days=1)
             

@@ -37,6 +37,11 @@ class Order(models.Model):
     ]
 
     
+    # Statuts pour lesquels la vente est effective : le stock est déduit et
+    # le montant est comptabilisé dans le chiffre d'affaires.
+    # Les brouillons et les commandes annulées n'impactent ni le stock ni le CA.
+    NON_EFFECTIVE_STATUSES = ('draft', 'cancelled')
+
     PAYMENT_STATUS_CHOICES = [
         ('unpaid', _('Non payée')),
         ('partial', _('Partiellement payée')),
@@ -122,34 +127,56 @@ class Order(models.Model):
         from datetime import datetime
         prefix = "CMD" if self.order_type == 'retail' else "GROS"
         year = datetime.now().year
-        # Logique simplifiée pour l'exemple, à robustifier en prod avec séquences
-        count = Order.objects.filter(date_created__year=year).count() + 1
-        return f"{prefix}-{year}-{count:06d}"
+        # On part du plus grand numéro existant (un simple count() produirait des
+        # doublons dès qu'une commande est supprimée).
+        base = f"{prefix}-{year}-"
+        last = Order.objects.filter(order_number__startswith=base).order_by('-order_number').first()
+        next_num = 1
+        if last:
+            try:
+                next_num = int(last.order_number.split('-')[-1]) + 1
+            except (ValueError, IndexError):
+                next_num = Order.objects.filter(order_number__startswith=base).count() + 1
+        return f"{base}{next_num:06d}"
+
+    @property
+    def is_effective(self):
+        """Indique si la commande est une vente effective (stock déduit, CA comptabilisé)."""
+        return self.status not in self.NON_EFFECTIVE_STATUSES
+
+    def compute_payment_status(self):
+        """Calcule le statut de paiement à partir du montant payé et du total."""
+        if self.total_amount > 0 and self.amount_paid >= self.total_amount:
+            return 'paid'
+        if self.amount_paid > 0:
+            return 'partial'
+        return 'unpaid'
 
     def update_totals(self):
         """Recalcule les totaux en fonction des lignes"""
+        from decimal import ROUND_HALF_UP
         items = self.items.all()
-        from decimal import Decimal, ROUND_HALF_UP
-        self.subtotal = sum(item.total_price for item in items)
+        self.subtotal = Decimal(str(sum((item.total_price for item in items), Decimal('0.00'))))
         self.subtotal = self.subtotal.quantize(Decimal('0.01'), rounding=ROUND_HALF_UP)
-        
-        # Apply discount (NO TAX)
-        self.total_amount = self.subtotal - self.discount
-        if self.total_amount < 0:
-            self.total_amount = Decimal('0.00')
-            
+
+        # Apply discount (NO TAX) - la remise ne peut pas dépasser le sous-total
+        discount = Decimal(str(self.discount or 0))
+        self.total_amount = max(self.subtotal - discount, Decimal('0.00'))
         self.total_amount = self.total_amount.quantize(Decimal('0.01'), rounding=ROUND_HALF_UP)
-        
+
         # Mettre à jour le statut du paiement
-        if self.amount_paid >= self.total_amount:
-            self.payment_status = 'paid'
-        elif self.amount_paid > 0:
-            self.payment_status = 'partial'
-        else:
-            self.payment_status = 'unpaid'
-            
+        self.payment_status = self.compute_payment_status()
+
         self.save()
-    
+
+    def get_total_cost(self):
+        """Coût d'achat total (COGS) des articles de la commande."""
+        return sum((item.get_cost() for item in self.items.all()), Decimal('0.00'))
+
+    def get_profit(self):
+        """Bénéfice de la commande = Total net (après remises) - Coût d'achat."""
+        return self.total_amount - self.get_total_cost()
+
     def deduct_stock(self):
         """Déduit le stock pour cette commande (appelé quand la commande est créée)"""
         # Éviter de déduire deux fois
@@ -163,26 +190,28 @@ class Order(models.Model):
         # Import StockMovement here to avoid circular imports
         from inventory.models import StockMovement
         
+        from django.db import transaction
+
         # Créer un mouvement de stock pour chaque item de la commande
-        items = self.items.all()
-        for item in items:
-            # Determine if wholesale based on ORDER TYPE, not price (which can vary due to discounts)
-            is_wholesale = (self.order_type == 'wholesale')
-            
-            StockMovement.objects.create(
-                product=item.product,
-                movement_type='exit',
-                quantity=item.quantity,
-                is_wholesale=is_wholesale,
-                from_point_of_sale=self.point_of_sale,
-                reference=f"Commande {self.order_number}",
-                notes=f"Sortie automatique ({'Gros' if is_wholesale else 'Détail'}) pour commande {self.order_number}",
-                user=self.created_by
-            )
-        
-        # Marquer comme déduit
-        self.stock_deducted = True
-        self.save(update_fields=['stock_deducted'])
+        # (atomique : soit toutes les lignes sont déduites, soit aucune)
+        with transaction.atomic():
+            for item in self.items.all():
+                # Chaque ligne indique si elle est vendue en gros (colis) ou au détail (unité)
+                is_wholesale = item.is_wholesale
+                StockMovement.objects.create(
+                    product=item.product,
+                    movement_type='exit',
+                    quantity=item.quantity,
+                    is_wholesale=is_wholesale,
+                    from_point_of_sale=self.point_of_sale,
+                    reference=f"Commande {self.order_number}",
+                    notes=f"Sortie automatique ({'Gros' if is_wholesale else 'Détail'}) pour commande {self.order_number}",
+                    user=self.created_by
+                )
+
+            # Marquer comme déduit
+            self.stock_deducted = True
+            self.save(update_fields=['stock_deducted'])
     
     def restore_stock(self):
         """Restaure le stock pour cette commande (appelé quand la commande est annulée)"""
@@ -198,11 +227,11 @@ class Order(models.Model):
         from inventory.models import StockMovement
         
         # Créer un mouvement de retour pour chaque item de la commande
+        # (même conversion gros/détail que lors de la déduction)
         items = self.items.all()
         for item in items:
-            # Determine if wholesale based on ORDER TYPE
-            is_wholesale = (self.order_type == 'wholesale')
-            
+            is_wholesale = item.is_wholesale
+
             StockMovement.objects.create(
                 product=item.product,
                 movement_type='return',
@@ -229,7 +258,13 @@ class OrderItem(models.Model):
     quantity = models.PositiveIntegerField(default=1, verbose_name=_("Quantité"))
     unit_price = models.DecimalField(max_digits=20, decimal_places=2, verbose_name=_("Prix unitaire"))
     discount = models.DecimalField(max_digits=5, decimal_places=2, default=0, verbose_name=_("Remise (%)"))
-    
+    is_wholesale = models.BooleanField(default=False, verbose_name=_("Vendu en gros (colis)"))
+    purchase_price = models.DecimalField(
+        max_digits=20, decimal_places=2, default=0,
+        verbose_name=_("Prix d'achat unitaire"),
+        help_text=_("Prix d'achat figé au moment de la vente (par colis si vente en gros)")
+    )
+
     total_price = models.DecimalField(max_digits=20, decimal_places=2, verbose_name=_("Total Ligne"))
 
     class Meta:
@@ -239,11 +274,24 @@ class OrderItem(models.Model):
     def __str__(self):
         return f"{self.order.order_number} - {self.product.name}"
 
+    def get_cost(self):
+        """Coût d'achat de la ligne (quantité x prix d'achat figé)."""
+        return Decimal(str(self.quantity)) * Decimal(str(self.purchase_price or 0))
+
     def save(self, *args, **kwargs):
+        # Figer le prix d'achat au moment de la vente (historique fiable des marges)
+        if not self.purchase_price:
+            if self.is_wholesale:
+                self.purchase_price = self.product.wholesale_purchase_price or (
+                    self.product.purchase_price * self.product.units_per_box
+                )
+            else:
+                self.purchase_price = self.product.purchase_price
+
         # Calcul automatique du total ligne
-        price = Decimal(self.unit_price)
-        qty = Decimal(self.quantity)
-        disc = Decimal(self.discount)
+        price = Decimal(str(self.unit_price))
+        qty = Decimal(str(self.quantity))
+        disc = Decimal(str(self.discount or 0))
         
         from decimal import ROUND_HALF_UP
         self.total_price = ((price * qty) * (1 - (disc / 100))).quantize(Decimal('0.01'), rounding=ROUND_HALF_UP)

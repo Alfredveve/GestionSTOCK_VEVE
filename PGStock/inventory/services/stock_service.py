@@ -84,6 +84,10 @@ class StockService(BaseService):
             user=user
         )
         
+        # Les quantités passées au service sont déjà exprimées en unités :
+        # empêcher la conversion automatique colis -> unités des entrées.
+        movement._explicit_wholesale = True
+
         # Full clean to trigger model validation
         movement.full_clean()
         

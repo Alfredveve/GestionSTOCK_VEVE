@@ -51,7 +51,7 @@ class AnalyticsService(BaseService):
         invoices = Invoice.objects.filter(
             date_issued__gte=start_date,
             date_issued__lte=end_date,
-            status__in=['paid', 'sent', 'partially_paid']
+            status__in=['paid', 'sent']
         )
         
         if point_of_sale:
@@ -179,7 +179,7 @@ class AnalyticsService(BaseService):
         invoices = Invoice.objects.filter(
             date_issued__gte=start_date,
             date_issued__lte=end_date,
-            status__in=['paid', 'sent', 'partially_paid']
+            status__in=['paid', 'sent']
         )
         
         if point_of_sale:
@@ -272,15 +272,16 @@ class AnalyticsService(BaseService):
         items = InvoiceItem.objects.filter(
             invoice__date_issued__gte=start_date,
             invoice__date_issued__lte=end_date,
-            invoice__status__in=['paid', 'sent', 'partially_paid']
+            invoice__status__in=['paid', 'sent']
         ).values(
             'product__id',
             'product__name',
             'product__sku'
         ).annotate(
             quantity_sold=Sum('quantity'),
-            revenue=Sum(F('quantity') * F('unit_price')),
-            profit=Sum(F('quantity') * (F('unit_price') - F('purchase_price'))),
+            # CA net (après remises ligne) et marge figée sur chaque ligne
+            revenue=Sum('total'),
+            profit=Sum('margin'),
             order_count=Count('invoice', distinct=True)
         ).order_by('-revenue')[:limit]
         
@@ -317,7 +318,7 @@ class AnalyticsService(BaseService):
         items = InvoiceItem.objects.filter(
             invoice__date_issued__gte=start_date,
             invoice__date_issued__lte=end_date,
-            invoice__status__in=['paid', 'sent', 'partially_paid']
+            invoice__status__in=['paid', 'sent']
         )
         
         if point_of_sale:
@@ -329,7 +330,7 @@ class AnalyticsService(BaseService):
             'product__sku'
         ).annotate(
             quantity_sold=Sum('quantity'),
-            revenue=Sum(F('quantity') * F('unit_price'))
+            revenue=Sum('total')
         ).order_by('-quantity_sold')[:limit]
         
         return list(top_products)
@@ -356,7 +357,7 @@ class AnalyticsService(BaseService):
         customers = Invoice.objects.filter(
             date_issued__gte=start_date,
             date_issued__lte=end_date,
-            status__in=['paid', 'sent', 'partially_paid']
+            status__in=['paid', 'sent']
         ).values(
             'client__id',
             'client__name'
