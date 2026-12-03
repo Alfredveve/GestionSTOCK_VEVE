@@ -1,4 +1,5 @@
 from datetime import datetime
+from xml.sax.saxutils import escape
 from django.http import HttpResponse
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4, landscape
@@ -120,43 +121,59 @@ def _add_invoice_common(builder, obj, items, obj_type="FACTURE"):
     # Styles for single document
     styles = builder.styles
     style_company = ParagraphStyle('Company', parent=styles['Normal'], fontSize=10, leading=14)
-    style_label = ParagraphStyle('DocLabel', parent=styles['Normal'], fontSize=32, fontName='Helvetica-Bold', textColor=colors.HexColor("#cbd5e1"), alignment=2)
+    style_label = ParagraphStyle('DocLabel', parent=styles['Normal'], fontSize=32, leading=38, fontName='Helvetica-Bold', textColor=colors.HexColor("#cbd5e1"), alignment=2)
     style_client_name = ParagraphStyle('ClientName', parent=styles['Normal'], fontSize=14, fontName='Helvetica-Bold', spaceAfter=4)
     style_client_info = ParagraphStyle('ClientInfo', parent=styles['Normal'], fontSize=9, textColor=builder.TEXT_MUTED, leading=12)
     style_box_val = ParagraphStyle('BoxVal', parent=styles['Normal'], fontSize=9, fontName='Helvetica-Bold', alignment=2)
     
     # 1. Header Table
+    company_name = "PGStock"
+    try:
+        from .models import Settings
+        settings_obj = Settings.objects.first()
+        if settings_obj and settings_obj.company_name:
+            company_name = settings_obj.company_name
+    except Exception:
+        pass
     company_info = [
-        Paragraph("<b>PGStock</b>", ParagraphStyle('CompName', fontSize=14, spaceAfter=6)),
+        Paragraph(f"<b>{escape(company_name)}</b>", ParagraphStyle('CompName', fontSize=14, spaceAfter=6)),
         Paragraph("Adresse: Conakry, Guinée", style_company),
         Paragraph("Tel: +224 620 00 00 00", style_company),
         Paragraph("Email: contact@pgstock.com", style_company)
     ]
     
-    number = getattr(obj, 'invoice_number', getattr(obj, 'quote_number', 'N/A'))
-    date_issued = obj.date_issued.strftime('%d/%m/%Y')
+    number = (getattr(obj, 'invoice_number', None) or getattr(obj, 'quote_number', None)
+              or getattr(obj, 'order_number', None) or 'N/A')
+    # Les commandes n'ont pas de date d'émission : on utilise leur date de création
+    issued = getattr(obj, 'date_issued', None) or getattr(obj, 'date_created', None)
+    date_issued = issued.strftime('%d/%m/%Y') if issued else '-' 
     
     info_box_data = [
         [Paragraph("Numéro", builder.styles['Normal']), Paragraph(f"#{number}", style_box_val)],
         [Paragraph("Date", builder.styles['Normal']), Paragraph(date_issued, style_box_val)],
     ]
     
-    info_table = Table(info_box_data, colWidths=[2.5*cm, 3.5*cm])
+    # Colonne assez large pour les numéros de commande (ex : GROS-2026-000001)
+    info_table = Table(info_box_data, colWidths=[2*cm, 5.5*cm])
     info_table.setStyle(TableStyle([('BOTTOMPADDING', (0,0), (-1,-1), 8)]))
     
     header_right = [Paragraph(obj_type, style_label), Spacer(1, 0.2*cm), info_table]
-    header_table = Table([[company_info, header_right]], colWidths=[10*cm, 8*cm])
+    header_table = Table([[company_info, header_right]], colWidths=[10.5*cm, 7.5*cm])
     header_table.setStyle(TableStyle([('VALIGN', (0,0), (-1,-1), 'TOP'), ('ALIGN', (1,0), (1,0), 'RIGHT')]))
     builder.elements.append(header_table)
     builder.elements.append(Spacer(1, 1 * cm))
 
     # 2. Client Box
     client = obj.client
+    client_name = getattr(obj, 'walk_in_name', None) or (client.name if client else 'Client de passage')
+    client_phone = getattr(obj, 'walk_in_phone', None) or (client.phone if client else '')
+    client_address = client.address if client else ''
+    # Pas d'emoji : les polices PDF standards ne les affichent pas (carrés noirs)
     client_content = [
         [Paragraph("DESTINATAIRE", builder.label_style)],
-        [Paragraph(client.name, style_client_name)],
-        [Paragraph(f"📍 {client.address or 'Adresse non définie'}", style_client_info)],
-        [Paragraph(f"📞 {client.phone or '-'}", style_client_info)]
+        [Paragraph(escape(client_name), style_client_name)],
+        [Paragraph(f"Adresse : {escape(client_address or 'Adresse non définie')}", style_client_info)],
+        [Paragraph(f"Tél : {escape(client_phone or '-')}", style_client_info)]
     ]
     client_table = Table(client_content, colWidths=[18*cm])
     client_table.setStyle(TableStyle([
@@ -173,21 +190,43 @@ def _add_invoice_common(builder, obj, items, obj_type="FACTURE"):
     headers = ['Désignation', 'Quantité', 'Prix Unitaire', 'Remise', 'Total']
     data = []
     for item in items:
+        # OrderItem stocke le total de ligne dans total_price, les autres dans total
+        line_total = getattr(item, 'total', None)
+        if line_total is None:
+            line_total = getattr(item, 'total_price', 0)
         data.append([
             item.product.name,
             f"{item.quantity} {'Colis' if item.is_wholesale else 'Unités'}",
             f"{float(item.unit_price):,.0f} GNF",
-            f"{item.discount}%",
-            f"{float(item.total):,.0f} GNF"
+            f"{item.discount or 0}%",
+            f"{float(line_total or 0):,.0f} GNF"
         ])
     
     builder.add_table(headers, data)
     builder.elements.append(Spacer(1, 0.5 * cm))
 
     # 4. Summary
-    total_amount = f"{float(obj.total_amount):,.0f} GNF"
+    def money(value):
+        return f"{float(value or 0):,.0f} GNF"
+
+    discount = getattr(obj, 'discount_amount', None)
+    if discount is None:
+        discount = getattr(obj, 'discount', 0)
+    detail_rows = []
+    if discount:
+        detail_rows.append(["Sous-total", money(getattr(obj, 'subtotal', 0))])
+        detail_rows.append(["Remise", f"- {money(discount)}"])
+    if detail_rows:
+        detail_table = Table(detail_rows, colWidths=[13*cm, 5*cm])
+        detail_table.setStyle(TableStyle([
+            ('ALIGN', (1,0), (1,-1), 'RIGHT'),
+            ('FONTSIZE', (0,0), (-1,-1), 10),
+            ('RIGHTPADDING', (1,0), (1,-1), 15),
+        ]))
+        builder.elements.append(detail_table)
+
     summary_data = [
-        ["TOTAL À PAYER", total_amount]
+        ["TOTAL À PAYER", money(obj.total_amount)]
     ]
     summary_table = Table(summary_data, colWidths=[13*cm, 5*cm])
     summary_table.setStyle(TableStyle([
@@ -202,11 +241,40 @@ def _add_invoice_common(builder, obj, items, obj_type="FACTURE"):
     ]))
     builder.elements.append(summary_table)
 
+def _add_payment_summary(builder, total, paid):
+    """Montant payé et reste à payer sous le total."""
+    remaining = max(float(total or 0) - float(paid or 0), 0)
+    rows = [["Montant payé", f"{float(paid or 0):,.0f} GNF"], ["Reste à payer", f"{remaining:,.0f} GNF"]]
+    table = Table(rows, colWidths=[13*cm, 5*cm])
+    table.setStyle(TableStyle([
+        ('ALIGN', (1,0), (1,-1), 'RIGHT'),
+        ('FONTSIZE', (0,0), (-1,-1), 10),
+        ('FONTNAME', (0,1), (-1,1), 'Helvetica-Bold'),
+        ('TOPPADDING', (0,0), (-1,-1), 6),
+        ('RIGHTPADDING', (1,0), (1,-1), 15),
+    ]))
+    builder.elements.append(Spacer(1, 0.3 * cm))
+    builder.elements.append(table)
+
+
+def export_order_to_pdf(order):
+    """PDF d'une commande (ventes POS et « factures » créées depuis le frontend)."""
+    response = HttpResponse(content_type='application/pdf')
+    response['Content-Disposition'] = f'attachment; filename="Facture_{order.order_number}.pdf"'
+    builder = BasePDFBuilder(response, title=f"Facture {order.order_number}")
+    _add_invoice_common(builder, order, order.items.select_related('product'), "FACTURE")
+    _add_payment_summary(builder, order.total_amount, order.amount_paid)
+    builder.add_footer()
+    builder.build()
+    return response
+
+
 def export_invoice_to_pdf(invoice):
     response = HttpResponse(content_type='application/pdf')
     response['Content-Disposition'] = f'attachment; filename="Facture_{invoice.invoice_number}.pdf"'
     builder = BasePDFBuilder(response, title=f"Facture {invoice.invoice_number}")
     _add_invoice_common(builder, invoice, invoice.invoiceitem_set.all(), "FACTURE")
+    _add_payment_summary(builder, invoice.total_amount, invoice.get_amount_paid())
     builder.add_footer()
     builder.build()
     return response

@@ -40,8 +40,31 @@ class UserViewSet(viewsets.ReadOnlyModelViewSet):
             }
         else:
             data['point_of_sale'] = None
-            
+
         return Response(data)
+
+    @action(detail=False, methods=['post'])
+    def change_password(self, request):
+        """Change le mot de passe de l'utilisateur connecté (page Paramètres > Sécurité)."""
+        from django.contrib.auth.password_validation import validate_password
+        from django.core.exceptions import ValidationError as DjangoValidationError
+
+        current = request.data.get('current_password') or ''
+        new = request.data.get('new_password') or ''
+        user = request.user
+
+        if not user.check_password(current):
+            return Response({"current_password": ["Le mot de passe actuel est incorrect."]}, status=400)
+        if current == new:
+            return Response({"new_password": ["Le nouveau mot de passe doit être différent de l'actuel."]}, status=400)
+        try:
+            validate_password(new, user=user)
+        except DjangoValidationError as e:
+            return Response({"new_password": list(e.messages)}, status=400)
+
+        user.set_password(new)
+        user.save(update_fields=['password'])
+        return Response({"message": "Mot de passe modifié avec succès."})
 from .renderers import PDFRenderer
 
 class SettingsViewSet(viewsets.ModelViewSet):

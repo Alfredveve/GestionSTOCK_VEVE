@@ -21,6 +21,7 @@ import settingsService from '@/services/settingsService';
 import type { Settings } from '@/services/settingsService';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChangePasswordModal } from '@/components/settings/ChangePasswordModal';
+import { getApiErrorMessage } from '@/lib/utils';
 
 export function SettingsPage() {
   const location = useLocation();
@@ -51,10 +52,17 @@ export function SettingsPage() {
     if (!settings) return;
     setIsSaving(true);
     try {
-      await settingsService.updateSettings(settings);
+      // On n'envoie que les champs connus du serveur
+      const { company_name, language, currency, default_order_type, email_notifications,
+        daily_reports, new_customer_notifications, smart_rounding } = settings;
+      const saved = await settingsService.updateSettings({
+        company_name, language, currency, default_order_type, email_notifications,
+        daily_reports, new_customer_notifications, smart_rounding,
+      });
+      setSettings(saved);
       toast.success('Paramètres enregistrés');
-    } catch {
-      toast.error('Erreur lors de l\'enregistrement');
+    } catch (error) {
+      toast.error(getApiErrorMessage(error) || 'Erreur lors de l\'enregistrement');
     } finally {
       setIsSaving(false);
     }
@@ -90,8 +98,8 @@ export function SettingsPage() {
       } else {
         toast.error('Erreur : ' + result.message);
       }
-    } catch {
-      toast.error('Une erreur est survenue lors de la réinitialisation');
+    } catch (error) {
+      toast.error(getApiErrorMessage(error) || 'Une erreur est survenue lors de la réinitialisation');
     } finally {
 
       setIsSaving(false);
@@ -146,20 +154,28 @@ export function SettingsPage() {
                 {activeSegment === 'general' && settings && (
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div className="space-y-2"><Label>Nom</Label><Input value={settings.company_name} onChange={e => { setSettings({...settings, company_name: e.target.value}); }} className="h-12 rounded-xl font-bold" /></div>
-                    <div className="space-y-2"><Label>Devise</Label><select title="Sélectionner la devise" value={settings.currency} onChange={e => { setSettings({...settings, currency: e.target.value as Settings['currency']}); }} className="flex h-12 w-full rounded-xl bg-muted/30 px-3 font-bold border-none outline-none"><option value="GNF">GNF</option><option value="USD">USD</option></select></div>
+                    <div className="space-y-2"><Label>Devise</Label><select title="Sélectionner la devise" value={settings.currency} onChange={e => { setSettings({...settings, currency: e.target.value as Settings['currency']}); }} className="flex h-12 w-full rounded-xl bg-muted/30 px-3 font-bold border-none outline-none"><option value="GNF">Franc guinéen (GNF)</option></select></div>
                   </div>
                 )}
                 {activeSegment === 'sales' && settings && (
                   <div className="space-y-6">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                      <div className="space-y-2"><Label>Taxe (%)</Label><Input type="number" value={settings.tax_rate} onChange={e => setSettings({...settings, tax_rate: parseFloat(e.target.value)})} className="h-12 rounded-xl font-bold" /></div>
+                      <div className="space-y-2">
+                        <Label htmlFor="default_order_type">Type de vente par défaut</Label>
+                        <select id="default_order_type" title="Type de vente par défaut" value={settings.default_order_type} onChange={e => setSettings({...settings, default_order_type: e.target.value as Settings['default_order_type']})} className="flex h-12 w-full rounded-xl bg-muted/30 px-3 font-bold border-none outline-none">
+                          <option value="retail">Détail (à l'unité)</option>
+                          <option value="wholesale">Gros (carton, casier, paquet)</option>
+                        </select>
+                      </div>
                     </div>
+                    <NotificationToggle title="Arrondi intelligent des montants" checked={settings.smart_rounding} onChange={v => setSettings({...settings, smart_rounding: v})} />
                   </div>
                 )}
                 {activeSegment === 'notifications' && settings && (
                   <div className="space-y-4">
-                    <NotificationToggle title="Alertes de stock bas" checked={settings.enable_low_stock_alerts} onChange={v => setSettings({...settings, enable_low_stock_alerts: v})} />
                     <NotificationToggle title="Notifications par email" checked={settings.email_notifications} onChange={v => setSettings({...settings, email_notifications: v})} />
+                    <NotificationToggle title="Rapports journaliers" checked={settings.daily_reports} onChange={v => setSettings({...settings, daily_reports: v})} />
+                    <NotificationToggle title="Notifications nouveaux clients" checked={settings.new_customer_notifications} onChange={v => setSettings({...settings, new_customer_notifications: v})} />
                   </div>
                 )}
                 {activeSegment === 'security' && (
@@ -167,7 +183,7 @@ export function SettingsPage() {
                     <div className="flex items-center justify-between p-6 bg-muted/10 rounded-3xl">
                       <div className="flex items-center gap-4">
                         <div className="h-12 w-12 rounded-2xl bg-amber-500/10 flex items-center justify-center"><Shield className="h-6 w-6 text-amber-600" /></div>
-                        <div><p className="font-black text-sm">Mot de passe</p><p className="text-xs font-bold text-slate-500">Dernière modification : il y a 3 mois</p></div>
+                        <div><p className="font-black text-sm">Mot de passe</p><p className="text-xs font-bold text-slate-500">Modifier le mot de passe de votre compte</p></div>
                       </div>
                       <Button variant="outline" onClick={() => setIsPasswordModalOpen(true)} className="rounded-xl font-bold text-xs h-10">Changer</Button>
                     </div>

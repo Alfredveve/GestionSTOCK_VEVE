@@ -2,7 +2,6 @@ import { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { motion, AnimatePresence } from 'framer-motion';
-import financeService from '@/services/financeService';
 import salesService from '@/services/salesService';
 import { Card, CardContent } from "@/components/ui/card";
 import {
@@ -156,7 +155,7 @@ export function InvoicesPage() {
   const handleExportExcel = async () => {
     try {
       setIsExporting('excel');
-      await financeService.exportInvoicesExcel();
+      await salesService.exportOrdersExcel();
       toast.success("Registre Excel exporté avec succès");
     } catch {
       toast.error("Erreur lors de l'exportation Excel");
@@ -168,8 +167,8 @@ export function InvoicesPage() {
   const handleExportPdf = async () => {
     try {
       setIsExporting('pdf');
-      await financeService.exportInvoicesPdf();
-      toast.success("Catalogue PDF exporté avec succès");
+      await salesService.exportOrdersPdf();
+      toast.success("Registre PDF exporté avec succès");
     } catch {
       toast.error("Erreur lors de l'exportation PDF");
     } finally {

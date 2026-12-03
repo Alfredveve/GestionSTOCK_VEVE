@@ -34,3 +34,16 @@ export const formatCurrency = (amount: string | number) => {
     maximumFractionDigits: 0
   }).format(Number(amount)) + ' GNF';
 };
+
+/** Déclenche le téléchargement d'un fichier reçu de l'API (Blob). */
+export function downloadBlob(data: Blob, filename: string, type?: string): void {
+  const blob = type ? new Blob([data], { type }) : data;
+  const url = window.URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.setAttribute('download', filename);
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  window.URL.revokeObjectURL(url);
+}

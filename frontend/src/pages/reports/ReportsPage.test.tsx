@@ -3,6 +3,7 @@ import { render } from '@/tests/test-utils';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { ReportsPage } from './ReportsPage';
 import dashboardService from '@/services/dashboardService';
+import { downloadBlob } from '@/lib/utils';
 
 // Mock the service
 vi.mock('@/services/dashboardService', () => ({
@@ -19,6 +20,7 @@ vi.mock('@/lib/utils', async () => {
     return {
         ...actual,
         formatCurrency: (amount: number) => `MOCK_${amount}_GNF`,
+        downloadBlob: vi.fn(),
     };
 });
 
@@ -67,8 +69,12 @@ describe('ReportsPage', () => {
     expect(screen.getByText(/Visualisez les performances de votre entreprise/)).toBeInTheDocument();
   });
 
-  it('should render export buttons that trigger the exports', () => {
+  it('should download the exported files', async () => {
     vi.mocked(dashboardService.getStats).mockResolvedValue(mockStats as never);
+    const pdf = new Blob(['%PDF'], { type: 'application/pdf' });
+    const xlsx = new Blob(['PK']);
+    vi.mocked(dashboardService.exportPdf).mockResolvedValue(pdf as never);
+    vi.mocked(dashboardService.exportExcel).mockResolvedValue(xlsx as never);
     render(<ReportsPage />);
 
     fireEvent.click(screen.getByRole('button', { name: /Excel/ }));
@@ -76,6 +82,11 @@ describe('ReportsPage', () => {
 
     expect(dashboardService.exportExcel).toHaveBeenCalledTimes(1);
     expect(dashboardService.exportPdf).toHaveBeenCalledTimes(1);
+    // Le fichier doit réellement être téléchargé, pas seulement récupéré
+    await waitFor(() => {
+      expect(downloadBlob).toHaveBeenCalledWith(pdf, expect.stringMatching(/\.pdf$/), 'application/pdf');
+      expect(downloadBlob).toHaveBeenCalledWith(xlsx, expect.stringMatching(/\.xlsx$/));
+    });
   });
 
   it('should render summary cards with data', async () => {

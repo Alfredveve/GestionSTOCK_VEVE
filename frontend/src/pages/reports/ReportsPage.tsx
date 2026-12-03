@@ -25,7 +25,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { useQuery } from '@tanstack/react-query';
 import dashboardService from '@/services/dashboardService';
-import { formatCurrency } from '@/lib/utils';
+import { formatCurrency, downloadBlob } from '@/lib/utils';
+import { toast } from 'sonner';
 
 const COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899', '#6366f1'];
 
@@ -53,11 +54,20 @@ export function ReportsPage() {
     value: Number(item.total_revenue || item.value || item.total_value || 0)
   })) || [];
 
-  const handleExport = (type: 'pdf' | 'excel') => {
-    if (type === 'pdf') {
-      dashboardService.exportPdf();
-    } else {
-      dashboardService.exportExcel();
+  // Avant : le fichier était récupéré mais jamais téléchargé (aucune action visible)
+  const handleExport = async (type: 'pdf' | 'excel') => {
+    const day = new Date().toISOString().slice(0, 10);
+    try {
+      if (type === 'pdf') {
+        const data = await dashboardService.exportPdf();
+        downloadBlob(data, `Rapport_Ventes_${day}.pdf`, 'application/pdf');
+      } else {
+        const data = await dashboardService.exportExcel();
+        downloadBlob(data, `Rapport_Ventes_${day}.xlsx`);
+      }
+      toast.success(type === 'pdf' ? 'Rapport PDF exporté' : 'Rapport Excel exporté');
+    } catch {
+      toast.error(type === 'pdf' ? "Erreur lors de l'exportation PDF" : "Erreur lors de l'exportation Excel");
     }
   };
 

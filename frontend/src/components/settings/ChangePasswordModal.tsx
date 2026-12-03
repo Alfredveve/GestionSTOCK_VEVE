@@ -4,6 +4,8 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Lock, Eye, EyeOff, CheckCircle2 } from 'lucide-react';
 import { toast } from 'sonner';
+import settingsService from '@/services/settingsService';
+import { getApiErrorMessage } from '@/lib/utils';
 
 interface ChangePasswordModalProps {
   isOpen: boolean;
@@ -34,12 +36,11 @@ export function ChangePasswordModal({ isOpen, onClose }: ChangePasswordModalProp
 
     setIsLoading(true);
     try {
-      // TODO: Implement actual API call
-      await new Promise(resolve => setTimeout(resolve, 1500));
+      await settingsService.changePassword({ current_password: currentPassword, new_password: newPassword });
       toast.success('Mot de passe modifié avec succès');
       handleClose();
-    } catch {
-      toast.error('Erreur lors de la modification du mot de passe');
+    } catch (error) {
+      toast.error(getApiErrorMessage(error) || 'Erreur lors de la modification du mot de passe');
     } finally {
       setIsLoading(false);
     }
