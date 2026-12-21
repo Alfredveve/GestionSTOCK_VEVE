@@ -71,6 +71,7 @@ export function Login() {
                     id="username"
                     name="username"
                     type="text"
+                    autoComplete="username"
                     required
                     placeholder="Votre nom d'utilisateur"
                     className="block w-full h-14 rounded-2xl border border-white/10 bg-white/5 px-6 text-sm font-semibold text-white placeholder:text-slate-500 focus:border-blue-500/50 focus:bg-white/10 focus:outline-none focus:ring-4 focus:ring-blue-500/10 transition-all duration-300"
@@ -89,6 +90,7 @@ export function Login() {
                     id="password"
                     name="password"
                     type={showPassword ? "text" : "password"}
+                    autoComplete="current-password"
                     required
                     placeholder="••••••••"
                     className="block w-full h-14 rounded-2xl border border-white/10 bg-white/5 px-6 text-sm font-semibold text-white placeholder:text-slate-500 focus:border-blue-500/50 focus:bg-white/10 focus:outline-none focus:ring-4 focus:ring-blue-500/10 transition-all duration-300"

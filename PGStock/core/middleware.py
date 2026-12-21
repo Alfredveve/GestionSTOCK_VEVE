@@ -52,3 +52,21 @@ class JWTAuthenticationMiddleware:
         except Exception as exc:
             # Let other exceptions bubble up normally
             raise
+
+
+class SecurityHeadersMiddleware:
+    """
+    En-têtes de sécurité pour les réponses de l'API : une API JSON n'a besoin
+    d'aucune ressource externe, elle ne doit donc jamais être chargée dans un cadre.
+    """
+
+    CSP = "default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        response = self.get_response(request)
+        response.setdefault('Content-Security-Policy', self.CSP)
+        response.setdefault('Cross-Origin-Opener-Policy', 'same-origin')
+        return response

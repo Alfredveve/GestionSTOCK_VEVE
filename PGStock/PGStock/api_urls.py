@@ -1,15 +1,21 @@
 from django.urls import path, include
 from rest_framework.routers import DefaultRouter
-from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
-
-from inventory.auth_api import RegisterView, PasswordResetRequestView, PasswordResetConfirmView
-from inventory.api import (
-    CategoryViewSet, SupplierViewSet, ProductViewSet, 
-    InventoryViewSet, StockMovementViewSet, InvoiceViewSet,
-    ReceiptViewSet, PaymentViewSet, ExpenseViewSet, MonthlyProfitReportViewSet,
-    DashboardView, QuoteViewSet, ClientViewSet, PointOfSaleViewSet, ExpenseCategoryViewSet,
-    SettingsViewSet, NotificationViewSet, UserViewSet, DiscountAnalyticsViewSet
+from inventory.auth_api import (
+    CookieLogoutView, CookieTokenRefreshView, LoginView,
+    RegisterView, PasswordResetRequestView, PasswordResetConfirmView,
 )
+from inventory.views.users import UserViewSet, SettingsViewSet
+from inventory.views.catalog import (
+    ClientViewSet, PointOfSaleViewSet, ExpenseCategoryViewSet, CategoryViewSet,
+    SupplierViewSet, ProductViewSet,
+)
+from inventory.views.stock import InventoryViewSet, StockMovementViewSet
+from inventory.views.finance import (
+    InvoiceViewSet, ReceiptViewSet, PaymentViewSet, ExpenseViewSet, MonthlyProfitReportViewSet,
+)
+from inventory.views.dashboard import DashboardView
+from inventory.views.quotes import QuoteViewSet
+from inventory.views.notifications import NotificationViewSet, DiscountAnalyticsViewSet
 from sales.api import OrderViewSet
 
 # Create a router and register our viewsets with it.
@@ -45,8 +51,9 @@ urlpatterns = [
     path('', include(router.urls)),
     
     # Auth Endpoints (JWT)
-    path('auth/token/', TokenObtainPairView.as_view(), name='token_obtain_pair'),
-    path('auth/token/refresh/', TokenRefreshView.as_view(), name='token_refresh'),
+    path('auth/token/', LoginView.as_view(), name='token_obtain_pair'),
+    path('auth/token/refresh/', CookieTokenRefreshView.as_view(), name='token_refresh'),
+    path('auth/logout/', CookieLogoutView.as_view(), name='auth_logout'),
     path('auth/users/', RegisterView.as_view(), name='auth_register'),
     path('auth/users/reset_password/', PasswordResetRequestView.as_view(), name='auth_reset_password'),
     path('auth/users/reset_password_confirm/', PasswordResetConfirmView.as_view(), name='auth_reset_password_confirm'),

@@ -26,10 +26,72 @@ from rest_framework import permissions, status
 from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
+from django.middleware.csrf import get_token
+from rest_framework.authentication import SessionAuthentication
+from rest_framework.views import APIView
+from rest_framework_simplejwt.exceptions import TokenError
+from rest_framework_simplejwt.serializers import TokenRefreshSerializer
+from rest_framework_simplejwt.tokens import RefreshToken
+from rest_framework_simplejwt.views import TokenObtainPairView
 
+from .jwt_cookies import REFRESH_COOKIE, clear_auth_cookies, set_auth_cookies
 from .models import Notification
 
 logger = logging.getLogger(__name__)
+
+
+class LoginView(TokenObtainPairView):
+    """
+    POST auth/token/ — connexion, limitée contre la force brute (scope « login »).
+    Les jetons sont posés en cookies httpOnly ; le corps ne les contient pas.
+    """
+
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = 'login'
+
+    def post(self, request, *args, **kwargs):
+        response = super().post(request, *args, **kwargs)
+        if response.status_code != 200:
+            return response
+        clean = Response({'detail': 'Connexion réussie.'}, status=status.HTTP_200_OK)
+        set_auth_cookies(clean, response.data['access'], response.data['refresh'])
+        get_token(request)  # fournit le cookie CSRF nécessaire aux requêtes suivantes
+        return clean
+
+
+class CookieTokenRefreshView(APIView):
+    """POST auth/token/refresh/ — renouvelle les jetons à partir du cookie refresh (rotation)."""
+
+    authentication_classes = []
+    permission_classes = [permissions.AllowAny]
+
+    def post(self, request):
+        SessionAuthentication().enforce_csrf(request)
+        raw_refresh = request.COOKIES.get(REFRESH_COOKIE)
+        if not raw_refresh:
+            return Response({'detail': 'Session expirée.'}, status=status.HTTP_401_UNAUTHORIZED)
+        serializer = TokenRefreshSerializer(data={'refresh': raw_refresh})
+        serializer.is_valid(raise_exception=True)  # InvalidToken -> 401
+        data = serializer.validated_data
+        response = Response({'detail': 'Session renouvelée.'})
+        return set_auth_cookies(response, data['access'], data.get('refresh', raw_refresh))
+
+
+class CookieLogoutView(APIView):
+    """POST auth/logout/ — invalide le refresh token côté serveur et efface les cookies."""
+
+    authentication_classes = []
+    permission_classes = [permissions.AllowAny]
+
+    def post(self, request):
+        SessionAuthentication().enforce_csrf(request)
+        raw_refresh = request.COOKIES.get(REFRESH_COOKIE)
+        if raw_refresh:
+            try:
+                RefreshToken(raw_refresh).blacklist()
+            except TokenError:
+                pass  # déjà expiré ou invalide : rien à invalider
+        return clear_auth_cookies(Response({'detail': 'Déconnexion effectuée.'}))
 
 RESET_REQUEST_MESSAGE = (
     "Si un compte actif correspond à cet identifiant, un email contenant "

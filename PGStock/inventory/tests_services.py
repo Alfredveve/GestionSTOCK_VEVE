@@ -5,6 +5,7 @@ Unit tests for the service layer.
 Demonstrates testability of the service architecture.
 """
 
+import logging
 from decimal import Decimal
 from django.test import TestCase
 from django.contrib.auth.models import User
@@ -254,6 +255,10 @@ class PaymentServiceTest(TestCase):
     
     def setUp(self):
         """Set up test data"""
+        # Ce jeu de données provoque volontairement une sortie de stock refusée :
+        # l'erreur est journalisée par le service. On coupe ce bruit pour la sortie des tests.
+        logging.disable(logging.CRITICAL)
+        self.addCleanup(logging.disable, logging.NOTSET)
         self.user = User.objects.create_user(username='testuser_pay', password='12345')
         self.pos = PointOfSale.objects.create(
             name='Magasin Paiement',

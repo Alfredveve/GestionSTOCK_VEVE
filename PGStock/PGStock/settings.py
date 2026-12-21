@@ -10,23 +10,35 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/5.2/ref/settings/
 """
 
+from datetime import timedelta
 from pathlib import Path
-from decouple import config
+
+from decouple import Csv, config
+from django.core.exceptions import ImproperlyConfigured
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 
-# Quick-start development settings - unsuitable for production
+# Toute valeur sensible vient de l'environnement (fichier .env ou variables système).
+# Par défaut on est en mode SÉCURISÉ : DEBUG=False. Le mode développement
+# s'active explicitement avec DEBUG=True dans le fichier .env.
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
 
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = config('SECRET_KEY', default='your-secret-key-here-change-in-production')
-
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = config('DEBUG', default=True, cast=bool)
+DEBUG = config('DEBUG', default=False, cast=bool)
 
-ALLOWED_HOSTS = []
+# SECURITY WARNING: keep the secret key used in production secret!
+SECRET_KEY = config('SECRET_KEY', default='')
+if not SECRET_KEY:
+    if not DEBUG:
+        raise ImproperlyConfigured(
+            "SECRET_KEY doit être défini en production (variable d'environnement ou .env)."
+        )
+    # Clé jetable, uniquement pour le développement local (DEBUG=True).
+    SECRET_KEY = 'django-insecure-dev-only-key-do-not-use-in-production'
+
+ALLOWED_HOSTS = config('ALLOWED_HOSTS', default='localhost,127.0.0.1,[::1]', cast=Csv())
 
 
 # Application definition
@@ -46,6 +58,7 @@ INSTALLED_APPS = [
     # API Frameworks
     'rest_framework',
     'rest_framework_simplejwt',
+    'rest_framework_simplejwt.token_blacklist',  # invalide les refresh tokens après rotation
     'corsheaders',
     'django_filters',
 
@@ -59,11 +72,23 @@ INSTALLED_APPS = [
 
 SITE_ID = 1
 
-# Security settings
-SECURE_BROWSER_XSS_FILTER = True
+# Security settings (renforcées automatiquement hors DEBUG)
+PRODUCTION = not DEBUG
 SECURE_CONTENT_TYPE_NOSNIFF = True
 X_FRAME_OPTIONS = 'DENY'
 REFERRER_POLICY = 'same-origin'
+
+# HTTPS : redirection, cookies sécurisés et HSTS en production.
+# Peut être désactivé explicitement (ex. test local en HTTP) via les variables d'environnement.
+SECURE_SSL_REDIRECT = config('SECURE_SSL_REDIRECT', default=PRODUCTION, cast=bool)
+SESSION_COOKIE_SECURE = config('SECURE_COOKIES', default=PRODUCTION, cast=bool)
+CSRF_COOKIE_SECURE = SESSION_COOKIE_SECURE
+SECURE_HSTS_SECONDS = config('SECURE_HSTS_SECONDS', default=31536000 if PRODUCTION else 0, cast=int)
+SECURE_HSTS_INCLUDE_SUBDOMAINS = PRODUCTION
+SECURE_HSTS_PRELOAD = False
+# Derrière un reverse proxy HTTPS, activer avec SECURE_PROXY_SSL_HEADER=1
+if config('SECURE_PROXY_SSL_HEADER', default=False, cast=bool):
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 
 # Rate limiting
 RATELIMIT_ENABLE = True
@@ -71,6 +96,7 @@ RATELIMIT_USE_CACHE = 'default'
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'core.middleware.SecurityHeadersMiddleware',
     'corsheaders.middleware.CorsMiddleware', # CORS sur tout
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.locale.LocaleMiddleware',  # Added for language support
@@ -217,10 +243,10 @@ EMAIL_TIMEOUT = 10  # secondes
 
 # DRF Configuration
 REST_FRAMEWORK = {
+    # Pas de BasicAuthentication : elle envoie identifiant/mot de passe à chaque requête.
     'DEFAULT_AUTHENTICATION_CLASSES': (
-        'rest_framework_simplejwt.authentication.JWTAuthentication',
+        'inventory.jwt_cookies.CookieJWTAuthentication',  # cookie httpOnly ou en-tête Authorization
         'rest_framework.authentication.SessionAuthentication',
-        'rest_framework.authentication.BasicAuthentication',
     ),
     'DEFAULT_PERMISSION_CLASSES': (
         'rest_framework.permissions.IsAuthenticated',
@@ -231,6 +257,8 @@ REST_FRAMEWORK = {
     # Limite les abus sur les pages publiques (inscription, mot de passe oublié)
     'DEFAULT_THROTTLE_RATES': {
         'auth': config('AUTH_THROTTLE_RATE', default='10/hour'),
+        # Connexion : anti-force brute, par adresse IP
+        'login': config('LOGIN_THROTTLE_RATE', default='10/minute'),
     },
 }
 
@@ -238,29 +266,29 @@ REST_FRAMEWORK = {
 FRONTEND_URL = config('FRONTEND_URL', default='http://localhost:5173')
 
 # JWT Configuration
-from datetime import timedelta
+# Jeton d'accès courte durée ; le frontend le renouvelle via le refresh token.
+# Le refresh token est renouvelé à chaque utilisation et l'ancien est invalidé.
 SIMPLE_JWT = {
-    'ACCESS_TOKEN_LIFETIME': timedelta(hours=24),
-    'REFRESH_TOKEN_LIFETIME': timedelta(days=1),
-    'ROTATE_REFRESH_TOKENS': False,
-    'BLACKLIST_AFTER_ROTATION': False,
+    'ACCESS_TOKEN_LIFETIME': timedelta(minutes=config('JWT_ACCESS_MINUTES', default=15, cast=int)),
+    'REFRESH_TOKEN_LIFETIME': timedelta(days=config('JWT_REFRESH_DAYS', default=1, cast=int)),
+    'ROTATE_REFRESH_TOKENS': True,
+    'BLACKLIST_AFTER_ROTATION': True,
+    'UPDATE_LAST_LOGIN': True,
 }
 
-# CORS Configuration
-CORS_ALLOW_ALL_ORIGINS = True # Pour le dev, à restreindre en prod
-CORS_ALLOWED_ORIGINS = [
-    "http://localhost:5173",
-    "http://127.0.0.1:5173",
-    "http://localhost:5174",
-    "http://127.0.0.1:5174",
-]
+# CORS Configuration : liste explicite d'origines (jamais « tout autoriser »)
+CORS_ALLOW_ALL_ORIGINS = False
+CORS_ALLOWED_ORIGINS = config(
+    'CORS_ALLOWED_ORIGINS',
+    default='http://localhost:5173,http://127.0.0.1:5173,http://localhost:5174,http://127.0.0.1:5174',
+    cast=Csv(),
+)
 
-CSRF_TRUSTED_ORIGINS = [
-    "http://localhost:5173",
-    "http://127.0.0.1:5173",
-    "http://localhost:5174",
-    "http://127.0.0.1:5174",
-]
+CSRF_TRUSTED_ORIGINS = config(
+    'CSRF_TRUSTED_ORIGINS',
+    default=','.join(CORS_ALLOWED_ORIGINS),
+    cast=Csv(),
+)
 
 
 

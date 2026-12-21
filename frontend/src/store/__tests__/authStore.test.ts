@@ -17,75 +17,72 @@ describe('authStore', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     localStorage.clear();
-    // Reset Zustand store state
-    useAuthStore.setState({ isAuthenticated: false, user: null });
+    useAuthStore.setState({ isAuthenticated: false, sessionChecked: false, user: null });
   });
 
-  it('should initialize with isAuthenticated false if no token', () => {
-    expect(useAuthStore.getState().isAuthenticated).toBe(false);
+  it('ne stocke aucun jeton dans le navigateur', async () => {
+    mockedApi.post.mockResolvedValue({ data: { detail: 'ok' } });
+    mockedApi.get.mockResolvedValue({ data: mockUser });
+
+    await useAuthStore.getState().login({ username: 'test', password: 'password' });
+
+    expect(localStorage.length).toBe(0);
+    expect(sessionStorage.length).toBe(0);
   });
 
-  it('login should store tokens, load the user and set isAuthenticated to true', async () => {
-    mockedApi.post.mockResolvedValue({
-      data: { access: 'mock-access-token', refresh: 'mock-refresh-token' },
-    });
+  it('login appelle le serveur, charge le profil et marque la session active', async () => {
+    mockedApi.post.mockResolvedValue({ data: { detail: 'ok' } });
     mockedApi.get.mockResolvedValue({ data: mockUser });
 
     await useAuthStore.getState().login({ username: 'test', password: 'password' });
 
     expect(mockedApi.post).toHaveBeenCalledWith('auth/token/', { username: 'test', password: 'password' });
     expect(mockedApi.get).toHaveBeenCalledWith('users/me/');
-    expect(localStorage.getItem('access_token')).toBe('mock-access-token');
-    expect(localStorage.getItem('refresh_token')).toBe('mock-refresh-token');
     expect(useAuthStore.getState().isAuthenticated).toBe(true);
+    expect(useAuthStore.getState().sessionChecked).toBe(true);
     expect(useAuthStore.getState().user).toEqual(mockUser);
   });
 
-  it('logout should remove tokens and set isAuthenticated to false', () => {
-    localStorage.setItem('access_token', 'token');
-    useAuthStore.setState({ isAuthenticated: true });
+  it('logout ferme la session localement et invalide la session côté serveur', () => {
+    mockedApi.post.mockResolvedValue({ data: {} });
+    useAuthStore.setState({ isAuthenticated: true, user: mockUser as never });
 
     useAuthStore.getState().logout();
 
-    expect(localStorage.getItem('access_token')).toBeNull();
     expect(useAuthStore.getState().isAuthenticated).toBe(false);
+    expect(useAuthStore.getState().user).toBeNull();
+    expect(mockedApi.post).toHaveBeenCalledWith('auth/logout/');
   });
 
-  it('checkAuth should authenticate when a token exists and the user loads', async () => {
-    localStorage.setItem('access_token', 'token');
+  it('checkAuth authentifie quand le serveur reconnaît la session (cookie)', async () => {
     mockedApi.get.mockResolvedValue({ data: mockUser });
 
     await useAuthStore.getState().checkAuth();
 
+    expect(mockedApi.get).toHaveBeenCalledWith('users/me/');
     expect(useAuthStore.getState().isAuthenticated).toBe(true);
     expect(useAuthStore.getState().user).toEqual(mockUser);
+    expect(useAuthStore.getState().sessionChecked).toBe(true);
   });
 
-  it('checkAuth should clear tokens when the user cannot be loaded', async () => {
-    localStorage.setItem('access_token', 'expired');
-    localStorage.setItem('refresh_token', 'expired');
+  it('checkAuth ferme la session quand le serveur refuse (401)', async () => {
+    useAuthStore.setState({ isAuthenticated: true, user: mockUser as never });
     mockedApi.get.mockRejectedValue({ response: { status: 401 } });
 
     await useAuthStore.getState().checkAuth();
 
     expect(useAuthStore.getState().isAuthenticated).toBe(false);
-    expect(localStorage.getItem('access_token')).toBeNull();
-    expect(localStorage.getItem('refresh_token')).toBeNull();
+    expect(useAuthStore.getState().user).toBeNull();
+    expect(useAuthStore.getState().sessionChecked).toBe(true);
   });
 
-  it('checkAuth should keep the session on a network error', async () => {
-    localStorage.setItem('access_token', 'valid');
+  it('checkAuth garde la session en cas de coupure réseau', async () => {
+    useAuthStore.setState({ isAuthenticated: true, user: mockUser as never });
     mockedApi.get.mockRejectedValue(new Error('Network Error'));
 
     await useAuthStore.getState().checkAuth();
 
-    expect(localStorage.getItem('access_token')).toBe('valid');
-  });
-
-  it('checkAuth should stay unauthenticated without a token', async () => {
-    await useAuthStore.getState().checkAuth();
-
-    expect(mockedApi.get).not.toHaveBeenCalled();
-    expect(useAuthStore.getState().isAuthenticated).toBe(false);
+    expect(useAuthStore.getState().isAuthenticated).toBe(true);
+    expect(useAuthStore.getState().sessionChecked).toBe(true);
   });
 });
