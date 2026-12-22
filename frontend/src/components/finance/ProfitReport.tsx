@@ -235,7 +235,7 @@ export function ProfitReport() {
                     </TableCell>
                   </TableRow>
                 ) : reports?.results?.map((r) => (
-                  <TableRow key={r.id} className="group border-white/5 hover:bg-white/5 transition-all duration-200">
+                  <TableRow key={`${r.year}-${r.month}-${r.point_of_sale}`} className="group border-white/5 hover:bg-white/5 transition-all duration-200">
                     <TableCell className="pl-6 py-4">
                       <div className="flex items-center gap-2">
                         <div className="h-2 w-2 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.4)]"></div>

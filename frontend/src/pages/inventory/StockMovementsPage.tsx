@@ -10,7 +10,7 @@ import type { StockMovement } from '@/types';
 import { StockStatusTab } from './stock-movements/StockStatusTab';
 import { MovementFormTab } from './stock-movements/MovementFormTab';
 import { HistoryTab } from './stock-movements/HistoryTab';
-import { printStyles } from './stock-movements/helpers';
+import '@/styles/print-history.css';
 import { cn } from '@/lib/utils';
 
 import { useSearchParams } from 'react-router-dom';
@@ -161,7 +161,6 @@ export function StockMovementsPage() {
   return (
     <>
       {/* Inject print styles */}
-      <style dangerouslySetInnerHTML={{ __html: printStyles }} />
       
       <div className="min-h-screen bg-[#0a0a0c] text-white p-4 md:p-8 space-y-8 pb-20 rounded-2xl border border-white/5 shadow-2xl">
         {/* Header Section */}

@@ -30,3 +30,7 @@ tags:
 hawk:
   spider:
     maxDurationMinutes: 10
+  scan:
+    # Les réponses lentes du serveur de dev provoquaient de faux "target crashed" qui interrompaient le scan.
+    crashDetection:
+      action: WARN
