@@ -110,7 +110,7 @@ Non mesurée. `@vitest/coverage-v8` et `.coveragerc` sont présents ; un seuil m
 
 ### 4.6 Dépôt git
 
-Au 22/12, les modifications de sécurité et de qualité sont commitées sur `qualite-securite-stock` (dernier commit `da0147a`). Le dépôt ne contient plus de modification suivie non commitée ; restent non suivis `.agents/`, `.claude/skills/` et `skills-lock.json`, hors application.
+Au 24/12, les modifications de sécurité et de qualité sont commitées sur `qualite-securite-stock` (derniers commits `57018b9`, `1aefc50`, `939f411`, `0801e5b`). Le dépôt ne contient plus de modification suivie non commitée ; restent non suivis `.agents/`, `.claude/skills/` et `skills-lock.json`, hors application.
 
 ---
 
@@ -174,7 +174,7 @@ Commit vérifié : `da0147a`, branche `qualite-securite-stock`.
 
 ### 7.1 Scans HawkScan du 22/12
 
-Cible `http://localhost:5173`, authentification JWT en tant que `hawkscan`, commit `da0147a` (les correctifs CSP ci-dessous ne sont pas encore commités).
+Cible `http://localhost:5173`, authentification JWT en tant que `hawkscan`, commit `da0147a` (les correctifs CSP ci-dessous sont commités depuis `1aefc50`).
 
 | Étape | Scan | High | Medium | Low | Constat Medium |
 |---|---|---|---|---|---|
