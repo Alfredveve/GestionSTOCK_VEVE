@@ -96,6 +96,7 @@ RATELIMIT_USE_CACHE = 'default'
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',  # Sert les statiques (admin) hors DEBUG
     'core.middleware.SecurityHeadersMiddleware',
     'corsheaders.middleware.CorsMiddleware', # CORS sur tout
     'django.contrib.sessions.middleware.SessionMiddleware',
@@ -192,6 +193,11 @@ USE_TZ = True
 STATIC_URL = 'static/'
 STATICFILES_DIRS = []
 STATIC_ROOT = BASE_DIR / 'staticfiles'
+# WhiteNoise : compression sans manifest (pas d'échec si collectstatic n'a pas été lancé)
+STORAGES = {
+    'default': {'BACKEND': 'django.core.files.storage.FileSystemStorage'},
+    'staticfiles': {'BACKEND': 'whitenoise.storage.CompressedStaticFilesStorage'},
+}
 
 # Media files (uploads)
 MEDIA_URL = '/media/'
@@ -293,3 +299,19 @@ CSRF_TRUSTED_ORIGINS = config(
 
 
 
+
+# Journalisation vers stdout/stderr (collectée par Docker / l'hébergeur)
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'formatters': {
+        'default': {'format': '%(asctime)s %(levelname)s %(name)s %(message)s'},
+    },
+    'handlers': {
+        'console': {'class': 'logging.StreamHandler', 'formatter': 'default'},
+    },
+    'root': {'handlers': ['console'], 'level': config('LOG_LEVEL', default='INFO')},
+    'loggers': {
+        'django.request': {'handlers': ['console'], 'level': 'WARNING', 'propagate': False},
+    },
+}
