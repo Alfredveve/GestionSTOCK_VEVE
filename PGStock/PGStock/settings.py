@@ -133,8 +133,10 @@ WSGI_APPLICATION = 'PGStock.wsgi.application'
 
 DATABASES = {
     'default': {
-        'ENGINE': 'django.db.backends.postgresql' if config('DB_NAME', default='') else 'django.db.backends.sqlite3',
-        'NAME': config('DB_NAME', default=BASE_DIR / 'db.sqlite3'),
+        'ENGINE': 'django.db.backends.postgresql',
+        # 'ENGINE': 'django.db.backends.postgresql' if config('DB_NAME', default='') else 'django.db.backends.sqlite3',  # SQLite : ancien repli, désactivé (migration PostgreSQL du 24/12)
+        'NAME': config('DB_NAME'),
+        # 'NAME': config('DB_NAME', default=BASE_DIR / 'db.sqlite3'),  # SQLite : désactivé
         'USER': config('DB_USER', default=''),
         'PASSWORD': config('DB_PASSWORD', default=''),
         'HOST': config('DB_HOST', default='localhost'),
