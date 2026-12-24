@@ -1,8 +1,8 @@
 # Rapport de qualité et de sécurité — GestionSTOCK (PGStock)
 
-**Date :** 19/12/2026
-**Périmètre :** frontend React/Vite (`http://localhost:5173/`), backend Django (`http://localhost:8000/`), code du dépôt (branche `main`, base de commit `cdabd95`).
-**Version :** rapport mis à jour après corrections (version 2). La version 1, établie avant corrections, est remplacée.
+**Date :** 19/12/2026 (rapport initial), vérification complémentaire du 22/12/2026 (section 7)
+**Périmètre :** frontend React/Vite (`http://localhost:5173/`), backend Django (`http://localhost:8000/`), code du dépôt (branche `qualite-securite-stock`, commit `da0147a`).
+**Version :** version 4. La version 2 établissait les corrections du 19/12. La version 3 ajoutait la vérification du 22/12 (section 7). La version 4 ajoute les scans HawkScan du 22/12 et le correctif CSP qui en découle.
 
 ---
 
@@ -13,13 +13,13 @@
 | Tests backend (Django) | 104 / 104 | **116 / 116** (tests de sécurité et d'authentification par cookies ajoutés) |
 | Tests frontend (Vitest) | 85 / 85 | **88 / 88** |
 | TypeScript (`tsc -b`) | OK | OK |
-| ESLint | OK | OK |
+| ESLint | OK | OK (non revérifié le 22/12 : voir section 7) |
 | `manage.py check` | OK | OK |
 | `check --deploy` (valeurs de production) | 7 avertissements | **1 avertissement** (voir 4.1) |
 | Configuration par défaut | `DEBUG=True`, CORS ouvert, clé en dur | `DEBUG=False`, secrets depuis l'environnement |
 | Authentification | JWT 24 h, sans rotation, Basic Auth active, login non limité, jetons dans `localStorage` | JWT 15 min, rotation + liste noire, Basic Auth retirée, login limité, jetons en cookies httpOnly avec protection CSRF |
 | Accessibilité (formulaires) | `autocomplete` manquant | Ajouté sur tous les champs mot de passe, identifiant et email |
-| Scan DAST HawkScan (`localhost:5173`) | Non réalisé | Scan initial : 0 High, **7 Medium**, 16 Low. Après correctifs (rescan) : **0 High, 0 Medium**, 9 Low résiduels (section 6) |
+| Scan DAST HawkScan (`localhost:5173`) | Non réalisé | Scan initial : 0 High, **7 Medium**, 16 Low. Après correctifs (rescan) : **0 High, 0 Medium**, 9 Low résiduels (section 6). Rescan du 22/12 : **0 High, 0 Medium**, 9 Low (section 7) |
 
 **Conclusion :** les anomalies de sécurité identifiées dans la configuration et l'authentification sont corrigées, et les tests le vérifient. Restent un découpage par étapes des fichiers volumineux et un audit de dépendances npm impossible depuis cet environnement (section 4).
 
@@ -98,7 +98,7 @@ Les jetons ne sont plus stockés dans `localStorage`. Ils sont désormais en coo
 
 ### 4.3 Taille des fichiers
 
-`StockMovementsPage.tsx` est passé de 1 157 à 601 lignes : l'onglet « Mouvements » (formulaire, mutation, points de vente) est extrait dans `stock-movements/MovementFormTab.tsx`, en plus de `StockStatusTab.tsx` et `helpers.tsx`. Le découpage n'est pas terminé pour autant : l'onglet « Historique » reste dans la page. Le backend a déjà été découpé : `models.py` (1 520 lignes) et `api.py` (1 266 lignes) sont remplacés par les paquets `inventory/models/` et `inventory/views/`, non encore commités. C'est un signal de dette technique, pas un défaut fonctionnel. Le découpage restant doit se faire par étapes, couvert par les tests existants.
+`StockMovementsPage.tsx` (`frontend/src/pages/inventory/`) était de 1 157 lignes ; le 22/12 il en fait 257. L'onglet « Mouvements » est extrait dans `stock-movements/MovementFormTab.tsx`, en plus de `StockStatusTab.tsx` et `helpers.tsx`. Le backend est découpé en paquets `inventory/models/` et `inventory/views/`, désormais commités. Les plus gros fichiers restants (mesurés le 22/12) sont `frontend/src/pages/sales/QuotesPage.tsx` (840 lignes), `frontend/src/pages/purchases/PurchasesPage.tsx` (812) et `PGStock/inventory/serializers.py` (671). C'est un signal de dette technique, pas un défaut fonctionnel ; le découpage restant doit se faire par étapes, couvert par les tests existants.
 
 ### 4.4 Dépendances npm
 
@@ -110,7 +110,7 @@ Non mesurée. `@vitest/coverage-v8` et `.coveragerc` sont présents ; un seuil m
 
 ### 4.6 Dépôt git
 
-`frontend/package.json` (clé `allowScripts`) et `frontend/package-lock.json` ont des modifications non commitées, que je n'ai pas touchées. Les modifications de ce rapport et du code ne sont pas commitées.
+Au 22/12, les modifications de sécurité et de qualité sont commitées sur `qualite-securite-stock` (dernier commit `da0147a`). Le dépôt ne contient plus de modification suivie non commitée ; restent non suivis `.agents/`, `.claude/skills/` et `skills-lock.json`, hors application.
 
 ---
 
@@ -130,6 +130,9 @@ Cible : `http://localhost:5173` (frontend, API via le proxy `/api`), authentific
 |---|---|---|
 | Scan complet initial (`b2c85ec6…`) | **0 High, 7 Medium, 16 Low** | Anti-clickjacking (Medium), CSP absente (Medium), `X-Content-Type-Options` absent (Low), version du serveur dans `Server` (Low), adresse email exposée (Low) |
 | Rescan après correctifs (`c21f64dd…`) | **0 High, 0 Medium, 9 Low** | Voir ci-dessous |
+| Scan du 22/12 (`b4c63ec4…`) | 0 High, **3 Medium**, 9 Low | `style-src unsafe-inline` (Medium) sur `/`, `robots.txt`, `sitemap.xml` |
+| Rescan du 22/12 après correctif des styles (`73755253…`) | 0 High, **3 Medium**, 9 Low | `style-src` corrigé ; `script-src unsafe-eval` (Medium) apparaît sur les mêmes chemins |
+| Rescan du 22/12 après retrait d'`unsafe-eval` (`c4fdd002…`) | **0 High, 0 Medium, 9 Low** | Mêmes 9 Low qu'au 19/12 ; détail en section 7 |
 
 Les 7 constats Medium sont corrigés. Il reste deux familles Low, documentées ici sans être marquées comme acceptées dans la plateforme (ce choix appartient à un responsable) :
 
@@ -141,3 +144,64 @@ Les 7 constats Medium sont corrigés. Il reste deux familles Low, documentées i
 - Le mot de passe du compte `hawkscan` est régénéré à chaque scan et transmis par variable d'environnement ; il n'est écrit dans aucun fichier.
 
 **Fichiers ajoutés :** `stackhawk.yml` (à la racine, aucun secret en clair).
+
+---
+
+## 7. Vérification du 22/12/2026
+
+Commit vérifié : `da0147a`, branche `qualite-securite-stock`.
+
+| Vérification | Résultat |
+|---|---|
+| `manage.py check` | Aucun problème |
+| `manage.py test` | **116 / 116 OK** |
+| `tsc -b` | Aucune erreur |
+| `vitest run` | **88 / 88 OK** (22 fichiers) |
+| ESLint (`npx eslint .`) | **0 problème** (relancé le 24/12) |
+| `vite build` | **OK** (relancé le 24/12, PWA générée) |
+
+**Complément du 24/12/2026 :**
+- `manage.py test` a d'abord échoué (90 erreurs) : `whitenoise` absent de l'environnement virtuel. Après `pip install -r requirements.txt` (qui ajoute `whitenoise` et `gunicorn`), la suite passe : **116 / 116 OK**.
+- `vitest run` : un échec isolé au premier passage, non reproduit sur trois relances (88 / 88 OK à chaque fois). Probablement un délai de test sous charge (ESLint tournait en parallèle). À surveiller.
+
+**Test de fumée navigateur (sans authentification) :**
+- Backend `http://127.0.0.1:8000` : répond `401` sans jeton sur `/api/v1/users/me/`, comportement attendu.
+- Frontend `http://localhost:5173` : la page de connexion « GestionStock » s'affiche, sans erreur de rendu. Les trois erreurs console (`401` sur `/users/me/` et `/auth/token/refresh/`) sont celles attendues sans session.
+- Le formulaire arrive pré-rempli (identifiant et mot de passe `veve`). Aucune valeur de ce type n'est codée en dur dans `frontend/src` ; l'origine la plus probable est l'auto-remplissage du navigateur de test. À confirmer.
+- La connexion et les écrans métier n'ont **pas** été testés : aucun identifiant de test n'était disponible. Le mot de passe du compte `hawkscan` est généré à chaque scan et n'est écrit nulle part.
+
+**Serveurs :** le backend Django a été lancé sur le port 8000 pour ce test. Le port 5173 était déjà occupé par un serveur Vite du même projet, démarré avant la session ; il a été réutilisé et non arrêté.
+
+### 7.1 Scans HawkScan du 22/12
+
+Cible `http://localhost:5173`, authentification JWT en tant que `hawkscan`, commit `da0147a` (les correctifs CSP ci-dessous ne sont pas encore commités).
+
+| Étape | Scan | High | Medium | Low | Constat Medium |
+|---|---|---|---|---|---|
+| Scan complet | `b4c63ec4…` | 0 | 3 | 9 | `style-src unsafe-inline` |
+| Rescan après correctif des styles | `73755253…` | 0 | 3 | 9 | `script-src unsafe-eval` |
+| Rescan après retrait d'`unsafe-eval` | `c4fdd002…` | **0** | **0** | 9 | — |
+
+Les 9 Low sont ceux de la section 6 : en-tête `Server` avec la version (7 chemins) et adresse email sur `/api/v1/users/me/` et `/api/v1/users/` (2 chemins). Ils restent documentés et non acceptés dans la plateforme.
+
+Limite de couverture : le spider n'a trouvé qu'une quinzaine d'URL, dont peu d'API. Sans spec OpenAPI branché dans `stackhawk.yml`, les routes authentifiées de l'API ne sont pas couvertes. Un résultat propre ne vaut donc pas « API sécurisée ».
+
+### 7.2 Correctif CSP (`frontend/vite.config.ts`)
+
+- **`style-src`** : `'unsafe-inline'` retiré.
+  - En développement, Vite applique un nonce (`'nonce-…'`) généré au démarrage du serveur : valeur par processus, pas par requête.
+  - Sonner (toasts) injecte deux blocs de style sans nonce. Ils sont autorisés par leur hash `sha256`, relevés dans la console du navigateur. Ces hashes doivent être mis à jour si Sonner change.
+  - Framer Motion applique ses règles par CSSOM (`insertRule`), que la CSP ne bloque pas : aucune exception n'est nécessaire.
+- **`script-src`** : `'unsafe-eval'` retiré, en développement comme en prévisualisation.
+- Le nonce n'est injecté que par le serveur de développement. Le build de production n'en contient aucun.
+
+**Vérifications :**
+- Page de connexion sans violation de politique, en développement (port 5173) et en prévisualisation d'un build de production (port 4173).
+- `tsc -b` OK après les deux changements. Vitest 88 / 88 OK après le correctif des styles.
+
+**Limites :**
+- Les pages authentifiées (tableaux de bord, ventes, achats) n'ont pas été testées dans le navigateur : aucun identifiant de test n'était disponible. Une dépendance qui utilise `eval` sur ces pages ne serait pas détectée.
+- Le `Worker` bloqué par `@vite/client` (`worker-src 'self'`) est un problème de développement qui existait avant ces correctifs. Il se déclenche au redémarrage du serveur de développement. Non corrigé.
+- ESLint relancé le 24/12 : aucun problème.
+
+**Rapport :** version 4. Les scans HawkScan du 22/12 sont ajoutés aux sections 1, 6 et 7. Les autres chiffres des sections 1 à 5 n'ont pas changé.
