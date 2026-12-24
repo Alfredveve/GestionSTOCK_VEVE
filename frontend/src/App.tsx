@@ -42,7 +42,7 @@ function App() {
   }, [checkAuth]);
 
   if (!sessionChecked) {
-    return <div className="min-h-screen bg-[#0f172a]" aria-busy="true" />;
+    return <div className="min-h-screen bg-card" aria-busy="true" />;
   }
 
   return (

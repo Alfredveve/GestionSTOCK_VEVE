@@ -162,17 +162,17 @@ export function StockMovementsPage() {
     <>
       {/* Inject print styles */}
       
-      <div className="min-h-screen bg-[#0a0a0c] text-white p-4 md:p-8 space-y-8 pb-20 rounded-2xl border border-white/5 shadow-2xl">
+      <div className="min-h-screen bg-card text-foreground p-4 md:p-8 space-y-8 pb-20 rounded-2xl border border-border shadow-2xl">
         {/* Header Section */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4" data-print-hide>
         <div>
           <div className="flex items-center gap-3 mb-1">
-             <div className="bg-linear-to-br from-indigo-600 to-violet-600 p-2.5 rounded-xl shadow-lg shadow-indigo-500/20">
-               <PackageSearch className="h-6 w-6 text-white" />
+             <div className="bg-linear-to-br from-primary to-primary p-2.5 rounded-xl shadow-lg shadow-primary/20">
+               <PackageSearch className="h-6 w-6 text-foreground" />
              </div>
-             <h1 className="text-xl sm:text-3xl font-bold tracking-tight text-white">Gestion de Stock</h1>
+             <h1 className="text-xl sm:text-3xl font-bold tracking-tight text-foreground">Gestion de Stock</h1>
           </div>
-          <p className="text-white/70 ml-1 text-xs sm:text-base">
+          <p className="text-foreground ml-1 text-xs sm:text-base">
             Visualisez, suivez et enregistrez les mouvements de votre inventaire.
           </p>
         </div>
@@ -181,7 +181,7 @@ export function StockMovementsPage() {
            <Button 
              variant="outline" 
              size="sm" 
-             className="h-9 bg-white/5 border-white/10 text-white hover:bg-white/10 hover:text-white" 
+             className="h-9 bg-muted/50 border-border text-foreground hover:bg-muted hover:text-foreground" 
              onClick={async () => { 
                await Promise.all([refetchMovements(), refetchProducts(), refetchAllProducts()]);
                toast.success("Données actualisées");
@@ -193,17 +193,17 @@ export function StockMovementsPage() {
            </Button>
            <DropdownMenu>
              <DropdownMenuTrigger asChild>
-               <Button variant="outline" size="sm" className="h-9 bg-white/5 border-white/10 text-white hover:bg-white/10 hover:text-white">
+               <Button variant="outline" size="sm" className="h-9 bg-muted/50 border-border text-foreground hover:bg-muted hover:text-foreground">
                  <Download className="h-4 w-4 mr-2" />
                  Exporter
                </Button>
              </DropdownMenuTrigger>
-             <DropdownMenuContent align="end" className="bg-gray-900 border-white/10 text-white">
-               <DropdownMenuItem onClick={handleExportPDF} className="hover:bg-white/10 cursor-pointer focus:bg-white/10 focus:text-white">
+             <DropdownMenuContent align="end" className="bg-foreground border-border/10 text-background">
+               <DropdownMenuItem onClick={handleExportPDF} className="hover:bg-muted cursor-pointer focus:bg-muted focus:text-foreground">
                  <FileText className="h-4 w-4 mr-2" />
                  Exporter en PDF
                </DropdownMenuItem>
-               <DropdownMenuItem onClick={handleExportExcel} className="hover:bg-white/10 cursor-pointer focus:bg-white/10 focus:text-white">
+               <DropdownMenuItem onClick={handleExportExcel} className="hover:bg-muted cursor-pointer focus:bg-muted focus:text-foreground">
                  <FileSpreadsheet className="h-4 w-4 mr-2" />
                  Exporter en Excel
                </DropdownMenuItem>
@@ -213,14 +213,14 @@ export function StockMovementsPage() {
       </div>
 
       <Tabs value={activeTab} onValueChange={handleTabChange} className="space-y-8">
-        <TabsList className="bg-white/5 border border-white/10 p-1 h-auto sm:h-14 rounded-2xl backdrop-blur-md flex flex-wrap sm:flex-nowrap">
-          <TabsTrigger value="status" className="flex-1 sm:flex-none rounded-xl px-4 sm:px-6 py-2 sm:h-full data-[state=active]:bg-indigo-600 data-[state=active]:text-white data-[state=active]:shadow-lg font-bold transition-all gap-2 text-xs sm:text-sm">
+        <TabsList className="bg-muted/50 border border-border p-1 h-auto sm:h-14 rounded-2xl backdrop-blur-md flex flex-wrap sm:flex-nowrap">
+          <TabsTrigger value="status" className="flex-1 sm:flex-none rounded-xl px-4 sm:px-6 py-2 sm:h-full data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-lg font-bold transition-all gap-2 text-xs sm:text-sm">
             <ClipboardCheck className="h-4 w-4" /> État
           </TabsTrigger>
-          <TabsTrigger value="history" className="flex-1 sm:flex-none rounded-xl px-4 sm:px-6 py-2 sm:h-full data-[state=active]:bg-indigo-600 data-[state=active]:text-white data-[state=active]:shadow-lg font-bold transition-all gap-2 text-xs sm:text-sm">
+          <TabsTrigger value="history" className="flex-1 sm:flex-none rounded-xl px-4 sm:px-6 py-2 sm:h-full data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-lg font-bold transition-all gap-2 text-xs sm:text-sm">
             <History className="h-4 w-4" /> Historique
           </TabsTrigger>
-          <TabsTrigger value="movements" className="flex-1 sm:flex-none rounded-xl px-4 sm:px-6 py-2 sm:h-full data-[state=active]:bg-indigo-600 data-[state=active]:text-white data-[state=active]:shadow-lg font-bold transition-all gap-2 text-xs sm:text-sm">
+          <TabsTrigger value="movements" className="flex-1 sm:flex-none rounded-xl px-4 sm:px-6 py-2 sm:h-full data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-lg font-bold transition-all gap-2 text-xs sm:text-sm">
             <ArrowLeftRight className="h-4 w-4" /> E/S
           </TabsTrigger>
         </TabsList>

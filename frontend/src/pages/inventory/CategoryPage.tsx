@@ -94,23 +94,23 @@ export function CategoryPage() {
 
   return (
     <div className="min-h-screen bg-black">
-      <div className="space-y-8 animate-in fade-in duration-700 p-6 max-w-[1600px] mx-auto font-sans text-slate-200">
+      <div className="space-y-8 animate-in fade-in duration-700 p-6 max-w-[1600px] mx-auto font-sans text-muted-foreground">
       
       {/* Header Section */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div>
-          <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-white flex items-center gap-3 sm:gap-4">
-            <div className="p-2 sm:p-3 rounded-xl sm:rounded-2xl bg-linear-to-br from-indigo-500/20 to-purple-500/20 border border-indigo-500/30 shadow-2xl shadow-indigo-500/20">
-              <Tags className="h-6 w-6 sm:h-8 sm:w-8 text-indigo-400" />
+          <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-foreground flex items-center gap-3 sm:gap-4">
+            <div className="p-2 sm:p-3 rounded-xl sm:rounded-2xl bg-linear-to-br from-primary/20 to-primary/20 border border-primary/30 shadow-2xl shadow-primary/20">
+              <Tags className="h-6 w-6 sm:h-8 sm:w-8 text-primary" />
             </div>
             Catégories
           </h2>
-          <p className="mt-1 sm:mt-2 text-slate-400 text-sm sm:text-lg">Gérez et organisez votre inventaire avec style et efficacité.</p>
+          <p className="mt-1 sm:mt-2 text-muted-foreground text-sm sm:text-lg">Gérez et organisez votre inventaire avec style et efficacité.</p>
         </div>
         
         <Button 
           onClick={() => { resetForm(); setIsFormOpen(true); }} 
-          className="h-12 px-8 rounded-xl shadow-lg shadow-indigo-500/30 bg-linear-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-semibold transition-all duration-300 hover:scale-105 active:scale-95 text-base"
+          className="h-12 px-8 rounded-xl shadow-lg shadow-primary/30 bg-linear-to-r from-primary to-primary hover:from-primary hover:to-primary text-primary-foreground font-semibold transition-all duration-300 hover:scale-105 active:scale-95 text-base"
         >
           <Plus className="mr-2 h-5 w-5" />
           Nouvelle Catégorie
@@ -119,56 +119,56 @@ export function CategoryPage() {
 
       {/* Stats Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <Card className="border-none bg-[#1e1e2e]/50 backdrop-blur-xl ring-1 ring-white/5 shadow-xl hover:bg-[#1e1e2e]/70 transition-colors duration-300 overflow-hidden relative group">
+        <Card className="border-none bg-card/50 backdrop-blur-xl ring-1 ring-border shadow-xl hover:bg-card/70 transition-colors duration-300 overflow-hidden relative group">
           <div className="absolute top-0 right-0 p-8 opacity-10 group-hover:opacity-20 transition-opacity duration-500">
-             <Layers className="w-32 h-32 text-indigo-500 rotate-12 transform translate-x-8 -translate-y-8" />
+             <Layers className="w-32 h-32 text-primary rotate-12 transform translate-x-8 -translate-y-8" />
           </div>
           <CardContent className="p-8">
             <div className="flex items-center gap-4 mb-2">
-              <div className="p-3 rounded-xl bg-indigo-500/10 text-indigo-400">
+              <div className="p-3 rounded-xl bg-primary/10 text-primary">
                 <Layers className="h-6 w-6" />
               </div>
-              <p className="text-slate-400 font-medium uppercase tracking-wider text-sm">Total Catégories</p>
+              <p className="text-muted-foreground font-medium uppercase tracking-wider text-sm">Total Catégories</p>
             </div>
-            <div className="text-3xl sm:text-5xl font-black text-white tracking-tight">
+            <div className="text-3xl sm:text-5xl font-black text-foreground tracking-tight">
               {totalCategories}
-              <span className="text-base sm:text-lg font-medium text-slate-500 ml-2">actives</span>
+              <span className="text-base sm:text-lg font-medium text-muted-foreground ml-2">actives</span>
             </div>
           </CardContent>
         </Card>
 
-        <Card className="border-none bg-[#1e1e2e]/50 backdrop-blur-xl ring-1 ring-white/5 shadow-xl hover:bg-[#1e1e2e]/70 transition-colors duration-300 overflow-hidden relative group">
+        <Card className="border-none bg-card/50 backdrop-blur-xl ring-1 ring-border shadow-xl hover:bg-card/70 transition-colors duration-300 overflow-hidden relative group">
           <div className="absolute top-0 right-0 p-8 opacity-10 group-hover:opacity-20 transition-opacity duration-500">
-             <Package className="w-32 h-32 text-purple-500 rotate-12 transform translate-x-8 -translate-y-8" />
+             <Package className="w-32 h-32 text-primary rotate-12 transform translate-x-8 -translate-y-8" />
           </div>
           <CardContent className="p-8">
             <div className="flex items-center gap-4 mb-2">
-               <div className="p-3 rounded-xl bg-purple-500/10 text-purple-400">
+               <div className="p-3 rounded-xl bg-primary/10 text-primary">
                 <Package className="h-6 w-6" />
               </div>
-              <p className="text-slate-400 font-medium uppercase tracking-wider text-sm">Produits Associés</p>
+              <p className="text-muted-foreground font-medium uppercase tracking-wider text-sm">Produits Associés</p>
             </div>
-            <div className="text-3xl sm:text-5xl font-black text-white tracking-tight">
+            <div className="text-3xl sm:text-5xl font-black text-foreground tracking-tight">
               {totalProducts}
-              <span className="text-base sm:text-lg font-medium text-slate-500 ml-2">en stock</span>
+              <span className="text-base sm:text-lg font-medium text-muted-foreground ml-2">en stock</span>
             </div>
           </CardContent>
         </Card>
       </div>
 
       {/* Tool Bar */}
-      <div className="flex flex-col md:flex-row gap-4 items-center justify-between bg-[#1e1e2e]/30 p-4 rounded-2xl border border-white/5 backdrop-blur-sm">
+      <div className="flex flex-col md:flex-row gap-4 items-center justify-between bg-card/30 p-4 rounded-2xl border border-border backdrop-blur-sm">
         <div className="relative w-full md:w-96 group">
-          <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-500 group-focus-within:text-indigo-400 transition-colors duration-300" />
+          <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground group-focus-within:text-primary transition-colors duration-300" />
           <Input 
             placeholder="Rechercher une catégorie..." 
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="pl-12 h-12 bg-[#0b0f19]/50 border-transparent focus:border-indigo-500/50 focus:ring-2 focus:ring-indigo-500/20 rounded-xl text-slate-200 placeholder:text-slate-600 transition-all duration-300"
+            className="pl-12 h-12 bg-card/50 border-transparent focus:border-primary/50 focus:ring-2 focus:ring-primary/20 rounded-xl text-muted-foreground placeholder:text-muted-foreground transition-all duration-300"
           />
         </div>
-        <div className="text-sm text-slate-500 font-medium">
-            Affichage de <span className="text-white font-bold">{filteredCategories?.length || 0}</span> résultats
+        <div className="text-sm text-muted-foreground font-medium">
+            Affichage de <span className="text-foreground font-bold">{filteredCategories?.length || 0}</span> résultats
         </div>
       </div>
 
@@ -176,30 +176,30 @@ export function CategoryPage() {
       <div className="grid grid-cols-1 gap-4">
         {isLoading ? (
            Array.from({ length: 3 }).map((_, i) => (
-            <div key={i} className="h-24 w-full bg-[#1e1e2e] animate-pulse rounded-xl" />
+            <div key={i} className="h-24 w-full bg-card animate-pulse rounded-xl" />
           ))
         ) : filteredCategories?.length === 0 ? (
-          <div className="text-center py-20 bg-[#1e1e2e]/30 rounded-3xl border border-dashed border-slate-700">
-            <Layers className="h-16 w-16 text-slate-700 mx-auto mb-4" />
-            <h3 className="text-xl font-bold text-slate-400">Aucune catégorie trouvée</h3>
-            <p className="text-slate-600 mt-2">Essayez de modifier votre recherche ou créez une nouvelle catégorie.</p>
+          <div className="text-center py-20 bg-card/30 rounded-3xl border border-dashed border-border">
+            <Layers className="h-16 w-16 text-muted-foreground mx-auto mb-4" />
+            <h3 className="text-xl font-bold text-muted-foreground">Aucune catégorie trouvée</h3>
+            <p className="text-muted-foreground mt-2">Essayez de modifier votre recherche ou créez une nouvelle catégorie.</p>
           </div>
         ) : (
           filteredCategories?.map((category: Category & { product_count?: number }) => (
             <div 
               key={category.id} 
-              className="group relative flex flex-col md:flex-row md:items-center justify-between p-5 bg-[#1e1e2e]/60 hover:bg-[#1e1e2e] border border-white/5 hover:border-indigo-500/30 rounded-2xl transition-all duration-300 hover:shadow-2xl hover:shadow-indigo-500/10 hover:-translate-y-1"
+              className="group relative flex flex-col md:flex-row md:items-center justify-between p-5 bg-card/60 hover:bg-card border border-border hover:border-primary/30 rounded-2xl transition-all duration-300 hover:shadow-2xl hover:shadow-primary/10 hover:-translate-y-1"
             >
               {/* Left Side: Info */}
               <div className="flex items-center gap-6 mb-4 md:mb-0">
-                <div className="p-3 sm:p-4 rounded-xl bg-linear-to-br from-slate-800 to-slate-900 border border-white/10 group-hover:from-indigo-500/20 group-hover:to-purple-500/20 group-hover:border-indigo-500/30 transition-all duration-300">
-                  <Tags className="h-5 w-5 sm:h-6 sm:w-6 text-slate-400 group-hover:text-indigo-400 transition-colors" />
+                <div className="p-3 sm:p-4 rounded-xl bg-linear-to-br from-card to-muted border border-border/10 group-hover:from-primary/20 group-hover:to-primary/20 group-hover:border-primary/30 transition-all duration-300">
+                  <Tags className="h-5 w-5 sm:h-6 sm:w-6 text-muted-foreground group-hover:text-primary transition-colors" />
                 </div>
                 <div>
-                  <h3 className="text-base sm:text-lg font-bold text-white group-hover:text-indigo-300 transition-colors">
+                  <h3 className="text-base sm:text-lg font-bold text-foreground group-hover:text-primary transition-colors">
                     {category.name}
                   </h3>
-                  <p className="text-xs sm:text-sm text-slate-400 line-clamp-1 max-w-[200px] sm:max-w-md">
+                  <p className="text-xs sm:text-sm text-muted-foreground line-clamp-1 max-w-[200px] sm:max-w-md">
                     {category.description || <span className="opacity-50 italic">Aucune description</span>}
                   </p>
                 </div>
@@ -208,8 +208,8 @@ export function CategoryPage() {
               {/* Right Side: Stats & Actions */}
               <div className="flex items-center gap-4 sm:gap-12 pl-12 sm:pl-0">
                 <div className="flex flex-col items-end">
-                    <span className="text-[9px] sm:text-[10px] uppercase tracking-widest font-bold text-slate-500 mb-0.5 sm:mb-1">Produits</span>
-                    <Badge variant="secondary" className="bg-indigo-500/10 text-indigo-300 border border-indigo-500/20 px-2 sm:px-3 py-0.5 sm:py-1 text-xs sm:text-sm">
+                    <span className="text-[9px] sm:text-[10px] uppercase tracking-widest font-bold text-muted-foreground mb-0.5 sm:mb-1">Produits</span>
+                    <Badge variant="secondary" className="bg-primary/10 text-primary border border-primary/20 px-2 sm:px-3 py-0.5 sm:py-1 text-xs sm:text-sm">
                         {category.product_count || 0}
                     </Badge>
                 </div>
@@ -219,7 +219,7 @@ export function CategoryPage() {
                       variant="ghost" 
                       size="icon" 
                       onClick={() => handleEdit(category)} 
-                      className="h-10 w-10 text-slate-400 hover:text-indigo-400 hover:bg-indigo-500/10 rounded-xl transition-colors"
+                      className="h-10 w-10 text-muted-foreground hover:text-primary hover:bg-primary/10 rounded-xl transition-colors"
                     >
                       <Edit2 className="h-4 w-4" />
                     </Button>
@@ -227,7 +227,7 @@ export function CategoryPage() {
                       variant="ghost" 
                       size="icon" 
                       onClick={() => handleDeleteClick(category)} 
-                      className="h-10 w-10 text-slate-400 hover:text-red-400 hover:bg-red-500/10 rounded-xl transition-colors"
+                      className="h-10 w-10 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-xl transition-colors"
                       disabled={(category?.product_count || 0) > 0}
                       title={(category?.product_count || 0) > 0 ? "Impossible de supprimer une catégorie contenant des produits" : "Supprimer"}
                     >
@@ -242,85 +242,85 @@ export function CategoryPage() {
 
       {/* Create/Edit Modal */}
       <Dialog open={isFormOpen} onOpenChange={(open) => { if (!open) setIsFormOpen(false); }}>
-        <DialogContent className="sm:max-w-[480px] bg-[#111827] border border-[#2e2e3e] shadow-2xl p-0 overflow-hidden rounded-2xl">
+        <DialogContent className="sm:max-w-[480px] bg-card border border-border shadow-2xl p-0 overflow-hidden rounded-2xl">
           <div className="p-6 pb-0">
              <DialogHeader className="mb-6">
-                <DialogTitle className="text-2xl font-bold flex items-center gap-3 text-white">
-                  <div className={`p-2 rounded-lg ${selectedCategory ? 'bg-indigo-500/10 text-indigo-400' : 'bg-green-500/10 text-green-400'}`}>
+                <DialogTitle className="text-2xl font-bold flex items-center gap-3 text-foreground">
+                  <div className={`p-2 rounded-lg ${selectedCategory ? 'bg-primary/10 text-primary' : 'bg-success/10 text-success'}`}>
                     {selectedCategory ? <Edit2 className="h-5 w-5" /> : <Plus className="h-5 w-5" />}
                   </div>
                   {selectedCategory ? 'Modifier la catégorie' : 'Nouvelle catégorie'}
                 </DialogTitle>
-                <DialogDescription className="text-slate-400 text-base">
+                <DialogDescription className="text-muted-foreground text-base">
                   {selectedCategory ? 'Mettez à jour les informations essentielles de votre catégorie.' : 'Ajoutez une nouvelle catégorie pour organiser vos produits.'}
                 </DialogDescription>
               </DialogHeader>
 
               <form onSubmit={handleSubmit} className="space-y-5">
                 <div className="space-y-2">
-                  <label className="text-xs font-bold uppercase tracking-widest text-indigo-300">Nom de la catégorie</label>
+                  <label className="text-xs font-bold uppercase tracking-widest text-primary">Nom de la catégorie</label>
                   <Input
                     required
                     value={formData.name}
                     onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                     placeholder="Ex: Électronique, Boissons..."
-                    className="h-12 bg-[#1f2937] border-transparent focus:border-indigo-500/50 focus:ring-2 focus:ring-indigo-500/20 text-white rounded-xl placeholder:text-slate-600"
+                    className="h-12 bg-card border-transparent focus:border-primary/50 focus:ring-2 focus:ring-primary/20 text-foreground rounded-xl placeholder:text-muted-foreground"
                   />
                 </div>
                 <div className="space-y-2">
-                  <label className="text-xs font-bold uppercase tracking-widest text-indigo-300">Description</label>
+                  <label className="text-xs font-bold uppercase tracking-widest text-primary">Description</label>
                   <textarea
                     value={formData.description}
                     onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                     placeholder="Décrivez brièvement cette catégorie..."
-                    className="w-full min-h-[120px] bg-[#1f2937] border-transparent focus:border-indigo-500/50 focus:ring-2 focus:ring-indigo-500/20 text-white rounded-xl placeholder:text-slate-600 p-3 text-sm resize-none focus:outline-none"
+                    className="w-full min-h-[120px] bg-card border-transparent focus:border-primary/50 focus:ring-2 focus:ring-primary/20 text-foreground rounded-xl placeholder:text-muted-foreground p-3 text-sm resize-none focus:outline-none"
                   />
                 </div>
 
                  <div className="pt-4 flex justify-end gap-3 pb-6">
-                  <Button type="button" variant="ghost" onClick={() => setIsFormOpen(false)} className="h-11 px-6 rounded-xl text-slate-400 hover:text-white hover:bg-white/5">
+                  <Button type="button" variant="ghost" onClick={() => setIsFormOpen(false)} className="h-11 px-6 rounded-xl text-muted-foreground hover:text-foreground hover:bg-muted/50">
                     Annuler
                   </Button>
-                  <Button type="submit" disabled={formMutation.isPending} className="h-11 px-8 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold shadow-lg shadow-indigo-500/20 transition-all active:scale-95">
+                  <Button type="submit" disabled={formMutation.isPending} className="h-11 px-8 rounded-xl bg-primary hover:bg-primary text-primary-foreground font-semibold shadow-lg shadow-primary/20 transition-all active:scale-95">
                     {formMutation.isPending ? 'Sauvegarde...' : 'Enregistrer'}
                   </Button>
                 </div>
               </form>
           </div>
           {/* Decorative bottom bar */}
-          <div className="h-2 w-full bg-linear-to-r from-indigo-500 via-purple-500 to-pink-500 opacity-50" />
+          <div className="h-2 w-full bg-linear-to-r from-primary via-primary to-pink-500 opacity-50" />
         </DialogContent>
       </Dialog>
 
       {/* Delete Confirmation Dialog */}
        <Dialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
-        <DialogContent className="sm:max-w-[400px] bg-[#111827] border border-red-900/30 shadow-2xl p-0 overflow-hidden rounded-2xl">
+        <DialogContent className="sm:max-w-[400px] bg-card border border-destructive/30 shadow-2xl p-0 overflow-hidden rounded-2xl">
           <div className="p-8 text-center space-y-6">
-            <div className="relative mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-red-900/10">
-               <div className="absolute inset-0 rounded-full bg-red-500/10 animate-ping" />
-              <Trash2 className="h-10 w-10 text-red-500" />
+            <div className="relative mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-destructive/10">
+               <div className="absolute inset-0 rounded-full bg-destructive/10 animate-ping" />
+              <Trash2 className="h-10 w-10 text-destructive" />
             </div>
             <div className="space-y-2">
-              <DialogTitle className="text-2xl font-bold text-white">Supprimer ?</DialogTitle>
-              <p className="text-slate-400 leading-relaxed">
-                Êtes-vous certain de vouloir supprimer <span className="text-white font-semibold">"{selectedCategory?.name}"</span> ? <br/>Cette action est irréversible.
+              <DialogTitle className="text-2xl font-bold text-foreground">Supprimer ?</DialogTitle>
+              <p className="text-muted-foreground leading-relaxed">
+                Êtes-vous certain de vouloir supprimer <span className="text-foreground font-semibold">"{selectedCategory?.name}"</span> ? <br/>Cette action est irréversible.
               </p>
             </div>
              <div className="flex justify-center gap-4 pt-4">
-              <Button variant="ghost" onClick={() => setIsDeleteDialogOpen(false)} className="h-11 px-6 rounded-xl text-slate-400 hover:text-white hover:bg-white/5">
+              <Button variant="ghost" onClick={() => setIsDeleteDialogOpen(false)} className="h-11 px-6 rounded-xl text-muted-foreground hover:text-foreground hover:bg-muted/50">
                 Annuler
               </Button>
               <Button 
                 variant="destructive" 
                 onClick={() => deleteMutation.mutate(selectedCategory!.id)} 
                 disabled={deleteMutation.isPending} 
-                className="h-11 px-6 rounded-xl bg-red-600 hover:bg-red-500 shadow-lg shadow-red-500/20 text-white font-semibold transition-all active:scale-95"
+                className="h-11 px-6 rounded-xl bg-destructive hover:bg-destructive shadow-lg shadow-destructive/20 text-destructive-foreground font-semibold transition-all active:scale-95"
               >
                 {deleteMutation.isPending ? 'Suppression...' : 'Confirmer'}
               </Button>
             </div>
           </div>
-           <div className="h-1.5 w-full bg-red-600/30" />
+           <div className="h-1.5 w-full bg-destructive/30" />
         </DialogContent>
       </Dialog>
 

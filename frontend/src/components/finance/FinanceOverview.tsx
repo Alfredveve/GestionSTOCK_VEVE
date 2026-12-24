@@ -54,11 +54,11 @@ export function FinanceOverview({ stats }: FinanceOverviewProps) {
     <div className="space-y-6">
       {/* KPI Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <Card className="border-none shadow-xl bg-linear-to-br from-blue-500 to-blue-600 text-white">
+        <Card className="border-none shadow-xl bg-linear-to-br from-primary to-primary text-primary-foreground">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium opacity-90 text-white">Revenu Total</CardTitle>
-            <div className="p-2 bg-white/20 rounded-lg">
-              <TrendingUp className="h-4 w-4 text-white" />
+            <CardTitle className="text-sm font-medium opacity-90 text-foreground">Revenu Total</CardTitle>
+            <div className="p-2 bg-muted rounded-lg">
+              <TrendingUp className="h-4 w-4 text-foreground" />
             </div>
           </CardHeader>
           <CardContent>
@@ -69,11 +69,11 @@ export function FinanceOverview({ stats }: FinanceOverviewProps) {
           </CardContent>
         </Card>
 
-        <Card className="border-none shadow-xl bg-linear-to-br from-rose-500 to-rose-600 text-white">
+        <Card className="border-none shadow-xl bg-linear-to-br from-destructive to-destructive text-destructive-foreground">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium opacity-90 text-white">Dépenses Totales</CardTitle>
-            <div className="p-2 bg-white/20 rounded-lg">
-              <TrendingDown className="h-4 w-4 text-white" />
+            <CardTitle className="text-sm font-medium opacity-90 text-foreground">Dépenses Totales</CardTitle>
+            <div className="p-2 bg-muted rounded-lg">
+              <TrendingDown className="h-4 w-4 text-foreground" />
             </div>
           </CardHeader>
           <CardContent>
@@ -84,17 +84,17 @@ export function FinanceOverview({ stats }: FinanceOverviewProps) {
           </CardContent>
         </Card>
 
-        <Card className="border-none shadow-xl bg-linear-to-br from-emerald-500 to-emerald-600 text-white">
+        <Card className="border-none shadow-xl bg-linear-to-br from-success to-success text-success-foreground">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium opacity-90 text-white">Profit Net</CardTitle>
-            <div className="p-2 bg-white/20 rounded-lg">
-              <Wallet className="h-4 w-4 text-white" />
+            <CardTitle className="text-sm font-medium opacity-90 text-foreground">Profit Net</CardTitle>
+            <div className="p-2 bg-muted rounded-lg">
+              <Wallet className="h-4 w-4 text-foreground" />
             </div>
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-black">{formatCurrency(stats?.net_profit || 0)}</div>
-            <div className="mt-2 h-1 w-full bg-white/20 rounded-full overflow-hidden">
-               <div className="h-full bg-white w-[65%]"></div>
+            <div className="mt-2 h-1 w-full bg-muted rounded-full overflow-hidden">
+               <div className="h-full bg-card w-[65%]"></div>
             </div>
           </CardContent>
         </Card>

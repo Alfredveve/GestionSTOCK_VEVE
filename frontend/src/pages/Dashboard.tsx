@@ -55,33 +55,33 @@ export function Dashboard() {
       title: 'Produits', 
       value: stats?.total_products_count ?? '...', 
       icon: Boxes, 
-      color: 'text-blue-600',
-      bg: 'bg-blue-100',
-      borderColor: 'border-l-4 border-blue-500'
+      color: 'text-primary',
+      bg: 'bg-primary/15',
+      borderColor: 'border-l-4 border-primary'
     },
     { 
       title: 'Valeur Stock', 
       value: stats ? formatCurrency(stats.total_stock_value) : '...', 
       icon: Banknote, 
-      color: 'text-emerald-600',
-      bg: 'bg-emerald-100',
-      borderColor: 'border-l-4 border-emerald-500'
+      color: 'text-success',
+      bg: 'bg-success/15',
+      borderColor: 'border-l-4 border-success'
     },
     { 
       title: 'Ventes totales', 
       value: stats ? formatCurrency(stats.total_sales_value) : '...', 
       icon: TrendingUp, 
-      color: 'text-teal-600',
-      bg: 'bg-teal-100',
-      borderColor: 'border-l-4 border-teal-500'
+      color: 'text-primary',
+      bg: 'bg-primary/15',
+      borderColor: 'border-l-4 border-primary'
     },
     { 
       title: 'Commandes en attente', 
       value: stats?.pending_orders_count ?? '...', 
       icon: Clock, 
-      color: 'text-amber-600',
-      bg: 'bg-amber-100',
-      borderColor: 'border-l-4 border-amber-500'
+      color: 'text-warning',
+      bg: 'bg-warning/15',
+      borderColor: 'border-l-4 border-warning'
     },
   ];
 
@@ -128,35 +128,35 @@ export function Dashboard() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Produits Retournés */}
         <Card className="shadow-sm border-t-4 border-t-teal-500">
-           <CardHeader className="bg-teal-50/50 pb-4">
+           <CardHeader className="bg-primary/10 pb-4">
               <div className="flex items-center gap-2">
-                 <RefreshCw className="h-5 w-5 text-teal-600" />
-                 <CardTitle className="text-lg text-teal-900">Produits retournés</CardTitle>
+                 <RefreshCw className="h-5 w-5 text-primary" />
+                 <CardTitle className="text-lg text-primary">Produits retournés</CardTitle>
               </div>
            </CardHeader>
            <CardContent className="p-0">
               <Table>
-                   <TableHeader className="bg-slate-50/50">
-                       <TableRow className="border-slate-100 hover:bg-transparent">
-                           <TableHead className="text-[10px] sm:text-xs font-black text-slate-500 uppercase tracking-widest">Date</TableHead>
-                           <TableHead className="text-[10px] sm:text-xs font-black text-slate-500 uppercase tracking-widest">Produit</TableHead>
-                           <TableHead className="hidden sm:table-cell text-[10px] sm:text-xs font-black text-slate-500 uppercase tracking-widest">Magasin</TableHead>
-                           <TableHead className="text-right text-[10px] sm:text-xs font-black text-slate-500 uppercase tracking-widest">Qté</TableHead>
+                   <TableHeader className="bg-muted/50">
+                       <TableRow className="border-border hover:bg-transparent">
+                           <TableHead className="text-[10px] sm:text-xs font-black text-muted-foreground uppercase tracking-widest">Date</TableHead>
+                           <TableHead className="text-[10px] sm:text-xs font-black text-muted-foreground uppercase tracking-widest">Produit</TableHead>
+                           <TableHead className="hidden sm:table-cell text-[10px] sm:text-xs font-black text-muted-foreground uppercase tracking-widest">Magasin</TableHead>
+                           <TableHead className="text-right text-[10px] sm:text-xs font-black text-muted-foreground uppercase tracking-widest">Qté</TableHead>
                        </TableRow>
                    </TableHeader>
                    <TableBody>
                        {stats?.returned_products?.results?.map((item) => (
-                           <TableRow key={item.id} className="border-slate-100 italic transition-colors hover:bg-teal-50/30">
+                           <TableRow key={item.id} className="border-border italic transition-colors hover:bg-primary/30">
                                <TableCell className="text-[10px] sm:text-xs text-muted-foreground font-medium py-4">
                                  {new Date(item.date).toLocaleDateString()}
                                </TableCell>
-                               <TableCell className="font-bold text-slate-700 text-sm sm:text-base uppercase">{item.product}</TableCell>
+                               <TableCell className="font-bold text-muted-foreground text-sm sm:text-base uppercase">{item.product}</TableCell>
                                <TableCell className="hidden sm:table-cell">
-                                 <Badge variant="outline" className="bg-blue-50 text-blue-600 border-none text-[10px] font-bold px-2.5 py-1">
+                                 <Badge variant="outline" className="bg-primary/10 text-primary border-none text-[10px] font-bold px-2.5 py-1">
                                    {item.pos_name}
                                  </Badge>
                                </TableCell>
-                               <TableCell className="text-right font-black text-teal-600">{item.quantity}</TableCell>
+                               <TableCell className="text-right font-black text-primary">{item.quantity}</TableCell>
                            </TableRow>
                        ))}
                        {!stats?.returned_products?.results?.length && (
@@ -168,7 +168,7 @@ export function Dashboard() {
               </Table>
            </CardContent>
            {stats?.returned_products && stats.returned_products.total_pages > 1 && (
-             <div className="p-4 border-t flex items-center justify-between bg-teal-50/20">
+             <div className="p-4 border-t flex items-center justify-between bg-primary/5">
                 <Button 
                   variant="ghost" 
                   size="sm" 
@@ -194,35 +194,35 @@ export function Dashboard() {
 
         {/* Produits Défectueux */}
         <Card className="shadow-sm border-t-4 border-t-amber-500">
-           <CardHeader className="bg-amber-50/50 pb-4">
+           <CardHeader className="bg-warning/10 pb-4">
               <div className="flex items-center gap-2">
-                 <AlertCircle className="h-5 w-5 text-amber-600" />
-                 <CardTitle className="text-lg text-amber-900">Produits défectueux</CardTitle>
+                 <AlertCircle className="h-5 w-5 text-warning" />
+                 <CardTitle className="text-lg text-warning">Produits défectueux</CardTitle>
               </div>
            </CardHeader>
            <CardContent className="p-0">
               <Table>
-                   <TableHeader className="bg-slate-50/50">
-                       <TableRow className="border-slate-100 hover:bg-transparent">
-                           <TableHead className="text-[10px] sm:text-xs font-black text-slate-500 uppercase tracking-widest">Date</TableHead>
-                           <TableHead className="text-[10px] sm:text-xs font-black text-slate-500 uppercase tracking-widest">Produit</TableHead>
-                           <TableHead className="hidden sm:table-cell text-[10px] sm:text-xs font-black text-slate-500 uppercase tracking-widest">Magasin</TableHead>
-                           <TableHead className="text-right text-[10px] sm:text-xs font-black text-slate-500 uppercase tracking-widest">Qté</TableHead>
+                   <TableHeader className="bg-muted/50">
+                       <TableRow className="border-border hover:bg-transparent">
+                           <TableHead className="text-[10px] sm:text-xs font-black text-muted-foreground uppercase tracking-widest">Date</TableHead>
+                           <TableHead className="text-[10px] sm:text-xs font-black text-muted-foreground uppercase tracking-widest">Produit</TableHead>
+                           <TableHead className="hidden sm:table-cell text-[10px] sm:text-xs font-black text-muted-foreground uppercase tracking-widest">Magasin</TableHead>
+                           <TableHead className="text-right text-[10px] sm:text-xs font-black text-muted-foreground uppercase tracking-widest">Qté</TableHead>
                        </TableRow>
                    </TableHeader>
                    <TableBody>
                        {stats?.defective_products?.results?.map((item) => (
-                           <TableRow key={item.id} className="border-slate-100 italic transition-colors hover:bg-amber-50/30">
+                           <TableRow key={item.id} className="border-border italic transition-colors hover:bg-warning/30">
                                <TableCell className="text-[10px] sm:text-xs text-muted-foreground font-medium py-4">
                                  {new Date(item.date).toLocaleDateString()}
                                </TableCell>
-                               <TableCell className="font-bold text-slate-700 text-sm sm:text-base uppercase">{item.product}</TableCell>
+                               <TableCell className="font-bold text-muted-foreground text-sm sm:text-base uppercase">{item.product}</TableCell>
                                <TableCell className="hidden sm:table-cell">
-                                 <Badge variant="outline" className="bg-amber-50 text-amber-600 border-none text-[10px] font-bold px-2.5 py-1">
+                                 <Badge variant="outline" className="bg-warning/10 text-warning border-none text-[10px] font-bold px-2.5 py-1">
                                    {item.pos_name}
                                  </Badge>
                                </TableCell>
-                               <TableCell className="text-right font-black text-amber-600">{item.quantity}</TableCell>
+                               <TableCell className="text-right font-black text-warning">{item.quantity}</TableCell>
                            </TableRow>
                        ))}
                         {!stats?.defective_products?.results?.length && (
@@ -234,7 +234,7 @@ export function Dashboard() {
               </Table>
            </CardContent>
            {stats?.defective_products && stats.defective_products.total_pages > 1 && (
-             <div className="p-4 border-t flex items-center justify-between bg-amber-50/20">
+             <div className="p-4 border-t flex items-center justify-between bg-warning/5">
                 <Button 
                   variant="ghost" 
                   size="sm" 
@@ -265,49 +265,49 @@ export function Dashboard() {
         <Card className="shadow-sm border-none">
            <CardHeader className="pb-2">
               <div className="flex items-center gap-2">
-                 <TrendingDown className="h-5 w-5 text-rose-500" />
+                 <TrendingDown className="h-5 w-5 text-destructive" />
                  <CardTitle className="text-lg">Produits en stock faible</CardTitle>
               </div>
               <CardDescription>Produits ayant atteint leur seuil critique</CardDescription>
            </CardHeader>
            <CardContent className="p-0">
               <Table>
-                   <TableHeader className="bg-rose-50/50">
-                       <TableRow className="border-rose-100 hover:bg-transparent">
-                           <TableHead className="text-[10px] sm:text-xs font-black text-slate-500 uppercase tracking-widest">Produit</TableHead>
-                           <TableHead className="hidden sm:table-cell text-[10px] sm:text-xs font-black text-slate-500 uppercase tracking-widest">Magasin</TableHead>
-                           <TableHead className="text-center text-[10px] sm:text-xs font-black text-slate-500 uppercase tracking-widest">Qté</TableHead>
-                           <TableHead className="text-center text-[10px] sm:text-xs font-black text-slate-500 uppercase tracking-widest">Seuil</TableHead>
+                   <TableHeader className="bg-destructive/10">
+                       <TableRow className="border-destructive hover:bg-transparent">
+                           <TableHead className="text-[10px] sm:text-xs font-black text-muted-foreground uppercase tracking-widest">Produit</TableHead>
+                           <TableHead className="hidden sm:table-cell text-[10px] sm:text-xs font-black text-muted-foreground uppercase tracking-widest">Magasin</TableHead>
+                           <TableHead className="text-center text-[10px] sm:text-xs font-black text-muted-foreground uppercase tracking-widest">Qté</TableHead>
+                           <TableHead className="text-center text-[10px] sm:text-xs font-black text-muted-foreground uppercase tracking-widest">Seuil</TableHead>
                        </TableRow>
                    </TableHeader>
                    <TableBody>
                        {stats?.low_stock_products?.results?.map((item) => (
-                           <TableRow key={item.id} className="hover:bg-rose-50/50 border-rose-50 transition-colors">
-                               <TableCell className="font-bold text-slate-700 text-sm sm:text-base uppercase">
+                           <TableRow key={item.id} className="hover:bg-destructive/50 border-destructive transition-colors">
+                               <TableCell className="font-bold text-muted-foreground text-sm sm:text-base uppercase">
                                  <div className="flex items-center gap-2">
-                                     <div className="h-2 w-2 rounded-full bg-rose-500" />
+                                     <div className="h-2 w-2 rounded-full bg-destructive" />
                                      {item.name}
                                  </div>
                                </TableCell>
                                <TableCell className="hidden sm:table-cell">
-                                 <Badge variant="outline" className="bg-rose-50 text-rose-600 border-none text-[10px] font-bold px-2.5 py-1">
+                                 <Badge variant="outline" className="bg-destructive/10 text-destructive border-none text-[10px] font-bold px-2.5 py-1">
                                    {item.pos_name}
                                  </Badge>
                                </TableCell>
-                               <TableCell className="text-center font-black text-rose-600">{item.quantity}</TableCell>
+                               <TableCell className="text-center font-black text-destructive">{item.quantity}</TableCell>
                                <TableCell className="text-center text-muted-foreground font-medium">{item.threshold}</TableCell>
                            </TableRow>
                        ))}
                        {!stats?.low_stock_products?.results?.length && (
                            <TableRow>
-                               <TableCell colSpan={4} className="text-center text-emerald-600 py-8 font-medium">Tout est en ordre ! Aucun stock faible.</TableCell>
+                               <TableCell colSpan={4} className="text-center text-success py-8 font-medium">Tout est en ordre ! Aucun stock faible.</TableCell>
                            </TableRow>
                        )}
                    </TableBody>
               </Table>
            </CardContent>
            {stats?.low_stock_products && stats.low_stock_products.total_pages > 1 && (
-             <div className="p-4 border-t flex items-center justify-between bg-rose-50/20">
+             <div className="p-4 border-t flex items-center justify-between bg-destructive/5">
                 <Button 
                   variant="ghost" 
                   size="sm" 
@@ -335,32 +335,32 @@ export function Dashboard() {
         <Card className="shadow-sm border-none">
            <CardHeader className="pb-2">
               <div className="flex items-center gap-2">
-                 <Activity className="h-5 w-5 text-slate-500" />
+                 <Activity className="h-5 w-5 text-muted-foreground" />
                  <CardTitle className="text-lg">Derniers mouvements de stock</CardTitle>
               </div>
               <CardDescription>Historique récent des entrées et sorties</CardDescription>
            </CardHeader>
            <CardContent className="p-0">
               <Table>
-                   <TableHeader className="bg-slate-50/50">
-                       <TableRow className="border-slate-100 hover:bg-transparent">
-                           <TableHead className="text-[10px] sm:text-xs font-black text-slate-500 uppercase tracking-widest">Date</TableHead>
-                           <TableHead className="text-[10px] sm:text-xs font-black text-slate-500 uppercase tracking-widest">Produit</TableHead>
-                           <TableHead className="hidden sm:table-cell text-[10px] sm:text-xs font-black text-slate-500 uppercase tracking-widest">Magasin</TableHead>
-                           <TableHead className="hidden lg:table-cell text-[10px] sm:text-xs font-black text-slate-500 uppercase tracking-widest">Type</TableHead>
-                           <TableHead className="text-right text-[10px] sm:text-xs font-black text-slate-500 uppercase tracking-widest">Qté</TableHead>
+                   <TableHeader className="bg-muted/50">
+                       <TableRow className="border-border hover:bg-transparent">
+                           <TableHead className="text-[10px] sm:text-xs font-black text-muted-foreground uppercase tracking-widest">Date</TableHead>
+                           <TableHead className="text-[10px] sm:text-xs font-black text-muted-foreground uppercase tracking-widest">Produit</TableHead>
+                           <TableHead className="hidden sm:table-cell text-[10px] sm:text-xs font-black text-muted-foreground uppercase tracking-widest">Magasin</TableHead>
+                           <TableHead className="hidden lg:table-cell text-[10px] sm:text-xs font-black text-muted-foreground uppercase tracking-widest">Type</TableHead>
+                           <TableHead className="text-right text-[10px] sm:text-xs font-black text-muted-foreground uppercase tracking-widest">Qté</TableHead>
                        </TableRow>
                    </TableHeader>
                    <TableBody>
                        {stats?.latest_stock_movements?.results?.map((move) => (
-                           <TableRow key={move.id} className="border-slate-50 transition-colors hover:bg-slate-50/50">
+                           <TableRow key={move.id} className="border-border transition-colors hover:bg-muted/50">
                                <TableCell className="text-[10px] sm:text-xs text-muted-foreground font-medium py-4">
                                  {new Date(move.date).toLocaleDateString()}
                                </TableCell>
-                               <TableCell className="font-bold text-slate-700 text-sm sm:text-base uppercase">{move.product}</TableCell>
+                               <TableCell className="font-bold text-muted-foreground text-sm sm:text-base uppercase">{move.product}</TableCell>
                                <TableCell className="hidden sm:table-cell">
                                  <div className="flex flex-col gap-1">
-                                   <Badge variant="outline" className="bg-slate-50 text-slate-600 border-none text-[10px] font-bold px-2.5 py-1 w-fit">
+                                   <Badge variant="outline" className="bg-muted text-muted-foreground border-none text-[10px] font-bold px-2.5 py-1 w-fit">
                                      {move.pos_name}
                                    </Badge>
                                    {move.target_pos_name && (
@@ -373,17 +373,17 @@ export function Dashboard() {
                                <TableCell className="hidden lg:table-cell">
                                  <Badge variant="outline" className={cn(
                                      "text-[10px] font-bold border-0 px-2 py-0.5",
-                                     move.type === 'Entrée' && "bg-emerald-100 text-emerald-700",
-                                     move.type === 'Sortie' && "bg-orange-100 text-orange-700",
-                                     move.type === 'Retour' && "bg-blue-100 text-blue-700",
-                                     move.type === 'Défectueux' && "bg-red-100 text-red-700",
-                                     move.type === 'Transfert' && "bg-indigo-100 text-indigo-700",
-                                     move.type === 'Ajustement' && "bg-slate-100 text-slate-700",
+                                     move.type === 'Entrée' && "bg-success/15 text-success",
+                                     move.type === 'Sortie' && "bg-warning/15 text-warning",
+                                     move.type === 'Retour' && "bg-primary/15 text-primary",
+                                     move.type === 'Défectueux' && "bg-destructive/15 text-destructive",
+                                     move.type === 'Transfert' && "bg-primary/15 text-primary",
+                                     move.type === 'Ajustement' && "bg-muted text-muted-foreground",
                                  )}>
                                      {move.type}
                                  </Badge>
                                </TableCell>
-                               <TableCell className="text-right font-black text-slate-900">{move.quantity}</TableCell>
+                               <TableCell className="text-right font-black text-foreground">{move.quantity}</TableCell>
                            </TableRow>
                        ))}
                        {!stats?.latest_stock_movements?.results?.length && (
@@ -395,7 +395,7 @@ export function Dashboard() {
               </Table>
            </CardContent>
            {stats?.latest_stock_movements && stats.latest_stock_movements.total_pages > 1 && (
-             <div className="p-4 border-t flex items-center justify-between bg-slate-50/30">
+             <div className="p-4 border-t flex items-center justify-between bg-muted/30">
                 <Button 
                   variant="ghost" 
                   size="sm" 
@@ -423,34 +423,34 @@ export function Dashboard() {
       {/* Row 2.5: Produits restants */}
       <div className="grid grid-cols-1 gap-6">
         <Card className="shadow-sm border-t-4 border-t-blue-500">
-           <CardHeader className="bg-blue-50/50 pb-4">
+           <CardHeader className="bg-primary/10 pb-4">
               <div className="flex items-center gap-2">
-                 <Boxes className="h-5 w-5 text-blue-600" />
-                 <CardTitle className="text-lg text-blue-900">Produits restants en stock</CardTitle>
+                 <Boxes className="h-5 w-5 text-primary" />
+                 <CardTitle className="text-lg text-primary">Produits restants en stock</CardTitle>
               </div>
               <CardDescription>Inventaire actuel par point de vente (Valorisé au prix d'achat)</CardDescription>
            </CardHeader>
            <CardContent className="p-0">
               <Table>
-                   <TableHeader className="bg-blue-50/50">
-                       <TableRow className="border-blue-100 hover:bg-transparent">
-                           <TableHead className="hidden sm:table-cell text-[10px] sm:text-xs font-black text-slate-500 uppercase tracking-widest">Magasin</TableHead>
-                           <TableHead className="text-[10px] sm:text-xs font-black text-slate-500 uppercase tracking-widest">Produit</TableHead>
-                           <TableHead className="text-right text-[10px] sm:text-xs font-black text-slate-500 uppercase tracking-widest">Qté</TableHead>
-                           <TableHead className="text-right text-[10px] sm:text-xs font-black text-slate-500 uppercase tracking-widest">Montant</TableHead>
+                   <TableHeader className="bg-primary/10">
+                       <TableRow className="border-primary hover:bg-transparent">
+                           <TableHead className="hidden sm:table-cell text-[10px] sm:text-xs font-black text-muted-foreground uppercase tracking-widest">Magasin</TableHead>
+                           <TableHead className="text-[10px] sm:text-xs font-black text-muted-foreground uppercase tracking-widest">Produit</TableHead>
+                           <TableHead className="text-right text-[10px] sm:text-xs font-black text-muted-foreground uppercase tracking-widest">Qté</TableHead>
+                           <TableHead className="text-right text-[10px] sm:text-xs font-black text-muted-foreground uppercase tracking-widest">Montant</TableHead>
                        </TableRow>
                    </TableHeader>
                    <TableBody>
                        {stats?.remaining_products?.results?.map((item) => (
-                           <TableRow key={item.id} className="border-blue-50 transition-colors hover:bg-blue-50/30">
+                           <TableRow key={item.id} className="border-primary transition-colors hover:bg-primary/30">
                                <TableCell className="hidden sm:table-cell">
-                                 <Badge variant="outline" className="bg-blue-50 text-blue-600 border-none text-[10px] font-bold px-2.5 py-1">
+                                 <Badge variant="outline" className="bg-primary/10 text-primary border-none text-[10px] font-bold px-2.5 py-1">
                                    {item.pos_name}
                                  </Badge>
                                </TableCell>
-                               <TableCell className="font-bold text-slate-700 text-sm sm:text-base uppercase">{item.product}</TableCell>
-                               <TableCell className="text-right font-black text-blue-600">{item.quantity}</TableCell>
-                               <TableCell className="text-right font-mono text-emerald-600 font-bold">{formatCurrency(item.amount)}</TableCell>
+                               <TableCell className="font-bold text-muted-foreground text-sm sm:text-base uppercase">{item.product}</TableCell>
+                               <TableCell className="text-right font-black text-primary">{item.quantity}</TableCell>
+                               <TableCell className="text-right font-mono text-success font-bold">{formatCurrency(item.amount)}</TableCell>
                            </TableRow>
                        ))}
                        {!stats?.remaining_products?.results?.length && (
@@ -462,7 +462,7 @@ export function Dashboard() {
               </Table>
            </CardContent>
            {stats?.remaining_products && stats.remaining_products.total_pages > 1 && (
-             <div className="p-4 border-t flex items-center justify-between bg-blue-50/20">
+             <div className="p-4 border-t flex items-center justify-between bg-primary/5">
                 <Button 
                   variant="ghost" 
                   size="sm" 
@@ -514,8 +514,8 @@ export function Dashboard() {
                     </ResponsiveContainer>
                   </div>
               ) : (
-                  <div className="h-full flex items-center justify-center text-muted-foreground bg-slate-50/10 rounded-lg">
-                      {isLoading ? <RefreshCw className="h-6 w-6 animate-spin text-slate-300" /> : "Pas assez de données"}
+                  <div className="h-full flex items-center justify-center text-muted-foreground bg-muted/10 rounded-lg">
+                      {isLoading ? <RefreshCw className="h-6 w-6 animate-spin text-muted-foreground" /> : "Pas assez de données"}
                   </div>
               )}
            </CardContent>
@@ -554,8 +554,8 @@ export function Dashboard() {
                     </ResponsiveContainer>
                   </div>
               ) : (
-                  <div className="h-full flex items-center justify-center text-muted-foreground bg-slate-50/10 rounded-lg">
-                      {isLoading ? <RefreshCw className="h-6 w-6 animate-spin text-slate-300" /> : "Aucune donnée de stock"}
+                  <div className="h-full flex items-center justify-center text-muted-foreground bg-muted/10 rounded-lg">
+                      {isLoading ? <RefreshCw className="h-6 w-6 animate-spin text-muted-foreground" /> : "Aucune donnée de stock"}
                   </div>
               )}
            </CardContent>

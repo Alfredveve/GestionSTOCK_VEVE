@@ -73,7 +73,7 @@ export function ExpenseList({
                 disabled={isExporting !== null}
                 title="Exporter Excel"
               >
-                {isExporting === 'excel' ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileSpreadsheet className="h-4 w-4 text-emerald-600" />}
+                {isExporting === 'excel' ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileSpreadsheet className="h-4 w-4 text-success" />}
               </Button>
               <Button 
                 variant="ghost" 
@@ -82,16 +82,16 @@ export function ExpenseList({
                 disabled={isExporting !== null}
                 title="Exporter PDF"
               >
-                {isExporting === 'pdf' ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileText className="h-4 w-4 text-rose-600" />}
+                {isExporting === 'pdf' ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileText className="h-4 w-4 text-destructive" />}
               </Button>
             </div>
           </div>
         </div>
 
-        <div className="rounded-md border border-white/10 overflow-hidden">
+        <div className="rounded-md border border-border/10 overflow-hidden">
           <Table>
             <TableHeader>
-              <TableRow className="bg-muted/10 border-white/5 hover:bg-muted/20">
+              <TableRow className="bg-muted/10 border-border/5 hover:bg-muted/20">
                 <TableHead className="py-5 pl-6 font-bold uppercase text-[11px] tracking-widest text-muted-foreground">Référence</TableHead>
                 <TableHead className="font-bold uppercase text-[11px] tracking-widest text-muted-foreground">Catégorie</TableHead>
                 <TableHead className="font-bold uppercase text-[11px] tracking-widest text-muted-foreground">Description</TableHead>
@@ -119,7 +119,7 @@ export function ExpenseList({
                   </TableCell>
                 </TableRow>
               ) : expenses?.results?.map((expense) => (
-                <TableRow key={expense.id} className="group border-white/5 hover:bg-white/5 transition-all duration-200">
+                <TableRow key={expense.id} className="group border-border hover:bg-muted/50 transition-all duration-200">
                   <TableCell className="pl-6 font-mono text-xs text-muted-foreground font-medium group-hover:text-primary transition-colors">
                     {expense.reference}
                   </TableCell>
@@ -131,7 +131,7 @@ export function ExpenseList({
                    <TableCell className="max-w-[250px] truncate text-sm text-foreground/80 group-hover:text-foreground transition-colors">
                     {expense.description || '-'}
                   </TableCell>
-                  <TableCell className="font-black text-rose-500 text-sm tracking-tight">
+                  <TableCell className="font-black text-destructive text-sm tracking-tight">
                     -{formatCurrency(expense.amount)}
                   </TableCell>
                   <TableCell className="text-right pr-6">

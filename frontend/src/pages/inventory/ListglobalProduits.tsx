@@ -169,16 +169,16 @@ export function ListglobalProduits() {
   };
 
   return (
-    <div className="min-h-screen bg-[#111319] p-4 sm:p-8">
+    <div className="min-h-screen bg-card p-4 sm:p-8">
       <div className="flex flex-col xl:flex-row xl:items-start justify-between gap-6 mb-8">
         <div>
           <div className="flex items-center gap-3">
-             <div className="bg-indigo-600 p-1.5 rounded-lg shadow-lg shadow-indigo-500/20 shrink-0">
-               <Box className="h-5 w-5 sm:h-6 sm:w-6 text-white" />
+             <div className="bg-primary p-1.5 rounded-lg shadow-lg shadow-primary/20 shrink-0">
+               <Box className="h-5 w-5 sm:h-6 sm:w-6 text-foreground" />
              </div>
-             <h2 className="text-2xl sm:text-4xl font-black tracking-tight text-white uppercase leading-tight">Liste Globale Produits</h2>
+             <h2 className="text-2xl sm:text-4xl font-black tracking-tight text-foreground uppercase leading-tight">Liste Globale Produits</h2>
           </div>
-          <p className="text-slate-400 mt-2 text-xs sm:text-sm font-medium">Consultez la disponibilité mondiale de vos produits</p>
+          <p className="text-muted-foreground mt-2 text-xs sm:text-sm font-medium">Consultez la disponibilité mondiale de vos produits</p>
         </div>
         
         <div className="flex flex-wrap items-center gap-2 sm:gap-3">
@@ -196,7 +196,7 @@ export function ListglobalProduits() {
               variant="outline" 
               onClick={handleExportExcel}
               disabled={isExporting !== null}
-              className="flex-1 sm:flex-none bg-[#23262f] border-none text-slate-300 hover:bg-[#2d3039] hover:text-white transition-all disabled:opacity-50 h-11 sm:h-12 rounded-xl text-xs sm:text-sm"
+              className="flex-1 sm:flex-none bg-card border-none text-muted-foreground hover:bg-card hover:text-foreground transition-all disabled:opacity-50 h-11 sm:h-12 rounded-xl text-xs sm:text-sm"
             >
               {isExporting === 'excel' ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <FileSpreadsheet className="mr-2 h-4 w-4" />}
               Excel
@@ -205,7 +205,7 @@ export function ListglobalProduits() {
               variant="outline" 
               onClick={handleExportPdf}
               disabled={isExporting !== null}
-              className="flex-1 sm:flex-none bg-[#23262f] border-none text-slate-300 hover:bg-[#2d3039] hover:text-white transition-all disabled:opacity-50 h-11 sm:h-12 rounded-xl text-xs sm:text-sm"
+              className="flex-1 sm:flex-none bg-card border-none text-muted-foreground hover:bg-card hover:text-foreground transition-all disabled:opacity-50 h-11 sm:h-12 rounded-xl text-xs sm:text-sm"
             >
               {isExporting === 'pdf' ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <FileText className="mr-2 h-4 w-4" />}
               PDF
@@ -216,12 +216,12 @@ export function ListglobalProduits() {
               variant="outline" 
               onClick={handleImportClick}
               disabled={isImporting}
-              className="flex-1 sm:flex-none bg-[#23262f] border-none text-slate-300 hover:bg-[#2d3039] hover:text-white transition-all disabled:opacity-50 h-11 sm:h-12 rounded-xl text-xs sm:text-sm"
+              className="flex-1 sm:flex-none bg-card border-none text-muted-foreground hover:bg-card hover:text-foreground transition-all disabled:opacity-50 h-11 sm:h-12 rounded-xl text-xs sm:text-sm"
             >
               {isImporting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Download className="mr-2 h-4 w-4 rotate-180" />}
               Importer
             </Button>
-            <Button onClick={() => setIsFormOpen(true)} className="flex-1 sm:flex-none bg-indigo-600 hover:bg-indigo-700 text-white shadow-xl shadow-indigo-500/20 font-bold px-4 sm:px-6 h-11 sm:h-12 rounded-xl text-xs sm:text-sm">
+            <Button onClick={() => setIsFormOpen(true)} className="flex-1 sm:flex-none bg-primary hover:bg-primary text-primary-foreground shadow-xl shadow-primary/20 font-bold px-4 sm:px-6 h-11 sm:h-12 rounded-xl text-xs sm:text-sm">
               <Plus className="mr-2 h-4 w-4 sm:h-5 sm:w-5" />
               Nouveau
             </Button>
@@ -229,28 +229,28 @@ export function ListglobalProduits() {
         </div>
       </div>
 
-      <Card className="border-none shadow-2xl bg-[#1a1c23] rounded-4xl overflow-hidden">
-        <div className="bg-linear-to-br from-[#1a1c23] via-[#23262f] to-[#1a1c23] p-8 text-white relative overflow-hidden">
-          <div className="absolute top-0 right-0 w-96 h-96 bg-indigo-500/10 rounded-full blur-3xl -mr-32 -mt-32 pointer-events-none" />
-          <div className="absolute bottom-0 left-0 w-64 h-64 bg-violet-500/10 rounded-full blur-3xl -ml-20 -mb-20 pointer-events-none" />
+      <Card className="border-none shadow-2xl bg-card rounded-4xl overflow-hidden">
+        <div className="bg-linear-to-br from-[#1a1c23] via-[#23262f] to-[#1a1c23] p-8 text-foreground relative overflow-hidden">
+          <div className="absolute top-0 right-0 w-96 h-96 bg-primary/10 rounded-full blur-3xl -mr-32 -mt-32 pointer-events-none" />
+          <div className="absolute bottom-0 left-0 w-64 h-64 bg-primary/10 rounded-full blur-3xl -ml-20 -mb-20 pointer-events-none" />
 
           <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6 mb-8">
             <div>
               <h2 className="text-xl sm:text-3xl font-black tracking-tight mb-2 flex items-center gap-3 uppercase">
-                <div className="bg-white/5 p-2.5 rounded-xl backdrop-blur-sm border border-white/10 shrink-0">
-                   <Package className="h-5 w-5 sm:h-6 sm:w-6 text-indigo-400" />
+                <div className="bg-muted/50 p-2.5 rounded-xl backdrop-blur-sm border border-border shrink-0">
+                   <Package className="h-5 w-5 sm:h-6 sm:w-6 text-primary" />
                 </div>
                 Stock Global
               </h2>
               <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
-                <p className="text-slate-400 font-medium sm:pl-14 uppercase tracking-wider text-[10px] sm:text-xs">Visibilité complète sur le réseau</p>
-                <Badge className="bg-indigo-500/10 text-indigo-400 border-indigo-500/20 px-4 py-1.5 rounded-full font-black text-[10px] tracking-widest backdrop-blur-sm uppercase w-fit">
+                <p className="text-muted-foreground font-medium sm:pl-14 uppercase tracking-wider text-[10px] sm:text-xs">Visibilité complète sur le réseau</p>
+                <Badge className="bg-primary/10 text-primary border-primary/20 px-4 py-1.5 rounded-full font-black text-[10px] tracking-widest backdrop-blur-sm uppercase w-fit">
                    {products?.count || 0} ITEMS GLOBAUX
                 </Badge>
               </div>
             </div>
             
-            <div className="bg-white/5 p-1.5 rounded-xl border border-white/10 flex items-center gap-1 backdrop-blur-sm">
+            <div className="bg-muted/50 p-1.5 rounded-xl border border-border flex items-center gap-1 backdrop-blur-sm">
               <Button 
                 variant="ghost" 
                 size="sm" 
@@ -258,8 +258,8 @@ export function ListglobalProduits() {
                 className={cn(
                   "h-9 px-3 rounded-lg font-bold text-xs uppercase tracking-wider transition-all", 
                   viewMode === 'list' 
-                    ? "bg-indigo-500 text-white shadow-lg shadow-indigo-500/20" 
-                    : "text-slate-400 hover:text-white hover:bg-white/5"
+                    ? "bg-primary text-primary-foreground shadow-lg shadow-primary/20" 
+                    : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
                 )}
               >
                 <div className="flex items-center gap-2">
@@ -274,8 +274,8 @@ export function ListglobalProduits() {
                 className={cn(
                   "h-9 px-3 rounded-lg font-bold text-xs uppercase tracking-wider transition-all", 
                   viewMode === 'grid' 
-                    ? "bg-indigo-500 text-white shadow-lg shadow-indigo-500/20" 
-                    : "text-slate-400 hover:text-white hover:bg-white/5"
+                    ? "bg-primary text-primary-foreground shadow-lg shadow-primary/20" 
+                    : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
                 )}
               >
                 <div className="flex items-center gap-2">
@@ -286,9 +286,9 @@ export function ListglobalProduits() {
             </div>
           </div>
 
-          <div className="relative z-10 flex flex-col sm:flex-row items-center gap-4 bg-white/5 p-4 rounded-2xl border border-white/10 backdrop-blur-sm">
+          <div className="relative z-10 flex flex-col sm:flex-row items-center gap-4 bg-muted/50 p-4 rounded-2xl border border-border backdrop-blur-sm">
             <div className="relative w-full sm:flex-1">
-              <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+              <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input 
                 placeholder="Rechercher par nom, SKU..." 
                 value={searchTerm}
@@ -296,7 +296,7 @@ export function ListglobalProduits() {
                   setSearchTerm(e.target.value);
                   setPage(1);
                 }}
-                className="pl-11 bg-slate-900/50 border-none text-white placeholder:text-slate-500 h-12 rounded-xl focus-visible:ring-2 focus-visible:ring-indigo-500/50 transition-all hover:bg-slate-900/70"
+                className="pl-11 bg-foreground/50 border-none text-background placeholder:text-muted-foreground h-12 rounded-xl focus-visible:ring-2 focus-visible:ring-primary/50 transition-all hover:bg-foreground/70"
               />
             </div>
 
@@ -308,11 +308,11 @@ export function ListglobalProduits() {
                   setCategoryFilter(e.target.value);
                   setPage(1);
                 }}
-                className="h-12 w-full sm:w-48 rounded-xl border-none bg-slate-900/50 px-4 text-sm font-bold outline-none text-slate-300 focus:ring-2 focus:ring-indigo-500/50 transition-all hover:bg-slate-900/70"
+                className="h-12 w-full sm:w-48 rounded-xl border-none bg-foreground/50 px-4 text-sm font-bold outline-none text-muted-foreground focus:ring-2 focus:ring-primary/50 transition-all hover:bg-foreground/70"
               >
-                <option value="" className="bg-slate-900">Toutes catégories</option>
+                <option value="" className="bg-foreground">Toutes catégories</option>
                 {categories?.results?.map((category: Category) => (
-                  <option key={category.id} value={category.id} className="bg-slate-900">{category.name}</option>
+                  <option key={category.id} value={category.id} className="bg-foreground">{category.name}</option>
                 ))}
               </select>
 
@@ -323,12 +323,12 @@ export function ListglobalProduits() {
                   setStatusFilter(e.target.value);
                   setPage(1);
                 }}
-                className="h-12 w-full sm:w-40 rounded-xl border-none bg-slate-900/50 px-4 text-sm font-bold outline-none text-slate-300 focus:ring-2 focus:ring-indigo-500/50 transition-all hover:bg-slate-900/70"
+                className="h-12 w-full sm:w-40 rounded-xl border-none bg-foreground/50 px-4 text-sm font-bold outline-none text-muted-foreground focus:ring-2 focus:ring-primary/50 transition-all hover:bg-foreground/70"
               >
-                <option value="" className="bg-slate-900">Tous statuts</option>
-                <option value="in_stock" className="bg-slate-900">En Stock</option>
-                <option value="low_stock" className="bg-slate-900">Stock Faible</option>
-                <option value="out_of_stock" className="bg-slate-900">Rupture</option>
+                <option value="" className="bg-foreground">Tous statuts</option>
+                <option value="in_stock" className="bg-foreground">En Stock</option>
+                <option value="low_stock" className="bg-foreground">Stock Faible</option>
+                <option value="out_of_stock" className="bg-foreground">Rupture</option>
               </select>
             </div>
           </div>
@@ -338,56 +338,56 @@ export function ListglobalProduits() {
           {viewMode === 'list' ? (
             <div className="overflow-x-auto">
               <Table>
-                <TableHeader className="bg-[#111319]/50">
-                  <TableRow className="border-white/5 hover:bg-transparent">
-                    <TableHead className="w-[60px] pl-4 sm:pl-8 py-5 text-slate-500 font-bold text-[10px] uppercase tracking-wider">#</TableHead>
-                    <TableHead className="min-w-[150px] sm:min-w-[250px] text-slate-500 font-bold text-[10px] uppercase tracking-wider">PRODUIT</TableHead>
-                    <TableHead className="text-slate-500 font-bold text-[10px] uppercase tracking-wider">STOCK</TableHead>
-                    <TableHead className="hidden lg:table-cell text-slate-500 font-bold text-[10px] uppercase tracking-wider">CATÉGORIE</TableHead>
-                    <TableHead className="hidden md:table-cell text-slate-500 font-bold text-[10px] uppercase tracking-wider text-center">DÉTAILS</TableHead>
-                    <TableHead className="hidden sm:table-cell text-slate-500 font-bold text-[10px] uppercase tracking-wider text-center">STATUT</TableHead>
-                    <TableHead className="text-slate-500 pr-4 sm:pr-8 font-bold text-[10px] uppercase tracking-wider text-center">ACTES</TableHead>
+                <TableHeader className="bg-card/50">
+                  <TableRow className="border-border/5 hover:bg-transparent">
+                    <TableHead className="w-[60px] pl-4 sm:pl-8 py-5 text-muted-foreground font-bold text-[10px] uppercase tracking-wider">#</TableHead>
+                    <TableHead className="min-w-[150px] sm:min-w-[250px] text-muted-foreground font-bold text-[10px] uppercase tracking-wider">PRODUIT</TableHead>
+                    <TableHead className="text-muted-foreground font-bold text-[10px] uppercase tracking-wider">STOCK</TableHead>
+                    <TableHead className="hidden lg:table-cell text-muted-foreground font-bold text-[10px] uppercase tracking-wider">CATÉGORIE</TableHead>
+                    <TableHead className="hidden md:table-cell text-muted-foreground font-bold text-[10px] uppercase tracking-wider text-center">DÉTAILS</TableHead>
+                    <TableHead className="hidden sm:table-cell text-muted-foreground font-bold text-[10px] uppercase tracking-wider text-center">STATUT</TableHead>
+                    <TableHead className="text-muted-foreground pr-4 sm:pr-8 font-bold text-[10px] uppercase tracking-wider text-center">ACTES</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {isLoading ? (
                     Array.from({ length: 5 }).map((_, i) => (
-                      <TableRow key={i} className="border-white/5">
-                        <TableCell className="pl-8 py-5"><div className="h-4 w-4 bg-slate-800 animate-pulse rounded" /></TableCell>
-                        <TableCell><div className="h-4 w-32 bg-slate-800 animate-pulse rounded" /></TableCell>
-                        <TableCell><div className="h-6 w-20 bg-slate-800 animate-pulse rounded-lg" /></TableCell>
-                        <TableCell><div className="h-6 w-20 bg-slate-800 animate-pulse rounded-lg" /></TableCell>
-                        <TableCell><div className="h-8 w-24 bg-slate-800 animate-pulse rounded-xl" /></TableCell>
-                        <TableCell><div className="h-6 w-16 bg-slate-800 animate-pulse rounded-lg" /></TableCell>
-                        <TableCell className="pr-8"><div className="flex justify-center gap-2"><div className="h-8 w-8 bg-slate-800 animate-pulse rounded-lg" /></div></TableCell>
+                      <TableRow key={i} className="border-border/5">
+                        <TableCell className="pl-8 py-5"><div className="h-4 w-4 bg-foreground animate-pulse rounded" /></TableCell>
+                        <TableCell><div className="h-4 w-32 bg-foreground animate-pulse rounded" /></TableCell>
+                        <TableCell><div className="h-6 w-20 bg-foreground animate-pulse rounded-lg" /></TableCell>
+                        <TableCell><div className="h-6 w-20 bg-foreground animate-pulse rounded-lg" /></TableCell>
+                        <TableCell><div className="h-8 w-24 bg-foreground animate-pulse rounded-xl" /></TableCell>
+                        <TableCell><div className="h-6 w-16 bg-foreground animate-pulse rounded-lg" /></TableCell>
+                        <TableCell className="pr-8"><div className="flex justify-center gap-2"><div className="h-8 w-8 bg-foreground animate-pulse rounded-lg" /></div></TableCell>
                       </TableRow>
                     ))
                   ) : products?.results?.length === 0 ? (
                     <TableRow>
                       <TableCell colSpan={7} className="h-64 text-center">
                         <div className="flex flex-col items-center gap-3">
-                          <Box className="h-12 w-12 text-slate-800" />
-                          <span className="text-slate-500 font-medium italic">Aucun produit trouvé.</span>
+                          <Box className="h-12 w-12 text-foreground" />
+                          <span className="text-muted-foreground font-medium italic">Aucun produit trouvé.</span>
                         </div>
                       </TableCell>
                     </TableRow>
                   ) : (
                     products?.results?.map((product: Product, index: number) => (
-                      <TableRow key={product.id} className="group hover:bg-white/5 transition-all border-white/5">
-                        <TableCell className="pl-4 sm:pl-8 font-bold text-slate-600">{(page - 1) * 12 + index + 1}</TableCell>
+                      <TableRow key={product.id} className="group hover:bg-muted/50 transition-all border-border">
+                        <TableCell className="pl-4 sm:pl-8 font-bold text-muted-foreground">{(page - 1) * 12 + index + 1}</TableCell>
                         <TableCell>
                           <div className="flex flex-col">
-                            <div className="font-bold text-white text-base uppercase group-hover:text-indigo-400 transition-colors">{product.name}</div>
-                            {product.sku && <div className="text-[10px] font-mono text-slate-500 tracking-wider">#{product.sku}</div>}
+                            <div className="font-bold text-foreground text-base uppercase group-hover:text-primary transition-colors">{product.name}</div>
+                            {product.sku && <div className="text-[10px] font-mono text-muted-foreground tracking-wider">#{product.sku}</div>}
                           </div>
                         </TableCell>
                         <TableCell>
-                          <Badge variant="outline" className="bg-indigo-500/10 text-indigo-400 border-none font-black text-[10px] sm:text-[11px] px-3 py-1 rounded-lg">
+                          <Badge variant="outline" className="bg-primary/10 text-primary border-none font-black text-[10px] sm:text-[11px] px-3 py-1 rounded-lg">
                             {product.current_stock}
                           </Badge>
                         </TableCell>
                         <TableCell className="hidden lg:table-cell">
-                          <Badge variant="secondary" className="bg-slate-800 text-slate-400 font-bold uppercase text-[9px] px-2.5 py-1">
+                          <Badge variant="secondary" className="bg-foreground text-muted-foreground font-bold uppercase text-[9px] px-2.5 py-1">
                             {product.category_name}
                           </Badge>
                         </TableCell>
@@ -396,7 +396,7 @@ export function ListglobalProduits() {
                              variant="ghost" 
                              size="sm"
                              onClick={() => handleOpenStockBreakdown(product)}
-                             className="bg-indigo-500/10 text-indigo-400 hover:bg-indigo-500/20 border border-indigo-500/20 font-black text-[10px] px-3 py-1 rounded-xl transition-all"
+                             className="bg-primary/10 text-primary hover:bg-primary/20 border border-primary/20 font-black text-[10px] px-3 py-1 rounded-xl transition-all"
                            >
                               <MapPin className="h-3 w-3 mr-1.5" />
                               DÉTAILS MAGASINS
@@ -404,15 +404,15 @@ export function ListglobalProduits() {
                         </TableCell>
                         <TableCell className="hidden sm:table-cell text-center">
                           {product.current_stock > product.reorder_level ? (
-                            <Badge className="bg-emerald-500/20 text-emerald-400 border-none font-bold px-3 py-1 rounded-xl text-[10px] uppercase">
+                            <Badge className="bg-success/20 text-success border-none font-bold px-3 py-1 rounded-xl text-[10px] uppercase">
                               En Stock
                             </Badge>
                           ) : product.current_stock > 0 ? (
-                            <Badge className="bg-amber-500/20 text-amber-400 border-none font-bold px-3 py-1 rounded-xl text-[10px] uppercase">
+                            <Badge className="bg-warning/20 text-warning border-none font-bold px-3 py-1 rounded-xl text-[10px] uppercase">
                               Stock Faible
                             </Badge>
                           ) : (
-                            <Badge className="bg-rose-500/20 text-rose-400 border-none font-bold px-3 py-1 rounded-xl text-[10px] uppercase">
+                            <Badge className="bg-destructive/20 text-destructive border-none font-bold px-3 py-1 rounded-xl text-[10px] uppercase">
                               Rupture
                             </Badge>
                           )}
@@ -423,7 +423,7 @@ export function ListglobalProduits() {
                               variant="ghost" 
                               size="icon" 
                               onClick={() => handleOpenDetails(product)}
-                              className="h-9 w-9 text-slate-400 hover:text-indigo-400 hover:bg-white/5 rounded-xl"
+                              className="h-9 w-9 text-muted-foreground hover:text-primary hover:bg-muted/50 rounded-xl"
                             >
                               <Eye className="h-4 w-4" />
                             </Button>
@@ -431,7 +431,7 @@ export function ListglobalProduits() {
                               variant="ghost" 
                               size="icon" 
                               onClick={() => handleEdit(product)}
-                              className="h-9 w-9 text-slate-400 hover:text-amber-400 hover:bg-white/5 rounded-xl"
+                              className="h-9 w-9 text-muted-foreground hover:text-warning hover:bg-muted/50 rounded-xl"
                             >
                               <Edit className="h-4 w-4" />
                             </Button>
@@ -439,7 +439,7 @@ export function ListglobalProduits() {
                               variant="ghost" 
                               size="icon" 
                               onClick={() => handleDelete(product)}
-                              className="h-9 w-9 text-slate-400 hover:text-rose-400 hover:bg-white/5 rounded-xl"
+                              className="h-9 w-9 text-muted-foreground hover:text-destructive hover:bg-muted/50 rounded-xl"
                             >
                               <Trash2 className="h-4 w-4" />
                             </Button>
@@ -456,38 +456,38 @@ export function ListglobalProduits() {
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6">
                 {isLoading ? (
                   Array.from({ length: 8 }).map((_, i) => (
-                    <div key={i} className="h-[220px] rounded-3xl bg-white/5 animate-pulse border border-white/5" />
+                    <div key={i} className="h-[220px] rounded-3xl bg-muted/50 animate-pulse border border-border" />
                   ))
                 ) : products?.results?.length === 0 ? (
-                  <div className="col-span-full h-64 flex items-center justify-center text-slate-500 italic">
+                  <div className="col-span-full h-64 flex items-center justify-center text-muted-foreground italic">
                     Aucun produit trouvé.
                   </div>
                 ) : (
                   products?.results?.map((product: Product) => (
-                    <div key={product.id} className="group relative bg-[#23262f]/30 rounded-4xl border border-white/5 p-6 hover:border-indigo-500/30 transition-all duration-300 flex flex-col">
+                    <div key={product.id} className="group relative bg-card/30 rounded-4xl border border-border p-6 hover:border-primary/30 transition-all duration-300 flex flex-col">
                       <div className="flex justify-between items-start mb-4">
-                        <Badge className="bg-indigo-500/10 text-indigo-400 border-none text-[9px] px-2 py-1 rounded-lg">
+                        <Badge className="bg-primary/10 text-primary border-none text-[9px] px-2 py-1 rounded-lg">
                           {product.category_name}
                         </Badge>
-                        <span className="text-[10px] font-mono text-slate-600 font-black">#{product.sku}</span>
+                        <span className="text-[10px] font-mono text-muted-foreground font-black">#{product.sku}</span>
                       </div>
 
-                      <h3 className="text-white font-black text-lg uppercase leading-tight mb-2 group-hover:text-indigo-400 transition-colors line-clamp-2 min-h-12">
+                      <h3 className="text-foreground font-black text-lg uppercase leading-tight mb-2 group-hover:text-primary transition-colors line-clamp-2 min-h-12">
                         {product.name}
                       </h3>
 
-                      <div className="bg-[#111319] p-4 rounded-2xl border border-white/5 mb-6 group-hover:border-indigo-500/20 transition-all">
-                        <p className="text-[10px] text-slate-500 font-black uppercase mb-1 tracking-widest">Stock Global</p>
+                      <div className="bg-card p-4 rounded-2xl border border-border mb-6 group-hover:border-primary/20 transition-all">
+                        <p className="text-[10px] text-muted-foreground font-black uppercase mb-1 tracking-widest">Stock Global</p>
                         <div className="flex items-baseline gap-2">
-                          <p className="text-3xl font-black text-white">{product.current_stock}</p>
-                          <p className="text-xs font-bold text-slate-500">unités</p>
+                          <p className="text-3xl font-black text-foreground">{product.current_stock}</p>
+                          <p className="text-xs font-bold text-muted-foreground">unités</p>
                         </div>
                       </div>
 
                       <div className="mt-auto flex items-center justify-between gap-2">
                          <Button 
                            onClick={() => handleOpenStockBreakdown(product)}
-                           className="flex-1 h-11 bg-indigo-600 hover:bg-indigo-700 text-white font-black text-[10px] uppercase rounded-xl transition-all shadow-lg shadow-indigo-500/10"
+                           className="flex-1 h-11 bg-primary hover:bg-primary text-primary-foreground font-black text-[10px] uppercase rounded-xl transition-all shadow-lg shadow-primary/10"
                          >
                             <MapPin className="h-3.5 w-3.5 mr-2" />
                             Répartition
@@ -496,7 +496,7 @@ export function ListglobalProduits() {
                            variant="ghost" 
                            size="icon"
                            onClick={() => handleOpenDetails(product)}
-                           className="h-11 w-11 bg-white/5 text-slate-400 hover:text-white rounded-xl"
+                           className="h-11 w-11 bg-muted/50 text-muted-foreground hover:text-foreground rounded-xl"
                          >
                             <Eye className="h-4 w-4" />
                          </Button>
@@ -509,27 +509,27 @@ export function ListglobalProduits() {
           )}
         </CardContent>
 
-        <div className="p-8 bg-[#23262f]/30 border-t border-white/5 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div className="text-xs font-black uppercase tracking-widest text-slate-500">
-            Affichage <span className="text-white">{products?.results?.length || 0}</span> sur <span className="text-white">{products?.count || 0}</span> PRODUITS
+        <div className="p-8 bg-card/30 border-t border-border flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div className="text-xs font-black uppercase tracking-widest text-muted-foreground">
+            Affichage <span className="text-foreground">{products?.results?.length || 0}</span> sur <span className="text-foreground">{products?.count || 0}</span> PRODUITS
           </div>
           <div className="flex items-center gap-3">
             <Button 
               variant="outline" 
               onClick={() => setPage(p => Math.max(1, p - 1))}
               disabled={!products?.previous || isLoading}
-              className="bg-[#111319] border-none text-white font-bold h-11 px-6 rounded-xl hover:bg-indigo-600 disabled:opacity-50 transition-all"
+              className="bg-card border-none text-foreground font-bold h-11 px-6 rounded-xl hover:bg-primary disabled:opacity-50 transition-all"
             >
               Précédent
             </Button>
-            <div className="h-11 w-11 flex items-center justify-center font-black bg-indigo-600 text-white rounded-xl shadow-lg shadow-indigo-500/20">
+            <div className="h-11 w-11 flex items-center justify-center font-black bg-primary text-primary-foreground rounded-xl shadow-lg shadow-primary/20">
                {page}
             </div>
             <Button 
               variant="outline" 
               onClick={() => setPage(p => p + 1)}
               disabled={!products?.next || isLoading}
-              className="bg-[#111319] border-none text-white font-bold h-11 px-6 rounded-xl hover:bg-indigo-600 disabled:opacity-50 transition-all"
+              className="bg-card border-none text-foreground font-bold h-11 px-6 rounded-xl hover:bg-primary disabled:opacity-50 transition-all"
             >
               Suivant
             </Button>
@@ -539,15 +539,15 @@ export function ListglobalProduits() {
 
       {/* Stock Breakdown Dialog */}
       <Dialog open={isDetailsOpen} onOpenChange={setIsDetailsOpen}>
-        <DialogContent className="max-w-2xl bg-[#111319] border border-white/5 rounded-4xl p-0 overflow-hidden outline-none">
-          <DialogHeader className="p-8 bg-linear-to-br from-[#1a1c23] to-[#23262f] text-white">
+        <DialogContent className="max-w-2xl bg-card border border-border rounded-4xl p-0 overflow-hidden outline-none">
+          <DialogHeader className="p-8 bg-linear-to-br from-[#1a1c23] to-[#23262f] text-foreground">
             <div className="flex items-center gap-4">
-               <div className="h-12 w-12 rounded-2xl bg-indigo-600 flex items-center justify-center shadow-lg shadow-indigo-500/20">
+               <div className="h-12 w-12 rounded-2xl bg-primary flex items-center justify-center shadow-lg shadow-primary/20">
                   <Monitor className="h-6 w-6" />
                </div>
                <div>
                   <DialogTitle className="text-2xl font-black uppercase tracking-tight">{productForDetails?.name}</DialogTitle>
-                  <p className="text-slate-400 font-medium text-xs uppercase tracking-wider mt-1">Répartition du stock par point de vente</p>
+                  <p className="text-muted-foreground font-medium text-xs uppercase tracking-wider mt-1">Répartition du stock par point de vente</p>
                </div>
             </div>
           </DialogHeader>
@@ -555,30 +555,30 @@ export function ListglobalProduits() {
           <div className="p-8">
              {isLoadingBreakdown ? (
                <div className="h-64 flex flex-col items-center justify-center gap-4">
-                  <Loader2 className="h-10 w-10 text-indigo-500 animate-spin" />
-                  <p className="text-slate-500 font-bold uppercase tracking-widest text-[10px]">Chargement des données...</p>
+                  <Loader2 className="h-10 w-10 text-primary animate-spin" />
+                  <p className="text-muted-foreground font-bold uppercase tracking-widest text-[10px]">Chargement des données...</p>
                </div>
              ) : stockBreakdown?.results?.length === 0 ? (
                <div className="h-64 flex flex-col items-center justify-center gap-4">
-                  <p className="text-slate-400 font-medium">Aucun stock répertorié pour ce produit.</p>
+                  <p className="text-muted-foreground font-medium">Aucun stock répertorié pour ce produit.</p>
                </div>
              ) : (
                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {stockBreakdown?.results?.map((item: { id: number; pos_name: string; quantity: number }) => (
-                    <div key={item.id} className="bg-white/5 border border-white/5 p-5 rounded-3xl group hover:border-indigo-500/30 transition-all">
+                    <div key={item.id} className="bg-muted/50 border border-border p-5 rounded-3xl group hover:border-primary/30 transition-all">
                        <div className="flex items-center gap-3 mb-3">
-                          <MapPin className="h-4 w-4 text-indigo-400" />
-                          <span className="font-black text-white uppercase text-sm">{item.pos_name}</span>
+                          <MapPin className="h-4 w-4 text-primary" />
+                          <span className="font-black text-foreground uppercase text-sm">{item.pos_name}</span>
                        </div>
                        <div className="flex items-center justify-between">
-                          <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Disponible</span>
-                          <Badge className="bg-white/5 text-white border-none font-black text-lg px-4 py-1.5 rounded-2xl">
+                          <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Disponible</span>
+                          <Badge className="bg-muted/50 text-foreground border-none font-black text-lg px-4 py-1.5 rounded-2xl">
                              {item.quantity}
                           </Badge>
                        </div>
-                       <div className="mt-4 h-1.5 bg-white/5 rounded-full overflow-hidden">
+                       <div className="mt-4 h-1.5 bg-muted/50 rounded-full overflow-hidden">
                           <div 
-                            className="h-full bg-indigo-500 rounded-full transition-all duration-500" 
+                            className="h-full bg-primary rounded-full transition-all duration-500" 
                             style={{ width: `${Math.min((item.quantity / (productForDetails?.current_stock || 1)) * 100, 100)}%` } as React.CSSProperties}
                           />
                        </div>
@@ -588,10 +588,10 @@ export function ListglobalProduits() {
              )}
           </div>
           
-          <div className="p-6 bg-white/5 flex justify-end">
+          <div className="p-6 bg-muted/50 flex justify-end">
              <Button 
                onClick={() => setIsDetailsOpen(false)}
-               className="h-12 px-8 rounded-2xl bg-slate-800 hover:bg-slate-700 text-white font-black text-xs uppercase"
+               className="h-12 px-8 rounded-2xl bg-foreground hover:bg-foreground/80 text-background font-black text-xs uppercase"
              >
                 Fermer
              </Button>
@@ -628,29 +628,29 @@ export function ListglobalProduits() {
 
       {/* Delete Confirmation Dialog */}
       <Dialog open={isDeleting} onOpenChange={setIsDeleting}>
-        <DialogContent className="max-w-md bg-[#1a1c23] border border-white/5 rounded-4xl p-8 overflow-hidden outline-none">
+        <DialogContent className="max-w-md bg-card border border-border rounded-4xl p-8 overflow-hidden outline-none">
           <div className="flex flex-col items-center text-center space-y-6">
-            <div className="h-20 w-20 rounded-3xl bg-rose-500/10 flex items-center justify-center">
-              <Trash2 className="h-10 w-10 text-rose-500" />
+            <div className="h-20 w-20 rounded-3xl bg-destructive/10 flex items-center justify-center">
+              <Trash2 className="h-10 w-10 text-destructive" />
             </div>
             <div className="space-y-2">
-              <h3 className="text-2xl font-black text-white uppercase tracking-tight">Supprimer le produit ?</h3>
-              <p className="text-slate-400 font-medium">
-                Êtes-vous sûr de vouloir supprimer <span className="font-bold text-white uppercase">"{productToDelete?.name}"</span> ? Cette action est irréversible.
+              <h3 className="text-2xl font-black text-foreground uppercase tracking-tight">Supprimer le produit ?</h3>
+              <p className="text-muted-foreground font-medium">
+                Êtes-vous sûr de vouloir supprimer <span className="font-bold text-foreground uppercase">"{productToDelete?.name}"</span> ? Cette action est irréversible.
               </p>
             </div>
             <div className="flex items-center gap-3 w-full">
               <Button 
                 variant="ghost" 
                 onClick={() => setIsDeleting(false)}
-                className="flex-1 h-14 rounded-2xl font-bold text-slate-500 hover:text-white hover:bg-white/5 transition-all"
+                className="flex-1 h-14 rounded-2xl font-bold text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-all"
               >
                 Annuler
               </Button>
               <Button 
                 onClick={confirmDelete}
                 disabled={deleteMutation.isPending}
-                className="flex-1 h-14 rounded-2xl bg-rose-500 hover:bg-rose-600 text-white font-black shadow-lg shadow-rose-500/20 transition-all"
+                className="flex-1 h-14 rounded-2xl bg-destructive hover:bg-destructive text-destructive-foreground font-black shadow-lg shadow-destructive/20 transition-all"
               >
                 {deleteMutation.isPending ? "Suppression..." : "DÉTRUIRE"}
               </Button>

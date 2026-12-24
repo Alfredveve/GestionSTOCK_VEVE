@@ -156,7 +156,7 @@ export function CategoryManager() {
           </Button>
 
           <div className="mt-8 space-y-4">
-             <div className="flex items-center gap-3 p-4 bg-white/50 rounded-xl border border-white/20">
+             <div className="flex items-center gap-3 p-4 bg-card/50 rounded-xl border border-border/20">
                 <Tag className="h-5 w-5 text-muted-foreground" />
                 <div>
                    <p className="text-sm font-medium text-muted-foreground">Total Catégories</p>
@@ -168,7 +168,7 @@ export function CategoryManager() {
       </Card>
 
       <Card className="md:col-span-2 border-none shadow-2xl bg-card/40 backdrop-blur-sm overflow-hidden flex flex-col">
-        <CardHeader className="border-b border-white/10 pb-4">
+        <CardHeader className="border-b border-border/10 pb-4">
             <div className="flex items-center justify-between">
                 <CardTitle>Liste des catégories</CardTitle>
                 <Badge variant="outline" className="bg-primary/5 text-primary border-primary/20">
@@ -180,7 +180,7 @@ export function CategoryManager() {
           <div className="overflow-x-auto">
             <Table>
               <TableHeader>
-                <TableRow className="bg-muted/10 border-white/5 hover:bg-muted/20">
+                <TableRow className="bg-muted/10 border-border/5 hover:bg-muted/20">
                   <TableHead className="py-5 pl-6 font-bold uppercase text-[11px] tracking-widest text-muted-foreground w-[40%]">Nom</TableHead>
                   <TableHead className="font-bold uppercase text-[11px] tracking-widest text-muted-foreground w-[40%]">Description</TableHead>
                   <TableHead className="pr-6 font-bold uppercase text-[11px] tracking-widest text-right text-muted-foreground w-[20%]">Actions</TableHead>
@@ -198,7 +198,7 @@ export function CategoryManager() {
                   </TableRow>
                 ) : isError ? (
                   <TableRow>
-                    <TableCell colSpan={3} className="h-48 text-center text-red-500">
+                    <TableCell colSpan={3} className="h-48 text-center text-destructive">
                        <div className="flex flex-col items-center justify-center gap-2">
                         <AlertCircle className="h-8 w-8 mb-2 opacity-50" />
                         <span className="text-sm font-medium">Erreur lors du chargement des catégories.</span>
@@ -218,10 +218,10 @@ export function CategoryManager() {
                     </TableCell>
                   </TableRow>
                 ) : categoryList.map((cat) => (
-                  <TableRow key={cat.id} className="group border-white/5 hover:bg-white/5 transition-all duration-200">
+                  <TableRow key={cat.id} className="group border-border hover:bg-muted/50 transition-all duration-200">
                     <TableCell className="pl-6 font-medium">
                       <div className="flex items-center gap-3">
-                        <div className="p-1.5 rounded-md bg-primary/10 text-primary group-hover:bg-primary group-hover:text-white transition-colors duration-300">
+                        <div className="p-1.5 rounded-md bg-primary/10 text-primary group-hover:bg-primary group-hover:text-primary-foreground transition-colors duration-300">
                            <Tag className="h-3.5 w-3.5" />
                         </div>
                         <span className="text-foreground/90">{cat.name}</span>
@@ -235,7 +235,7 @@ export function CategoryManager() {
                         <Button 
                             variant="ghost" 
                             size="sm" 
-                            className="h-8 w-8 p-0 text-slate-400 hover:text-primary hover:bg-primary/10 rounded-lg transition-colors"
+                            className="h-8 w-8 p-0 text-muted-foreground hover:text-primary hover:bg-primary/10 rounded-lg transition-colors"
                             onClick={() => handleOpenEdit(cat)}
                         >
                           <Pencil className="h-4 w-4" />
@@ -243,7 +243,7 @@ export function CategoryManager() {
                         <Button 
                           variant="ghost" 
                           size="sm" 
-                          className="h-8 w-8 p-0 text-slate-400 hover:text-rose-500 hover:bg-rose-500/10 rounded-lg transition-colors"
+                          className="h-8 w-8 p-0 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-lg transition-colors"
                           disabled={deleteMutation.isPending}
                           onClick={() => {
                             if (confirm("Supprimer cette catégorie ?")) {
@@ -277,7 +277,7 @@ export function CategoryManager() {
           </DialogHeader>
           <div className="space-y-4 py-4">
             <div className="space-y-2">
-              <Label htmlFor="name">Nom de la catégorie <span className="text-red-500">*</span></Label>
+              <Label htmlFor="name">Nom de la catégorie <span className="text-destructive">*</span></Label>
               <Input 
                 id="name" 
                 placeholder="ex: Loyer, Salaires, Transport..." 

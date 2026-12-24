@@ -1,7 +1,9 @@
 /*
  * Styles d'impression de l'historique des mouvements de stock.
- * Fichier CSS statique : la CSP (style-src 'self') autorise ce fichier,
- * contrairement à l'ancienne balise <style> injectée depuis le JSX.
+ * Fichier CSS statique (la CSP interdit les <style> injectés depuis le JSX).
+ *
+ * Toutes les règles sont limitées à la page qui contient [data-print-content],
+ * afin de ne pas modifier l'impression des autres pages (factures, devis, commandes).
  */
 @media print {
   @page {
@@ -9,30 +11,29 @@
     size: A4 landscape;
   }
 
-  body {
-    visibility: hidden;
+  /* Masque tout par défaut, sauf le contenu imprimable */
+  body:has([data-print-content]) {
     background: white !important;
     color: black !important;
   }
 
-  /* Hide everything by default */
-  * {
+  body:has([data-print-content]) * {
     visibility: hidden;
+    box-shadow: none !important;
+    transition: none !important;
   }
 
-  /* Show print content and its children */
-  [data-print-content],
-  [data-print-content] * {
+  body:has([data-print-content]) [data-print-content],
+  body:has([data-print-content]) [data-print-content] * {
     visibility: visible !important;
   }
 
-  /* Position the print content */
-  [data-print-content] {
+  body:has([data-print-content]) [data-print-content] {
     position: fixed;
     left: 0;
     top: 0;
     width: 100%;
-    min-height: 100%; /* Ensure it takes full height */
+    min-height: 100%;
     margin: 0;
     padding: 0;
     background: white !important;
@@ -40,43 +41,41 @@
     z-index: 9999;
   }
 
-  /* Ensure text is black and readable */
-  [data-print-content] table,
-  [data-print-content] th,
-  [data-print-content] td,
-  [data-print-content] div,
-  [data-print-content] span,
-  [data-print-content] p,
-  [data-print-content] h1 {
+  body:has([data-print-content]) [data-print-content] table,
+  body:has([data-print-content]) [data-print-content] th,
+  body:has([data-print-content]) [data-print-content] td,
+  body:has([data-print-content]) [data-print-content] div,
+  body:has([data-print-content]) [data-print-content] span,
+  body:has([data-print-content]) [data-print-content] p,
+  body:has([data-print-content]) [data-print-content] h1 {
     color: black !important;
     text-shadow: none !important;
   }
 
-  /* Table styling */
-  table {
+  body:has([data-print-content]) [data-print-content] table {
     width: 100% !important;
     border-collapse: collapse !important;
   }
 
-  th, td {
+  body:has([data-print-content]) [data-print-content] th,
+  body:has([data-print-content]) [data-print-content] td {
     border: 1px solid #ccc !important;
     padding: 8px !important;
     text-align: left !important;
   }
 
-  th {
+  /* Lignes des écrans sombres : fond blanc pour rester lisibles sur papier */
+  body:has([data-print-content]) [data-print-content] tr,
+  body:has([data-print-content]) [data-print-content] td {
+    background-color: white !important;
+  }
+
+  body:has([data-print-content]) [data-print-content] th {
     background-color: #f0f0f0 !important;
     font-weight: bold !important;
   }
 
-  /* Hide UI elements that shouldn't print */
-  [data-print-hide] {
+  body:has([data-print-content]) [data-print-hide] {
     display: none !important;
-  }
-
-  /* Reset effects */
-  * {
-    box-shadow: none !important;
-    transition: none !important;
   }
 }

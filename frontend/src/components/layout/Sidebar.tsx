@@ -277,30 +277,30 @@ export function Sidebar({isOpen, onClose} : SidebarProps) {
         }
 
             {/* Sidebar Container */}
-            <div className={
-                cn("fixed md:relative z-50 flex flex-col h-full bg-[#111827] backdrop-blur-xl border-r border-[#1f2937] w-72 shadow-2xl text-gray-100 transition-transform duration-300 md:translate-x-0 font-sans", isOpen ? "translate-x-0" : "-translate-x-full")
+            <div data-app-chrome className={
+                cn("fixed md:relative z-50 flex flex-col h-full bg-card backdrop-blur-xl border-r border-border w-72 shadow-2xl text-muted-foreground transition-transform duration-300 md:translate-x-0 font-sans", isOpen ? "translate-x-0" : "-translate-x-full")
             }>
                 <div className="p-6 pb-2 flex items-center justify-between">
                     <div className="flex items-center space-x-3 px-2">
-                        <div className="h-12 w-12 rounded-xl bg-white/5 flex items-center justify-center overflow-hidden">
+                        <div className="h-12 w-12 rounded-xl bg-muted/50 flex items-center justify-center overflow-hidden">
                             <img src="/logo-gstock.png" alt="Logo" className="h-full w-full object-contain" />
                         </div>
                         <div>
-                            <h1 className="text-lg font-bold tracking-tight text-white leading-tight font-serif">
-                                Gstock_BEA <br/> <span className="text-indigo-400">& Fils</span>
+                            <h1 className="text-lg font-bold tracking-tight text-foreground leading-tight font-serif">
+                                Gstock_BEA <br/> <span className="text-primary">& Fils</span>
                             </h1>
                         </div>
                     </div>
                     {/* Close Button for Mobile */}
                     <button onClick={onClose}
                         aria-label="Fermer le menu"
-                        className="md:hidden p-1 rounded-md hover:bg-white/10 text-gray-400 hover:text-white">
+                        className="md:hidden p-1 rounded-md hover:bg-muted text-muted-foreground hover:text-foreground">
                         <X className="h-6 w-6"/>
                     </button>
                 </div>
 
                 <div className="flex-1 px-3 space-y-1 overflow-y-auto scrollbar-thin scrollbar-thumb-gray-700 scrollbar-track-transparent pb-6">
-                    <p className="px-4 py-2 text-[10px] font-bold text-gray-500 uppercase tracking-wider">Menu Principal</p>
+                    <p className="px-4 py-2 text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Menu Principal</p>
 
                     {
                     navigation.map((item) => {
@@ -320,23 +320,23 @@ export function Sidebar({isOpen, onClose} : SidebarProps) {
                                         aria-expanded={isExpanded}
                                         aria-controls={`submenu-${item.name.replace(/[^a-zA-Z0-9]/g, '-').toLowerCase()}`}
                                         className={
-                                            cn("flex items-center justify-between w-full px-4 py-3 text-sm font-medium rounded-xl transition-all duration-200 group relative overflow-hidden", groupActive ? "text-white bg-white/10" : "text-gray-400 hover:text-white hover:bg-white/5")
+                                            cn("flex items-center justify-between w-full px-4 py-3 text-sm font-medium rounded-xl transition-all duration-200 group relative overflow-hidden", groupActive ? "text-foreground bg-muted" : "text-muted-foreground hover:text-foreground hover:bg-muted/50")
                                     }>
                                         {/* Active Indicator Strip */}
                                         {
                                         groupActive && (
-                                            <div className="absolute left-0 top-1/2 -translate-y-1/2 h-6 w-1 bg-indigo-500 rounded-r-full shadow-[0_0_8px_rgba(99,102,241,0.5)]"/>
+                                            <div className="absolute left-0 top-1/2 -translate-y-1/2 h-6 w-1 bg-primary rounded-r-full shadow-[0_0_8px_rgba(99,102,241,0.5)]"/>
                                         )
                                     }
 
                                         <div className="flex items-center z-10">
                                             <item.icon className={
-                                                cn("mr-3 h-5 w-5 transition-colors", groupActive ? "text-indigo-400" : "text-gray-500 group-hover:text-indigo-400")
+                                                cn("mr-3 h-5 w-5 transition-colors", groupActive ? "text-primary" : "text-muted-foreground group-hover:text-primary")
                                             }/> {
                                             item.name
                                         } </div>
                                         <ChevronDown className={
-                                            cn("h-4 w-4 text-gray-500 transition-transform duration-200", isExpanded ? "transform rotate-180 text-indigo-400" : "")
+                                            cn("h-4 w-4 text-muted-foreground transition-transform duration-200", isExpanded ? "transform rotate-180 text-primary" : "")
                                         }/>
                                     </button>
 
@@ -346,7 +346,7 @@ export function Sidebar({isOpen, onClose} : SidebarProps) {
                                     }>
                                         <div className="overflow-hidden space-y-1">
                                             {/* Vertical line for connecting children */}
-                                            <div className="relative border-l border-gray-700/50 space-y-1 pl-3 ml-4 py-1">
+                                            <div className="relative border-l border-border/50 space-y-1 pl-3 ml-4 py-1">
                                                 {
                                                 item.children.map((child) => {
                                                     const childActive = isActive(child.href);
@@ -358,16 +358,16 @@ export function Sidebar({isOpen, onClose} : SidebarProps) {
                                                                 child.href
                                                             }
                                                             className={
-                                                                cn("flex items-center px-4 py-2 text-sm rounded-lg transition-all duration-200 relative", childActive ? "text-indigo-300 bg-indigo-500/10 font-medium" : "text-gray-400 hover:text-gray-200 hover:bg-white/5")
+                                                                cn("flex items-center px-4 py-2 text-sm rounded-lg transition-all duration-200 relative", childActive ? "text-primary bg-primary/10 font-medium" : "text-muted-foreground hover:text-muted-foreground hover:bg-muted/50")
                                                         }>
                                                             {
                                                             child.icon ? (
                                                                 <child.icon className={
-                                                                    cn("mr-2 h-4 w-4", childActive ? "text-indigo-400" : "text-gray-600")
+                                                                    cn("mr-2 h-4 w-4", childActive ? "text-primary" : "text-muted-foreground")
                                                                 }/>
                                                             ) : (
                                                                 <span className={
-                                                                    cn("w-1.5 h-1.5 rounded-full mr-2.5 ml-1", childActive ? "bg-indigo-400" : "bg-gray-600")
+                                                                    cn("w-1.5 h-1.5 rounded-full mr-2.5 ml-1", childActive ? "bg-primary" : "bg-muted-foreground")
                                                                 }/>
                                                             )
                                                         }
@@ -392,10 +392,10 @@ export function Sidebar({isOpen, onClose} : SidebarProps) {
                                     item.href !
                                 }
                                 className={
-                                    cn("flex items-center px-4 py-3 text-sm font-medium rounded-xl transition-all duration-200 relative group overflow-hidden mb-1", active ? "bg-linear-to-r from-indigo-600 to-violet-600 text-white shadow-lg shadow-indigo-500/20" : "text-gray-400 hover:text-white hover:bg-white/5")
+                                    cn("flex items-center px-4 py-3 text-sm font-medium rounded-xl transition-all duration-200 relative group overflow-hidden mb-1", active ? "bg-linear-to-r from-primary to-primary text-foreground shadow-lg shadow-primary/20" : "text-muted-foreground hover:text-foreground hover:bg-muted/50")
                             }>
                                 <item.icon className={
-                                    cn("mr-3 h-5 w-5 transition-colors", active ? "text-white" : "text-gray-500 group-hover:text-indigo-400")
+                                    cn("mr-3 h-5 w-5 transition-colors", active ? "text-foreground" : "text-muted-foreground group-hover:text-primary")
                                 }/>
                                 <span className="z-10">
                                     {

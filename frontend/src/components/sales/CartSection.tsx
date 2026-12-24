@@ -176,7 +176,7 @@ export function CartSection({
                     onToggleWalkIn?.(true);
                     onSelectClient(null);
                   }}
-                  className="px-1.5 py-0.5 h-6 rounded-md bg-primary/10 text-primary text-[8px] font-black uppercase hover:bg-primary hover:text-white transition-colors flex items-center gap-1"
+                  className="px-1.5 py-0.5 h-6 rounded-md bg-primary/10 text-primary text-[8px] font-black uppercase hover:bg-primary hover:text-primary-foreground transition-colors flex items-center gap-1"
                 >
                   <User className="h-2.5 w-2.5" />
                   Passage
@@ -225,7 +225,7 @@ export function CartSection({
                 <div className="col-span-6 min-w-0 pr-1">
                   <h5 className="font-black text-[11px] truncate text-foreground group-hover:text-primary transition-colors">{item.name}</h5>
                   <div className="flex items-center gap-1.5 mt-0.5">
-                    <Badge variant="outline" className={`text-[7px] h-3 px-1 rounded border-none font-black uppercase ${item.saleType === 'retail' ? 'bg-primary/10 text-primary' : 'bg-emerald-100 text-emerald-600'}`}>
+                    <Badge variant="outline" className={`text-[7px] h-3 px-1 rounded border-none font-black uppercase ${item.saleType === 'retail' ? 'bg-primary/10 text-primary' : 'bg-success/15 text-success'}`}>
                       {item.saleType === 'retail' ? 'Dét' : 'Gros'}
                     </Badge>
                     <span className="text-[8px] font-bold text-muted-foreground/60">
@@ -295,7 +295,7 @@ export function CartSection({
               {/* Discount Input */}
              <div className="flex items-center gap-2 bg-muted/20 p-1.5 rounded-lg border border-transparent focus-within:border-primary/20 transition-all shadow-inner relative">
                 <div className="p-0.5 bg-background rounded-md shadow-sm pointer-events-none">
-                  <Zap className="h-2.5 w-2.5 text-amber-500" />
+                  <Zap className="h-2.5 w-2.5 text-warning" />
                 </div>
                 <div className="flex-1 min-w-0">
                   <span className="block text-[7px] font-black text-muted-foreground/50 uppercase tracking-widest mb-0.5">Remise</span>
@@ -339,19 +339,19 @@ export function CartSection({
           </div>
 
           <button 
-            className="w-full h-9 text-[11px] font-black shadow-lg shadow-primary/20 rounded-xl active:scale-[0.98] transition-all bg-primary text-white hover:brightness-110 flex items-center justify-center gap-2 group"
+            className="w-full h-9 text-[11px] font-black shadow-lg shadow-primary/20 rounded-xl active:scale-[0.98] transition-all bg-primary text-primary-foreground hover:brightness-110 flex items-center justify-center gap-2 group"
             disabled={cart.length === 0 || isProcessing}
             onClick={() => onCheckout({ subtotal, discount, total })}
           >
             {isProcessing ? (
                <div className="flex items-center gap-2">
-                 <div className="h-3.5 w-3.5 border-2 border-white/20 border-t-white rounded-full animate-spin" />
+                 <div className="h-3.5 w-3.5 border-2 border-border/20 border-t-white rounded-full animate-spin" />
                  <span className="tracking-widest text-[10px]">EN COURS...</span>
                </div>
             ) : (
                <>
                  <span className="tracking-tight uppercase">{isInvoiceMode ? "Émettre Facture" : "Confirmer la Vente"}</span>
-                 <div className="p-1 bg-white/20 rounded-md group-hover:translate-x-1 transition-transform">
+                 <div className="p-1 bg-muted rounded-md group-hover:translate-x-1 transition-transform">
                    <Check className="h-3.5 w-3.5" />
                  </div>
                </>

@@ -208,15 +208,15 @@ export function InvoiceForm() {
 
   if (isEdit && isLoadingInvoice) {
     return (
-      <div className="h-[calc(100vh-64px)] flex flex-col items-center justify-center bg-slate-50">
-        <Loader2 className="h-12 w-12 animate-spin text-indigo-600 mb-4" />
-        <p className="text-slate-500 font-bold animate-pulse uppercase tracking-widest text-xs">Chargement...</p>
+      <div className="h-[calc(100vh-64px)] flex flex-col items-center justify-center bg-muted">
+        <Loader2 className="h-12 w-12 animate-spin text-primary mb-4" />
+        <p className="text-muted-foreground font-bold animate-pulse uppercase tracking-widest text-xs">Chargement...</p>
       </div>
     );
   }
 
   return (
-    <div className="flex flex-col lg:flex-row h-[calc(100vh-64px)] overflow-hidden bg-slate-50 font-sans">
+    <div className="flex flex-col lg:flex-row h-[calc(100vh-64px)] overflow-hidden bg-muted font-sans">
       
       {/* LEFT PANEL: PRODUCT CATALOG */}
       <ProductSelector 
@@ -231,7 +231,7 @@ export function InvoiceForm() {
       />
 
       {/* RIGHT PANEL: CART & INVOICE */}
-      <div className="w-full lg:w-[450px] xl:w-[480px] bg-white border-l border-slate-200 h-full flex flex-col shadow-2xl z-20">
+      <div className="w-full lg:w-[450px] xl:w-[480px] bg-card border-l border-border h-full flex flex-col shadow-2xl z-20">
          
          <InvoiceFormMeta 
             isEdit={isEdit}

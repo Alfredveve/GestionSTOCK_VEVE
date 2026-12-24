@@ -24,7 +24,7 @@ export function InvoiceActions({ onPrint, onDownload }: InvoiceActionsProps) {
                 Télécharger PDF
             </Button>
 
-            <Button variant="secondary" className="w-full justify-start rounded-xl h-12 text-base font-bold bg-amber-500 text-white hover:bg-amber-600"
+            <Button variant="secondary" className="w-full justify-start rounded-xl h-12 text-base font-bold bg-warning text-warning-foreground hover:bg-warning"
                 onClick={() => onPrint('ticket')}>
                 <Ticket className="mr-3 h-5 w-5"/>
                 Imprimer Ticket

@@ -272,17 +272,17 @@ export function PurchasesPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#0a0a0c] text-white p-4 md:p-8 space-y-8 pb-20 rounded-2xl border border-white/5 shadow-2xl">
+    <div className="min-h-screen bg-card text-foreground p-4 md:p-8 space-y-8 pb-20 rounded-2xl border border-border shadow-2xl">
       {/* Header Section */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div>
           <div className="flex items-center gap-3 mb-1">
-            <div className="bg-linear-to-br from-blue-600 to-indigo-600 p-2.5 rounded-xl shadow-lg shadow-blue-500/20 text-white">
+            <div className="bg-linear-to-br from-primary to-primary p-2.5 rounded-xl shadow-lg shadow-primary/20 text-primary-foreground">
               <Truck className="h-6 w-6" />
             </div>
-            <h1 className="text-3xl font-bold tracking-tight text-white">Achats & Réceptions</h1>
+            <h1 className="text-3xl font-bold tracking-tight text-foreground">Achats & Réceptions</h1>
           </div>
-          <p className="text-white/60 ml-1">
+          <p className="text-muted-foreground ml-1">
             Gérez vos commandes fournisseurs et suivez les réceptions de marchandises en temps réel.
           </p>
         </div>
@@ -291,20 +291,20 @@ export function PurchasesPage() {
           <Button 
             variant="outline" 
             size="sm" 
-            className="h-10 bg-white/5 border-white/10 text-white hover:bg-white/10" 
+            className="h-10 bg-muted/50 border-border text-foreground hover:bg-muted" 
             onClick={() => refetch()}
           >
             <RefreshCw className="h-4 w-4 mr-2" />
             Actualiser
           </Button>
 
-          <div className="flex items-center gap-2 border-l border-white/10 pl-3">
+          <div className="flex items-center gap-2 border-l border-border/10 pl-3">
             <Button 
               variant="outline" 
               size="sm"
               onClick={handleExportExcel}
               disabled={isExporting !== null}
-              className="h-10 bg-white/5 border-white/10 text-white/70 hover:text-white"
+              className="h-10 bg-muted/50 border-border text-muted-foreground hover:text-foreground"
             >
               {isExporting === 'excel' ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileSpreadsheet className="h-4 w-4" />}
             </Button>
@@ -313,13 +313,13 @@ export function PurchasesPage() {
               size="sm"
               onClick={handleExportPdf}
               disabled={isExporting !== null}
-              className="h-10 bg-white/5 border-white/10 text-white/70 hover:text-white"
+              className="h-10 bg-muted/50 border-border text-muted-foreground hover:text-foreground"
             >
               {isExporting === 'pdf' ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileText className="h-4 w-4" />}
             </Button>
           </div>
 
-          <Button className="h-10 bg-linear-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white shadow-lg shadow-blue-500/20 font-bold px-6" onClick={() => setIsModalOpen(true)}>
+          <Button className="h-10 bg-linear-to-r from-primary to-primary hover:from-primary hover:to-primary text-primary-foreground shadow-lg shadow-primary/20 font-bold px-6" onClick={() => setIsModalOpen(true)}>
             <Plus className="mr-2 h-5 w-5" />
             Nouveau Bon
           </Button>
@@ -329,42 +329,42 @@ export function PurchasesPage() {
       {/* Summary Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>
-          <Card className="bg-linear-to-br from-gray-900 to-gray-800 border-white/5 shadow-xl">
+          <Card className="bg-linear-to-br from-card to-muted border-border/5 shadow-xl">
             <CardContent className="p-6 flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-white/60">Total Achats (Mois)</p>
-                <div className="text-3xl font-bold text-white mt-1">{formatCurrency(totalAmount)}</div>
+                <p className="text-sm font-medium text-muted-foreground">Total Achats (Mois)</p>
+                <div className="text-3xl font-bold text-foreground mt-1">{formatCurrency(totalAmount)}</div>
               </div>
-              <div className="h-12 w-12 rounded-2xl bg-blue-500/10 flex items-center justify-center border border-blue-500/20">
-                <TrendingUp className="h-6 w-6 text-blue-400" />
+              <div className="h-12 w-12 rounded-2xl bg-primary/10 flex items-center justify-center border border-primary/20">
+                <TrendingUp className="h-6 w-6 text-primary" />
               </div>
             </CardContent>
           </Card>
         </motion.div>
 
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}>
-          <Card className="bg-linear-to-br from-gray-900 to-gray-800 border-white/5 shadow-xl">
+          <Card className="bg-linear-to-br from-card to-muted border-border/5 shadow-xl">
             <CardContent className="p-6 flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-white/60">En Attente</p>
-                <div className="text-3xl font-bold text-amber-500 mt-1">{pendingCount} Bons</div>
+                <p className="text-sm font-medium text-muted-foreground">En Attente</p>
+                <div className="text-3xl font-bold text-warning mt-1">{pendingCount} Bons</div>
               </div>
-              <div className="h-12 w-12 rounded-2xl bg-amber-500/10 flex items-center justify-center border border-amber-500/20">
-                <Clock className="h-6 w-6 text-amber-500" />
+              <div className="h-12 w-12 rounded-2xl bg-warning/10 flex items-center justify-center border border-warning/20">
+                <Clock className="h-6 w-6 text-warning" />
               </div>
             </CardContent>
           </Card>
         </motion.div>
 
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}>
-          <Card className="bg-linear-to-br from-gray-900 to-gray-800 border-white/5 shadow-xl">
+          <Card className="bg-linear-to-br from-card to-muted border-border/5 shadow-xl">
             <CardContent className="p-6 flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-white/60">Commandes Reçues</p>
-                <div className="text-3xl font-bold text-emerald-500 mt-1">{receivedCount} Bons</div>
+                <p className="text-sm font-medium text-muted-foreground">Commandes Reçues</p>
+                <div className="text-3xl font-bold text-success mt-1">{receivedCount} Bons</div>
               </div>
-              <div className="h-12 w-12 rounded-2xl bg-emerald-500/10 flex items-center justify-center border border-emerald-500/20">
-                <CheckCircle2 className="h-6 w-6 text-emerald-500" />
+              <div className="h-12 w-12 rounded-2xl bg-success/10 flex items-center justify-center border border-success/20">
+                <CheckCircle2 className="h-6 w-6 text-success" />
               </div>
             </CardContent>
           </Card>
@@ -372,13 +372,13 @@ export function PurchasesPage() {
       </div>
 
       {/* Filters & Search */}
-      <div className="flex flex-col sm:flex-row gap-4 items-center justify-between bg-white/5 p-4 rounded-2xl border border-white/5 backdrop-blur-sm">
-        <div className="flex items-center gap-2 bg-black/20 p-1 rounded-xl border border-white/10 self-start sm:self-center">
+      <div className="flex flex-col sm:flex-row gap-4 items-center justify-between bg-muted/50 p-4 rounded-2xl border border-border backdrop-blur-sm">
+        <div className="flex items-center gap-2 bg-background/50 p-1 rounded-xl border border-border self-start sm:self-center">
             <button 
               onClick={() => handleStatusFilterChange('all')}
               className={cn(
                 "px-4 py-2 rounded-lg text-sm font-medium transition-all whitespace-nowrap",
-                statusFilter === 'all' ? "bg-white/10 text-white shadow-lg" : "text-white/60 hover:text-white"
+                statusFilter === 'all' ? "bg-muted text-foreground shadow-lg" : "text-muted-foreground hover:text-foreground"
               )}
             >
               Tous les bons
@@ -387,7 +387,7 @@ export function PurchasesPage() {
               onClick={() => handleStatusFilterChange('pending')}
               className={cn(
                 "px-4 py-2 rounded-lg text-sm font-medium transition-all whitespace-nowrap flex items-center gap-2",
-                statusFilter === 'pending' ? "bg-amber-600 text-white shadow-lg shadow-amber-500/25" : "text-white/60 hover:text-white"
+                statusFilter === 'pending' ? "bg-warning text-warning-foreground shadow-lg shadow-warning/25" : "text-muted-foreground hover:text-foreground"
               )}
             >
               <Clock className="h-3 w-3" /> En attente
@@ -396,7 +396,7 @@ export function PurchasesPage() {
               onClick={() => handleStatusFilterChange('received')}
               className={cn(
                 "px-4 py-2 rounded-lg text-sm font-medium transition-all whitespace-nowrap flex items-center gap-2",
-                statusFilter === 'received' ? "bg-emerald-600 text-white shadow-lg shadow-emerald-500/25" : "text-white/60 hover:text-white"
+                statusFilter === 'received' ? "bg-success text-success-foreground shadow-lg shadow-success/25" : "text-muted-foreground hover:text-foreground"
               )}
             >
               <CheckCircle2 className="h-3 w-3" /> Reçus
@@ -404,10 +404,10 @@ export function PurchasesPage() {
         </div>
 
         <div className="relative w-full sm:w-80">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-white/40" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <input 
             placeholder="Référence ou fournisseur..." 
-            className="w-full flex h-11 pl-10 bg-black/20 border border-white/10 text-white placeholder:text-white/30 rounded-xl focus:ring-2 focus:ring-blue-500/50 outline-none transition-all px-3 py-2 text-sm"
+            className="w-full flex h-11 pl-10 bg-background/50 border border-border text-foreground placeholder:text-muted-foreground rounded-xl focus:ring-2 focus:ring-primary/50 outline-none transition-all px-3 py-2 text-sm"
             value={searchQuery}
             onChange={handleSearchChange}
           />
@@ -415,37 +415,37 @@ export function PurchasesPage() {
       </div>
 
       {/* Table Section */}
-      <Card className="border-white/10 bg-linear-to-b from-gray-900/90 to-black/90 backdrop-blur-2xl shadow-2xl overflow-hidden rounded-2xl">
+      <Card className="border-border/10 bg-linear-to-b from-gray-900/90 to-black/90 backdrop-blur-2xl shadow-2xl overflow-hidden rounded-2xl">
         <CardContent className="p-0">
           <Table>
-            <TableHeader className="bg-white/5 border-b border-white/5">
+            <TableHeader className="bg-muted/50 border-b border-border">
               <TableRow className="hover:bg-transparent border-none">
-                <TableHead className="pl-6 py-5 text-[11px] font-bold uppercase tracking-widest text-white/70">N° Bon</TableHead>
-                <TableHead className="py-5 text-[11px] font-bold uppercase tracking-widest text-white/70">Fournisseur</TableHead>
-                <TableHead className="py-5 text-[11px] font-bold uppercase tracking-widest text-white/70">Statut</TableHead>
-                <TableHead className="py-5 text-[11px] font-bold uppercase tracking-widest text-white/70">Date de réception</TableHead>
-                <TableHead className="py-5 text-right text-[11px] font-bold uppercase tracking-widest text-white/70">Total HT</TableHead>
-                <TableHead className="py-5 pr-6 text-right text-[11px] font-bold uppercase tracking-widest text-white/70">Actions</TableHead>
+                <TableHead className="pl-6 py-5 text-[11px] font-bold uppercase tracking-widest text-foreground">N° Bon</TableHead>
+                <TableHead className="py-5 text-[11px] font-bold uppercase tracking-widest text-foreground">Fournisseur</TableHead>
+                <TableHead className="py-5 text-[11px] font-bold uppercase tracking-widest text-foreground">Statut</TableHead>
+                <TableHead className="py-5 text-[11px] font-bold uppercase tracking-widest text-foreground">Date de réception</TableHead>
+                <TableHead className="py-5 text-right text-[11px] font-bold uppercase tracking-widest text-foreground">Total HT</TableHead>
+                <TableHead className="py-5 pr-6 text-right text-[11px] font-bold uppercase tracking-widest text-foreground">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {isLoading ? (
                 Array.from({ length: 5 }).map((_, i) => (
-                  <TableRow key={i} className="border-white/5">
-                    <TableCell className="pl-6"><div className="h-4 w-28 bg-white/5 animate-pulse rounded" /></TableCell>
-                    <TableCell><div className="h-4 w-40 bg-white/5 animate-pulse rounded" /></TableCell>
-                    <TableCell><div className="h-6 w-20 bg-white/5 animate-pulse rounded-lg" /></TableCell>
-                    <TableCell><div className="h-4 w-24 bg-white/5 animate-pulse rounded" /></TableCell>
-                    <TableCell className="text-right"><div className="h-4 w-24 bg-white/5 animate-pulse rounded ml-auto" /></TableCell>
-                    <TableCell className="pr-6 text-right"><div className="h-8 w-8 bg-white/5 animate-pulse rounded ml-auto" /></TableCell>
+                  <TableRow key={i} className="border-border/5">
+                    <TableCell className="pl-6"><div className="h-4 w-28 bg-muted/50 animate-pulse rounded" /></TableCell>
+                    <TableCell><div className="h-4 w-40 bg-muted/50 animate-pulse rounded" /></TableCell>
+                    <TableCell><div className="h-6 w-20 bg-muted/50 animate-pulse rounded-lg" /></TableCell>
+                    <TableCell><div className="h-4 w-24 bg-muted/50 animate-pulse rounded" /></TableCell>
+                    <TableCell className="text-right"><div className="h-4 w-24 bg-muted/50 animate-pulse rounded ml-auto" /></TableCell>
+                    <TableCell className="pr-6 text-right"><div className="h-8 w-8 bg-muted/50 animate-pulse rounded ml-auto" /></TableCell>
                   </TableRow>
                 ))
               ) : receipts?.results?.length === 0 ? (
                 <TableRow>
                   <TableCell colSpan={6} className="h-64 text-center border-none">
-                    <div className="flex flex-col items-center justify-center text-white/40">
+                    <div className="flex flex-col items-center justify-center text-muted-foreground">
                       <Package className="h-16 w-16 mb-4 stroke-1" />
-                      <p className="text-xl font-bold text-white">Aucun bon trouvé</p>
+                      <p className="text-xl font-bold text-foreground">Aucun bon trouvé</p>
                       <p className="text-sm">Essayez de modifier vos critères de recherche.</p>
                     </div>
                   </TableCell>
@@ -458,34 +458,34 @@ export function PurchasesPage() {
                       initial={{ opacity: 0, x: -10 }}
                       animate={{ opacity: 1, x: 0 }}
                       transition={{ delay: index * 0.05 }}
-                      className="group border-b border-white/5 hover:bg-white/2 transition-colors"
+                      className="group border-b border-border hover:bg-muted/50 transition-colors"
                     >
                       <TableCell className="pl-6 py-4">
                         <div className="flex items-center gap-2">
-                          <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono bg-blue-500/10 text-blue-400 border border-blue-500/20 font-bold uppercase">
+                          <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono bg-primary/10 text-primary border border-primary/20 font-bold uppercase">
                             {receipt.receipt_number}
                           </span>
                         </div>
                       </TableCell>
-                      <TableCell className="py-4 font-semibold text-white">
+                      <TableCell className="py-4 font-semibold text-foreground">
                         {receipt.supplier_name}
                       </TableCell>
                       <TableCell className="py-4">
                         <Badge className={`gap-1.5 pl-1.5 pr-2.5 py-1 text-[10px] uppercase tracking-wider font-bold border ${
-                          receipt.status === 'received' ? 'bg-emerald-500/10 text-emerald-500 border-emerald-500/20' :
-                          'bg-amber-500/10 text-amber-500 border-amber-500/20'
+                          receipt.status === 'received' ? 'bg-success/10 text-success border-success/20' :
+                          'bg-warning/10 text-warning border-warning/20'
                         }`} variant="outline">
                           {receipt.status === 'received' ? <CheckCircle2 className="h-3 w-3" /> : <Clock className="h-3 w-3" />}
                           {receipt.status === 'received' ? 'Reçu' : 'En attente'}
                         </Badge>
                       </TableCell>
                       <TableCell className="py-4">
-                        <div className="flex items-center gap-2 text-white/70 text-sm">
+                        <div className="flex items-center gap-2 text-foreground text-sm">
                           <Calendar className="h-3.5 w-3.5 opacity-50" />
                           {new Date(receipt.date_received).toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: 'numeric' })}
                         </div>
                       </TableCell>
-                      <TableCell className="text-right py-4 font-mono font-bold text-sm text-white">
+                      <TableCell className="text-right py-4 font-mono font-bold text-sm text-foreground">
                         {formatCurrency(receipt.total_amount)}
                       </TableCell>
                       <TableCell className="pr-6 text-right py-4">
@@ -494,7 +494,7 @@ export function PurchasesPage() {
                              variant="ghost" 
                              size="icon" 
                              title="Voir les détails"
-                             className="h-9 w-9 rounded-lg hover:bg-white/10 text-white/60 hover:text-white transition-all scale-90 group-hover:scale-100"
+                             className="h-9 w-9 rounded-lg hover:bg-muted text-muted-foreground hover:text-foreground transition-all scale-90 group-hover:scale-100"
                            >
                              <Eye className="h-4.5 w-4.5" />
                            </Button>
@@ -504,7 +504,7 @@ export function PurchasesPage() {
                              title="Modifier"
                              onClick={() => handleEdit(receipt)}
                              disabled={receipt.status !== 'pending'}
-                             className="h-9 w-9 rounded-lg hover:bg-blue-600/20 text-blue-400 hover:text-blue-300 transition-all scale-90 group-hover:scale-100 disabled:opacity-30 disabled:cursor-not-allowed"
+                             className="h-9 w-9 rounded-lg hover:bg-primary/20 text-primary hover:text-primary transition-all scale-90 group-hover:scale-100 disabled:opacity-30 disabled:cursor-not-allowed"
                            >
                              <Edit className="h-4.5 w-4.5" />
                            </Button>
@@ -514,7 +514,7 @@ export function PurchasesPage() {
                              title="Supprimer"
                              onClick={() => promptDelete(receipt)}
                              disabled={receipt.status !== 'pending'}
-                             className="h-9 w-9 rounded-lg hover:bg-rose-600/20 text-rose-400 hover:text-rose-300 transition-all scale-90 group-hover:scale-100 disabled:opacity-30 disabled:cursor-not-allowed"
+                             className="h-9 w-9 rounded-lg hover:bg-destructive/20 text-destructive hover:text-destructive transition-all scale-90 group-hover:scale-100 disabled:opacity-30 disabled:cursor-not-allowed"
                            >
                              <Trash2 className="h-4.5 w-4.5" />
                            </Button>
@@ -522,7 +522,7 @@ export function PurchasesPage() {
                              variant="ghost" 
                              size="icon" 
                              title="Imprimer"
-                             className="h-9 w-9 rounded-lg hover:bg-white/10 text-white/60 hover:text-white transition-all scale-90 group-hover:scale-100"
+                             className="h-9 w-9 rounded-lg hover:bg-muted text-muted-foreground hover:text-foreground transition-all scale-90 group-hover:scale-100"
                            >
                              <Printer className="h-4.5 w-4.5" />
                            </Button>
@@ -537,9 +537,9 @@ export function PurchasesPage() {
 
           {/* Pagination Section */}
           {receipts?.count && receipts.count > 10 && (
-            <div className="flex items-center justify-between px-6 py-5 border-t border-white/5 bg-white/1">
-              <div className="text-sm text-white/40 font-medium">
-                Affichage de <span className="text-white">{Math.min(receipts.count, (page - 1) * 10 + 1)}</span> à <span className="text-white">{Math.min(receipts.count, page * 10)}</span> sur <span className="text-white">{receipts.count}</span> résultats
+            <div className="flex items-center justify-between px-6 py-5 border-t border-border bg-muted/50">
+              <div className="text-sm text-muted-foreground font-medium">
+                Affichage de <span className="text-foreground">{Math.min(receipts.count, (page - 1) * 10 + 1)}</span> à <span className="text-foreground">{Math.min(receipts.count, page * 10)}</span> sur <span className="text-foreground">{receipts.count}</span> résultats
               </div>
               <div className="flex items-center gap-2">
                 <Button
@@ -547,11 +547,11 @@ export function PurchasesPage() {
                   size="icon"
                   disabled={page === 1}
                   onClick={() => setPage(prev => prev - 1)}
-                  className="h-10 w-10 border-white/10 bg-white/5 text-white hover:bg-white/10 disabled:opacity-20 transition-all rounded-xl"
+                  className="h-10 w-10 border-border bg-muted/50 text-foreground hover:bg-muted disabled:opacity-20 transition-all rounded-xl"
                 >
                   <ChevronLeft className="h-4.5 w-4.5" />
                 </Button>
-                <div className="flex items-center justify-center h-10 min-w-[40px] px-3 rounded-xl bg-blue-600 text-white text-sm font-bold shadow-lg shadow-blue-500/20">
+                <div className="flex items-center justify-center h-10 min-w-[40px] px-3 rounded-xl bg-primary text-primary-foreground text-sm font-bold shadow-lg shadow-primary/20">
                   {page}
                 </div>
                 <Button
@@ -559,7 +559,7 @@ export function PurchasesPage() {
                   size="icon"
                   disabled={!receipts?.next}
                   onClick={() => setPage(prev => prev + 1)}
-                  className="h-10 w-10 border-white/10 bg-white/5 text-white hover:bg-white/10 disabled:opacity-20 transition-all rounded-xl"
+                  className="h-10 w-10 border-border bg-muted/50 text-foreground hover:bg-muted disabled:opacity-20 transition-all rounded-xl"
                 >
                   <ChevronRight className="h-4.5 w-4.5" />
                 </Button>
@@ -571,11 +571,11 @@ export function PurchasesPage() {
 
       {/* NEW RECEIPT MODAL */}
       <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
-        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto bg-gray-900 border-white/10 text-white p-0 rounded-2xl">
-          <DialogHeader className="p-6 border-b border-white/5 bg-white/2">
+        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto bg-foreground border-border/10 text-background p-0 rounded-2xl">
+          <DialogHeader className="p-6 border-b border-border bg-muted/50">
             <DialogTitle className="text-2xl font-bold flex items-center gap-3">
-              <div className="bg-blue-500/10 p-2 rounded-lg">
-                <Plus className="h-5 w-5 text-blue-400" />
+              <div className="bg-primary/10 p-2 rounded-lg">
+                <Plus className="h-5 w-5 text-primary" />
               </div>
               {editingReceiptId ? 'Modifier le Bon de Réception' : 'Nouveau Bon de Réception'}
             </DialogTitle>
@@ -585,12 +585,12 @@ export function PurchasesPage() {
             {/* General Info */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label className="text-white/60">Fournisseur <span className="text-rose-500">*</span></Label>
+                <Label className="text-muted-foreground">Fournisseur <span className="text-destructive">*</span></Label>
                 <Select value={selectedSupplier} onValueChange={setSelectedSupplier}>
-                  <SelectTrigger className="bg-white/5 border-white/10 text-white h-11">
+                  <SelectTrigger className="bg-muted/50 border-border text-foreground h-11">
                     <SelectValue placeholder="Choisir un fournisseur" />
                   </SelectTrigger>
-                  <SelectContent className="bg-gray-800 border-white/10 text-white">
+                  <SelectContent className="bg-foreground border-border/10 text-background">
                     {suppliers?.results?.map((s) => (
                       <SelectItem key={s.id} value={s.id.toString()}>{s.name}</SelectItem>
                     ))}
@@ -599,12 +599,12 @@ export function PurchasesPage() {
               </div>
 
               <div className="space-y-2">
-                <Label className="text-white/60">Point de Vente (Réception) <span className="text-rose-500">*</span></Label>
+                <Label className="text-muted-foreground">Point de Vente (Réception) <span className="text-destructive">*</span></Label>
                 <Select value={selectedPOS} onValueChange={setSelectedPOS}>
-                  <SelectTrigger className="bg-white/5 border-white/10 text-white h-11">
+                  <SelectTrigger className="bg-muted/50 border-border text-foreground h-11">
                     <SelectValue placeholder="Choisir un magasin" />
                   </SelectTrigger>
-                  <SelectContent className="bg-gray-800 border-white/10 text-white">
+                  <SelectContent className="bg-foreground border-border/10 text-background">
                     {pointsOfSale?.results?.map((pos) => (
                       <SelectItem key={pos.id} value={pos.id.toString()}>{pos.name}</SelectItem>
                     ))}
@@ -613,37 +613,37 @@ export function PurchasesPage() {
               </div>
 
               <div className="space-y-2">
-                <Label className="text-white/60">Date de Réception</Label>
+                <Label className="text-muted-foreground">Date de Réception</Label>
                 <div className="relative">
-                  <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-white/40" />
+                  <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                   <input
                     type="date"
                     id="receiptDate"
                     value={receiptDate}
                     aria-label="Date de réception"
                     onChange={(e) => setReceiptDate(e.target.value)}
-                    className="w-full pl-10 h-11 bg-white/5 border border-white/10 text-white rounded-md focus:outline-none focus:ring-1 focus:ring-blue-500"
+                    className="w-full pl-10 h-11 bg-muted/50 border border-border text-foreground rounded-md focus:outline-none focus:ring-1 focus:ring-primary"
                   />
                 </div>
               </div>
 
               <div className="space-y-2">
-                <Label className="text-white/60">Référence Externe</Label>
+                <Label className="text-muted-foreground">Référence Externe</Label>
                 <input
                   type="text"
                   placeholder="N° BL fournisseur..."
                   value={reference}
                   onChange={(e) => setReference(e.target.value)}
-                  className="w-full px-3 h-11 bg-white/5 border border-white/10 text-white rounded-md focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  className="w-full px-3 h-11 bg-muted/50 border border-border text-foreground rounded-md focus:outline-none focus:ring-1 focus:ring-primary"
                 />
               </div>
             </div>
 
             {/* Items Table */}
-            <div className="space-y-4 pt-4 border-t border-white/5">
+            <div className="space-y-4 pt-4 border-t border-border/5">
               <div className="flex items-center justify-between">
                 <h3 className="text-lg font-bold flex items-center gap-2">
-                  <Package className="h-5 w-5 text-indigo-400" />
+                  <Package className="h-5 w-5 text-primary" />
                   Articles reçus
                 </h3>
                 <Button 
@@ -651,43 +651,43 @@ export function PurchasesPage() {
                   type="button" 
                   variant="outline" 
                   size="sm" 
-                  className="bg-indigo-500/10 border-indigo-500/20 text-indigo-400 hover:bg-indigo-500/20"
+                  className="bg-primary/10 border-primary/20 text-primary hover:bg-primary/20"
                 >
                   <Plus className="h-4 w-4 mr-2" />
                   Ajouter un produit
                 </Button>
               </div>
 
-              <div className="overflow-hidden border border-white/5 rounded-xl">
+              <div className="overflow-hidden border border-border/5 rounded-xl">
                 <Table>
-                  <TableHeader className="bg-white/2">
-                    <TableRow className="border-white/5 hover:bg-transparent">
-                      <TableHead className="text-white/40">Produit</TableHead>
-                      <TableHead className="text-white/40 w-32 text-center">Quantité</TableHead>
-                      <TableHead className="text-white/40 w-44 text-right">Coût Unitaire (HT)</TableHead>
-                      <TableHead className="text-white/40 w-44 text-right">Total HT</TableHead>
+                  <TableHeader className="bg-muted/50">
+                    <TableRow className="border-border/5 hover:bg-transparent">
+                      <TableHead className="text-muted-foreground">Produit</TableHead>
+                      <TableHead className="text-muted-foreground w-32 text-center">Quantité</TableHead>
+                      <TableHead className="text-muted-foreground w-44 text-right">Coût Unitaire (HT)</TableHead>
+                      <TableHead className="text-muted-foreground w-44 text-right">Total HT</TableHead>
                       <TableHead className="w-12"></TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
                     {items.length === 0 ? (
                       <TableRow className="border-none">
-                        <TableCell colSpan={5} className="h-32 text-center text-white/20">
+                        <TableCell colSpan={5} className="h-32 text-center text-muted-foreground">
                           Aucun produit ajouté. Cliquez sur "Ajouter un produit".
                         </TableCell>
                       </TableRow>
                     ) : (
                       items.map((item, index) => (
-                        <TableRow key={index} className="border-white/5 hover:bg-white/1 group">
+                        <TableRow key={index} className="border-border hover:bg-muted/50 group">
                           <TableCell className="py-3">
                             <Select 
                               value={item.productId} 
                               onValueChange={(val) => handleUpdateItem(index, 'productId', val)}
                             >
-                              <SelectTrigger className="bg-transparent border-white/10 h-10">
+                              <SelectTrigger className="bg-transparent border-border/10 h-10">
                                 <SelectValue placeholder="Rechercher..." />
                               </SelectTrigger>
-                              <SelectContent className="bg-gray-800 border-white/10 text-white">
+                              <SelectContent className="bg-foreground border-border/10 text-background">
                                 {products?.results?.map((p) => (
                                   <SelectItem key={p.id} value={p.id.toString()}>{p.name} ({p.sku})</SelectItem>
                                 ))}
@@ -702,7 +702,7 @@ export function PurchasesPage() {
                               aria-label="Quantité"
                               placeholder="Qté"
                               onChange={(e) => handleUpdateItem(index, 'quantity', e.target.value)}
-                              className="w-full h-10 bg-white/5 border border-white/10 text-white text-center rounded-md outline-none focus:ring-1 focus:ring-blue-500"
+                              className="w-full h-10 bg-muted/50 border border-border text-foreground text-center rounded-md outline-none focus:ring-1 focus:ring-primary"
                             />
                           </TableCell>
                           <TableCell className="py-3">
@@ -713,10 +713,10 @@ export function PurchasesPage() {
                               aria-label="Coût unitaire"
                               placeholder="P.U."
                               onChange={(e) => handleUpdateItem(index, 'unitCost', e.target.value)}
-                              className="w-full h-10 bg-white/5 border border-white/10 text-white text-right pr-3 rounded-md outline-none focus:ring-1 focus:ring-blue-500"
+                              className="w-full h-10 bg-muted/50 border border-border text-foreground text-right pr-3 rounded-md outline-none focus:ring-1 focus:ring-primary"
                             />
                           </TableCell>
-                          <TableCell className="py-3 text-right font-bold text-white pr-4">
+                          <TableCell className="py-3 text-right font-bold text-foreground pr-4">
                             {formatCurrency(item.quantity * item.unitCost)}
                           </TableCell>
                           <TableCell className="py-3 text-right">
@@ -724,7 +724,7 @@ export function PurchasesPage() {
                               onClick={() => handleRemoveItem(index)}
                               variant="ghost" 
                               size="icon" 
-                              className="h-8 w-8 text-white/20 hover:text-rose-500 hover:bg-rose-500/10"
+                              className="h-8 w-8 text-muted-foreground hover:text-destructive hover:bg-destructive/10"
                             >
                               <Trash2 className="h-4 w-4" />
                             </Button>
@@ -737,34 +737,34 @@ export function PurchasesPage() {
               </div>
             </div>
 
-            <div className="space-y-2 pt-4 border-t border-white/5">
-                <Label className="text-white/60">Notes / Commentaires</Label>
+            <div className="space-y-2 pt-4 border-t border-border/5">
+                <Label className="text-muted-foreground">Notes / Commentaires</Label>
                 <textarea
                   rows={3}
                   placeholder="Détails supplémentaires..."
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
-                  className="w-full p-3 bg-white/5 border border-white/10 text-white rounded-md focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  className="w-full p-3 bg-muted/50 border border-border text-foreground rounded-md focus:outline-none focus:ring-1 focus:ring-primary"
                 />
             </div>
           </div>
 
-          <DialogFooter className="p-6 border-t border-white/5 bg-white/2 gap-3">
+          <DialogFooter className="p-6 border-t border-border bg-muted/50 gap-3">
             <Button 
               variant="outline" 
               onClick={() => setIsModalOpen(false)}
-              className="bg-transparent border-white/10 text-white hover:bg-white/5"
+              className="bg-transparent border-border text-foreground hover:bg-muted/50"
             >
               Annuler
             </Button>
               <Button 
                 onClick={handleSubmit}
                 disabled={createMutation.isPending || updateMutation.isPending}
-                className="bg-linear-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white px-8 font-bold shadow-lg shadow-blue-500/20"
+                className="bg-linear-to-r from-primary to-primary hover:from-primary hover:to-primary text-primary-foreground px-8 font-bold shadow-lg shadow-primary/20"
               >
                 {createMutation.isPending || updateMutation.isPending ? (
                   <div className="flex items-center gap-2">
-                    <div className="h-4 w-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                    <div className="h-4 w-4 border-2 border-border/30 border-t-white rounded-full animate-spin" />
                     {editingReceiptId ? 'Mise à jour...' : 'Création...'}
                   </div>
                 ) : (editingReceiptId ? 'Mettre à jour' : 'Valider la Réception')}
@@ -773,34 +773,34 @@ export function PurchasesPage() {
         </DialogContent>
       </Dialog>
       <Dialog open={isDeleteModalOpen} onOpenChange={setIsDeleteModalOpen}>
-        <DialogContent className="bg-gray-900 border-white/10 text-white p-0 rounded-2xl max-w-md">
-          <DialogHeader className="p-6 border-b border-white/5 bg-white/2">
+        <DialogContent className="bg-foreground border-border/10 text-background p-0 rounded-2xl max-w-md">
+          <DialogHeader className="p-6 border-b border-border bg-muted/50">
             <DialogTitle className="text-xl font-bold flex items-center gap-3">
-              <div className="bg-rose-500/10 p-2 rounded-lg">
-                <Trash2 className="h-5 w-5 text-rose-500" />
+              <div className="bg-destructive/10 p-2 rounded-lg">
+                <Trash2 className="h-5 w-5 text-destructive" />
               </div>
               Confirmer la suppression
             </DialogTitle>
           </DialogHeader>
           <div className="p-6">
-            <p className="text-white/70">
-              Êtes-vous sûr de vouloir supprimer le bon n° <span className="font-bold text-white">{receiptToDelete?.receipt_number}</span> ?
+            <p className="text-foreground">
+              Êtes-vous sûr de vouloir supprimer le bon n° <span className="font-bold text-foreground">{receiptToDelete?.receipt_number}</span> ?
               <br/><br/>
               Cette action est irréversible et supprimera toutes les lignes associées.
             </p>
           </div>
-          <DialogFooter className="p-6 border-t border-white/5 bg-white/2 gap-3">
+          <DialogFooter className="p-6 border-t border-border bg-muted/50 gap-3">
             <Button 
               variant="outline" 
               onClick={() => setIsDeleteModalOpen(false)}
-              className="bg-transparent border-white/10 text-white hover:bg-white/5"
+              className="bg-transparent border-border text-foreground hover:bg-muted/50"
             >
               Annuler
             </Button>
             <Button 
               onClick={handleDeleteConfirm}
               disabled={deleteMutation.isPending}
-              className="bg-rose-600 hover:bg-rose-500 text-white font-bold shadow-lg shadow-rose-500/20"
+              className="bg-destructive hover:bg-destructive text-destructive-foreground font-bold shadow-lg shadow-destructive/20"
             >
                {deleteMutation.isPending ? 'Suppression...' : 'Supprimer définitivement'}
             </Button>

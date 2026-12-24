@@ -63,17 +63,17 @@ function DiscountAnalyticsSection() {
       <div className="grid grid-cols-3 gap-4">
         <div className="space-y-2">
           <div className="text-sm font-medium text-muted-foreground">CA Brut</div>
-          <div className="text-2xl font-black text-blue-600">{formatCurrency(grossRevenue)}</div>
+          <div className="text-2xl font-black text-primary">{formatCurrency(grossRevenue)}</div>
           <div className="text-xs text-muted-foreground">Avant remises</div>
         </div>
         <div className="space-y-2">
           <div className="text-sm font-medium text-muted-foreground">Remises</div>
-          <div className="text-2xl font-black text-rose-600">-{formatCurrency(totalDiscounts)}</div>
+          <div className="text-2xl font-black text-destructive">-{formatCurrency(totalDiscounts)}</div>
           <div className="text-xs text-muted-foreground">Total accordé</div>
         </div>
         <div className="space-y-2">
           <div className="text-sm font-medium text-muted-foreground">CA Net</div>
-          <div className="text-2xl font-black text-emerald-600">{formatCurrency(netRevenue)}</div>
+          <div className="text-2xl font-black text-success">{formatCurrency(netRevenue)}</div>
           <div className="text-xs text-muted-foreground">Après remises</div>
         </div>
       </div>
@@ -81,13 +81,13 @@ function DiscountAnalyticsSection() {
       <div className="space-y-2">
         <div className="flex justify-between text-sm">
           <span className="text-muted-foreground">Impact des remises</span>
-          <span className="font-bold text-rose-600">
+          <span className="font-bold text-destructive">
             {grossRevenue > 0 ? ((totalDiscounts / grossRevenue) * 100).toFixed(2) : 0}%
           </span>
         </div>
-        <div className="h-3 w-full bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+        <div className="h-3 w-full bg-muted dark:bg-slate-800 rounded-full overflow-hidden">
           <div 
-            className="h-full bg-linear-to-r from-blue-500 to-emerald-500 rounded-full transition-all duration-500" 
+            className="h-full bg-linear-to-r from-primary to-success rounded-full transition-all duration-500" 
             style={{ width: `${grossRevenue > 0 ? (netRevenue / grossRevenue) * 100 : 0}%` } as React.CSSProperties}
           ></div>
         </div>
@@ -119,7 +119,7 @@ function DiscountRateCard() {
       <div className="text-4xl font-black">{discountRate.toFixed(2)}%</div>
       <p className="text-xs opacity-80 mt-1">Du chiffre d'affaires brut</p>
       
-      <div className="pt-4 border-t border-white/20">
+      <div className="pt-4 border-t border-border/20">
         <div className="grid grid-cols-2 gap-4">
           <div>
             <div className="text-2xl font-bold">{invoiceCount}</div>
@@ -169,7 +169,7 @@ export function FinanceReports() {
     <div className="space-y-8 p-1">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h2 className="text-3xl font-black tracking-tight bg-linear-to-r from-primary to-blue-600 bg-clip-text text-transparent">
+          <h2 className="text-3xl font-black tracking-tight bg-linear-to-r from-primary to-primary bg-clip-text text-transparent">
             Finance & Paiements
           </h2>
           <p className="text-muted-foreground">Analyse détaillée de la santé financière et des flux de trésorerie.</p>
@@ -188,11 +188,11 @@ export function FinanceReports() {
 
       {/* KPI Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        <Card className="border-none shadow-xl bg-linear-to-br from-blue-500 to-blue-600 text-white">
+        <Card className="border-none shadow-xl bg-linear-to-br from-primary to-primary text-primary-foreground">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium opacity-90 text-white">Revenu Total</CardTitle>
-            <div className="p-2 bg-white/20 rounded-lg">
-              <TrendingUp className="h-4 w-4 text-white" />
+            <CardTitle className="text-sm font-medium opacity-90 text-foreground">Revenu Total</CardTitle>
+            <div className="p-2 bg-muted rounded-lg">
+              <TrendingUp className="h-4 w-4 text-foreground" />
             </div>
           </CardHeader>
           <CardContent>
@@ -203,11 +203,11 @@ export function FinanceReports() {
           </CardContent>
         </Card>
 
-        <Card className="border-none shadow-xl bg-linear-to-br from-rose-500 to-rose-600 text-white">
+        <Card className="border-none shadow-xl bg-linear-to-br from-destructive to-destructive text-destructive-foreground">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium opacity-90 text-white">Dépenses Totales</CardTitle>
-            <div className="p-2 bg-white/20 rounded-lg">
-              <TrendingDown className="h-4 w-4 text-white" />
+            <CardTitle className="text-sm font-medium opacity-90 text-foreground">Dépenses Totales</CardTitle>
+            <div className="p-2 bg-muted rounded-lg">
+              <TrendingDown className="h-4 w-4 text-foreground" />
             </div>
           </CardHeader>
           <CardContent>
@@ -218,22 +218,22 @@ export function FinanceReports() {
           </CardContent>
         </Card>
 
-        <Card className="border-none shadow-xl bg-linear-to-br from-emerald-500 to-emerald-600 text-white">
+        <Card className="border-none shadow-xl bg-linear-to-br from-success to-success text-success-foreground">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium opacity-90 text-white">Bénéfice Net</CardTitle>
-            <div className="p-2 bg-white/20 rounded-lg">
-              <Wallet className="h-4 w-4 text-white" />
+            <CardTitle className="text-sm font-medium opacity-90 text-foreground">Bénéfice Net</CardTitle>
+            <div className="p-2 bg-muted rounded-lg">
+              <Wallet className="h-4 w-4 text-foreground" />
             </div>
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-black">{formatCurrency(stats?.net_profit || 0)}</div>
-            <div className="mt-2 h-1 w-full bg-white/20 rounded-full overflow-hidden">
-               <div className="h-full bg-white w-[65%]"></div>
+            <div className="mt-2 h-1 w-full bg-muted rounded-full overflow-hidden">
+               <div className="h-full bg-card w-[65%]"></div>
             </div>
           </CardContent>
         </Card>
 
-        <Card className="border-none shadow-xl bg-card/60 backdrop-blur-md dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800">
+        <Card className="border-none shadow-xl bg-card/60 backdrop-blur-md dark:bg-slate-900/60 border border-border dark:border-slate-800">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium text-muted-foreground">Moyenne Quotidienne</CardTitle>
             <div className="p-2 bg-primary/10 rounded-lg">
@@ -241,7 +241,7 @@ export function FinanceReports() {
             </div>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-black text-slate-900 dark:text-white">{formatCurrency(averageRevenue / 30)}</div>
+            <div className="text-2xl font-black text-foreground dark:text-white">{formatCurrency(averageRevenue / 30)}</div>
             <p className="text-xs text-muted-foreground mt-1">Estimé sur 30 jours</p>
           </CardContent>
         </Card>
@@ -259,11 +259,11 @@ export function FinanceReports() {
           </CardContent>
         </Card>
 
-        <Card className="border-none shadow-xl bg-linear-to-br from-amber-500 to-amber-600 text-white">
+        <Card className="border-none shadow-xl bg-linear-to-br from-warning to-warning text-foreground">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium opacity-90 text-white">Taux de Remise Moyen</CardTitle>
-            <div className="p-2 bg-white/20 rounded-lg">
-              <TrendingDown className="h-4 w-4 text-white" />
+            <CardTitle className="text-sm font-medium opacity-90 text-foreground">Taux de Remise Moyen</CardTitle>
+            <div className="p-2 bg-muted rounded-lg">
+              <TrendingDown className="h-4 w-4 text-foreground" />
             </div>
           </CardHeader>
           <CardContent>
@@ -355,7 +355,7 @@ export function FinanceReports() {
                   {stats?.monthly_revenue ? ((stats.net_profit / stats.monthly_revenue) * 100).toFixed(1) : 0}%
                 </span>
               </div>
-              <div className="h-2 w-full bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+              <div className="h-2 w-full bg-muted dark:bg-slate-800 rounded-full overflow-hidden">
                 <div 
                   className="h-full bg-primary rounded-full" 
                   style={{ width: `${stats?.monthly_revenue ? (stats.net_profit / stats.monthly_revenue) * 100 : 0}%` } as React.CSSProperties}
@@ -364,24 +364,24 @@ export function FinanceReports() {
             </div>
 
             <div className="grid grid-cols-2 gap-4">
-              <div className="p-4 rounded-2xl bg-blue-50 dark:bg-blue-900/20 border border-blue-100 dark:border-blue-800">
-                <Receipt className="h-5 w-5 text-blue-500 mb-2" />
+              <div className="p-4 rounded-2xl bg-primary/10 dark:bg-blue-900/20 border border-primary dark:border-blue-800">
+                <Receipt className="h-5 w-5 text-primary mb-2" />
                 <div className="text-lg font-bold">{invoiceCount}</div>
                 <div className="text-xs text-muted-foreground">Factures émises</div>
               </div>
-              <div className="p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-100 dark:border-emerald-800">
-                <CreditCard className="h-5 w-5 text-emerald-500 mb-2" />
+              <div className="p-4 rounded-2xl bg-success/10 dark:bg-emerald-900/20 border border-success dark:border-emerald-800">
+                <CreditCard className="h-5 w-5 text-success mb-2" />
                 <div className="text-lg font-bold">{paymentCount}</div>
                 <div className="text-xs text-muted-foreground">Paiements validés</div>
               </div>
             </div>
 
-            <div className="space-y-4 pt-4 border-t border-slate-100 dark:border-slate-800">
-              <h4 className="text-sm font-semibold uppercase tracking-wider text-slate-500">Flux récents</h4>
+            <div className="space-y-4 pt-4 border-t border-border dark:border-slate-800">
+              <h4 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">Flux récents</h4>
               {recentActivities.slice(0, 3).map((activity: ActivityItem) => (
                 <div key={activity.id} className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
-                    <div className={`p-2 rounded-full ${activity.type === 'Vente' ? 'bg-emerald-500/10 text-emerald-500' : 'bg-rose-500/10 text-rose-500'}`}>
+                    <div className={`p-2 rounded-full ${activity.type === 'Vente' ? 'bg-success/10 text-success' : 'bg-destructive/10 text-destructive'}`}>
                       {activity.type === 'Vente' ? <TrendingUp className="h-3 w-3" /> : <TrendingDown className="h-3 w-3" />}
                     </div>
                     <div>
@@ -389,7 +389,7 @@ export function FinanceReports() {
                       <div className="text-[10px] text-muted-foreground">{format(new Date(activity.date), 'dd MMM yyyy', { locale: fr })}</div>
                     </div>
                   </div>
-                  <div className={`text-sm font-black ${activity.type === 'Vente' ? 'text-emerald-500' : 'text-rose-500'}`}>
+                  <div className={`text-sm font-black ${activity.type === 'Vente' ? 'text-success' : 'text-destructive'}`}>
                     {activity.type === 'Vente' ? '+' : '-'}{formatCurrency(activity.amount)}
                   </div>
                 </div>
@@ -411,7 +411,7 @@ export function FinanceReports() {
             <div className="overflow-x-auto">
               <table className="w-full">
                 <thead>
-                  <tr className="bg-slate-50 dark:bg-slate-800/50 border-y border-slate-100 dark:border-slate-800">
+                  <tr className="bg-muted dark:bg-slate-800/50 border-y border-border dark:border-slate-800">
                     <th className="px-6 py-4 text-left text-xs font-bold text-muted-foreground uppercase tracking-widest">Référence</th>
                     <th className="px-6 py-4 text-left text-xs font-bold text-muted-foreground uppercase tracking-widest">Date</th>
                     <th className="px-6 py-4 text-left text-xs font-bold text-muted-foreground uppercase tracking-widest">Catégorie</th>
@@ -419,27 +419,27 @@ export function FinanceReports() {
                     <th className="px-6 py-4 text-right text-xs font-bold text-muted-foreground uppercase tracking-widest">Status</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                <tbody className="divide-y divide-border dark:divide-slate-800">
                   {recentActivities.slice(0, 6).map((item: ActivityItem) => (
-                    <tr key={item.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/30 transition-colors">
+                    <tr key={item.id} className="hover:bg-muted/50 dark:hover:bg-slate-800/30 transition-colors">
                       <td className="px-6 py-4">
-                        <span className="text-sm font-bold text-slate-700 dark:text-slate-200">{item.reference}</span>
+                        <span className="text-sm font-bold text-muted-foreground dark:text-slate-200">{item.reference}</span>
                       </td>
                       <td className="px-6 py-4">
                         <span className="text-sm text-muted-foreground">{format(new Date(item.date), 'dd MMMM yyyy', { locale: fr })}</span>
                       </td>
                       <td className="px-6 py-4">
                         <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold ${
-                          item.type === 'Vente' ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400' : 'bg-rose-100 text-rose-700 dark:bg-rose-900/30 dark:text-rose-400'
+                          item.type === 'Vente' ? 'bg-success/15 text-success dark:bg-emerald-900/30 dark:text-emerald-400' : 'bg-destructive/15 text-destructive dark:bg-rose-900/30 dark:text-rose-400'
                         }`}>
                           {item.type}
                         </span>
                       </td>
-                      <td className={`px-6 py-4 text-right text-sm font-black ${item.type === 'Vente' ? 'text-emerald-500' : 'text-rose-500'}`}>
+                      <td className={`px-6 py-4 text-right text-sm font-black ${item.type === 'Vente' ? 'text-success' : 'text-destructive'}`}>
                          {item.type === 'Vente' ? '+' : '-'}{formatCurrency(item.amount)}
                       </td>
                       <td className="px-6 py-4 text-right">
-                        <span className="inline-flex items-center px-2 py-1 rounded-md bg-slate-100 dark:bg-slate-800 text-[10px] font-black uppercase text-slate-500">
+                        <span className="inline-flex items-center px-2 py-1 rounded-md bg-muted dark:bg-slate-800 text-[10px] font-black uppercase text-muted-foreground">
                           Confirmé
                         </span>
                       </td>

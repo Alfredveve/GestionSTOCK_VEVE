@@ -113,24 +113,24 @@ export function MovementFormTab({ allProducts, isLoadingAllProducts, isErrorProd
 
   return (
           <div className="max-w-2xl mx-auto">
-             <Card className="border-white/10 bg-linear-to-b from-gray-900 to-black backdrop-blur-2xl shadow-2xl p-8">
+             <Card className="border-border/10 bg-linear-to-b from-card to-black backdrop-blur-2xl shadow-2xl p-8">
                <div className="flex items-center gap-4 mb-8">
-                  <div className="h-12 w-12 rounded-2xl bg-indigo-600 flex items-center justify-center shadow-lg shadow-indigo-500/20">
-                     <ArrowLeftRight className="h-6 w-6 text-white" />
+                  <div className="h-12 w-12 rounded-2xl bg-primary flex items-center justify-center shadow-lg shadow-primary/20">
+                     <ArrowLeftRight className="h-6 w-6 text-foreground" />
                   </div>
                   <div>
-                    <h2 className="text-xl sm:text-2xl font-bold text-white">Nouveau Mouvement</h2>
-                    <p className="text-white/60 text-xs sm:text-sm">Enregistrez une entrée ou une sortie de stock</p>
+                    <h2 className="text-xl sm:text-2xl font-bold text-foreground">Nouveau Mouvement</h2>
+                    <p className="text-muted-foreground text-xs sm:text-sm">Enregistrez une entrée ou une sortie de stock</p>
                   </div>
                </div>
 
                <div className="space-y-6">
-                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 p-1 bg-black/40 rounded-xl border border-white/10 h-auto sm:h-14">
+                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 p-1 bg-black/40 rounded-xl border border-border/10 h-auto sm:h-14">
                     <button 
                     onClick={() => setMovementFormType('entry')}
                     className={cn(
                         "rounded-lg py-2 sm:py-0 text-[10px] font-bold uppercase tracking-wider transition-all",
-                        movementFormType === 'entry' ? "bg-emerald-600 text-white shadow-lg" : "text-white/40 hover:text-white"
+                        movementFormType === 'entry' ? "bg-success text-success-foreground shadow-lg" : "text-muted-foreground hover:text-foreground"
                     )}
                     >
                         Entrée
@@ -139,7 +139,7 @@ export function MovementFormTab({ allProducts, isLoadingAllProducts, isErrorProd
                     onClick={() => setMovementFormType('exit')}
                     className={cn(
                         "rounded-lg py-2 sm:py-0 text-[10px] font-bold uppercase tracking-wider transition-all",
-                        movementFormType === 'exit' ? "bg-rose-600 text-white shadow-lg" : "text-white/40 hover:text-white"
+                        movementFormType === 'exit' ? "bg-destructive text-destructive-foreground shadow-lg" : "text-muted-foreground hover:text-foreground"
                     )}
                     >
                         Sortie
@@ -148,7 +148,7 @@ export function MovementFormTab({ allProducts, isLoadingAllProducts, isErrorProd
                     onClick={() => setMovementFormType('transfer')}
                     className={cn(
                         "rounded-lg py-2 sm:py-0 text-[10px] font-bold uppercase tracking-wider transition-all",
-                        movementFormType === 'transfer' ? "bg-indigo-600 text-white shadow-lg" : "text-white/40 hover:text-white"
+                        movementFormType === 'transfer' ? "bg-primary text-primary-foreground shadow-lg" : "text-muted-foreground hover:text-primary-foreground"
                     )}
                     >
                         Transfert
@@ -157,14 +157,14 @@ export function MovementFormTab({ allProducts, isLoadingAllProducts, isErrorProd
 
                   <div className="space-y-4">
                     <div className="space-y-2">
-                      <Label className="text-white/70 font-bold uppercase text-[10px] tracking-widest pl-1">Rechercher / Sélectionner un produit</Label>
+                      <Label className="text-foreground font-bold uppercase text-[10px] tracking-widest pl-1">Rechercher / Sélectionner un produit</Label>
                       <div className="relative group/search">
-                         <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-white/40 group-focus-within/search:text-indigo-400 transition-colors" />
+                         <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within/search:text-primary transition-colors" />
                          <Input 
                            placeholder="Taper le nom ou SKU..." 
                            value={productSearch}
                            onChange={(e) => setProductSearch(e.target.value)}
-                           className="h-12 pl-11 bg-white/5 border-white/10 text-white rounded-xl focus:ring-indigo-500/50 mb-2 border-dashed"
+                           className="h-12 pl-11 bg-muted/50 border-border text-foreground rounded-xl focus:ring-primary/50 mb-2 border-dashed"
                          />
                       </div>
                       <Select 
@@ -172,25 +172,25 @@ export function MovementFormTab({ allProducts, isLoadingAllProducts, isErrorProd
                         onValueChange={setSelectedProductId}
                         disabled={isLoadingAllProducts}
                       >
-                        <SelectTrigger className="h-14 bg-white/5 border-white/10 text-white rounded-xl focus:ring-indigo-500/50">
+                        <SelectTrigger className="h-14 bg-muted/50 border-border text-foreground rounded-xl focus:ring-primary/50">
                           <SelectValue placeholder={
                             isLoadingAllProducts ? "Chargement des produits..." : 
                             isErrorProducts ? "Erreur de chargement" : 
                             "Choisir un produit..."
                           } />
                         </SelectTrigger>
-                        <SelectContent className="bg-gray-900 border-white/10 text-white max-h-[300px]">
+                        <SelectContent className="bg-foreground border-border/10 text-background max-h-[300px]">
                           {isLoadingAllProducts ? (
-                            <div className="p-4 text-center text-white/40 text-sm flex items-center justify-center gap-2">
+                            <div className="p-4 text-center text-muted-foreground text-sm flex items-center justify-center gap-2">
                               <RefreshCw className="h-4 w-4 animate-spin" />
                               Chargement...
                             </div>
                           ) : isErrorProducts ? (
-                            <div className="p-4 text-center text-rose-400 text-sm">
+                            <div className="p-4 text-center text-destructive text-sm">
                               Erreur lors du chargement des produits
                             </div>
                           ) : filteredProducts.length === 0 ? (
-                            <div className="p-4 text-center text-white/40 text-sm">
+                            <div className="p-4 text-center text-muted-foreground text-sm">
                               {productSearch ? "Aucun produit correspondant" : "Aucun produit trouvé"}
                             </div>
                           ) : (
@@ -198,7 +198,7 @@ export function MovementFormTab({ allProducts, isLoadingAllProducts, isErrorProd
                               <SelectItem key={p.id} value={p.id.toString()}>
                                 <div className="flex flex-col">
                                   <span className="font-semibold">{p.name}</span>
-                                  <span className="text-[10px] text-white/40 font-mono">{p.sku} | Stock: {p.current_stock}</span>
+                                  <span className="text-[10px] text-muted-foreground font-mono">{p.sku} | Stock: {p.current_stock}</span>
                                 </div>
                               </SelectItem>
                             ))
@@ -210,14 +210,14 @@ export function MovementFormTab({ allProducts, isLoadingAllProducts, isErrorProd
 
                  <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-2">
-                       <Label className="text-white/70 font-bold uppercase text-[10px] tracking-widest pl-1">
+                       <Label className="text-foreground font-bold uppercase text-[10px] tracking-widest pl-1">
                         {movementFormType === 'transfer' ? 'Magasin Source' : 'Magasin'}
                        </Label>
                        <Select value={fromPosId} onValueChange={setFromPosId}>
-                          <SelectTrigger className="h-14 bg-white/5 border-white/10 text-white rounded-xl focus:ring-indigo-500/50">
+                          <SelectTrigger className="h-14 bg-muted/50 border-border text-foreground rounded-xl focus:ring-primary/50">
                             <SelectValue placeholder="Choisir..." />
                           </SelectTrigger>
-                          <SelectContent className="bg-gray-900 border-white/10 text-white">
+                          <SelectContent className="bg-foreground border-border/10 text-background">
                             {pointsOfSale?.results?.map((pos: PointOfSale) => (
                               <SelectItem key={pos.id} value={pos.id.toString()}>{pos.name}</SelectItem>
                             ))}
@@ -227,12 +227,12 @@ export function MovementFormTab({ allProducts, isLoadingAllProducts, isErrorProd
 
                     {movementFormType === 'transfer' ? (
                        <div className="space-y-2">
-                        <Label className="text-white/70 font-bold uppercase text-[10px] tracking-widest pl-1">Magasin Destination</Label>
+                        <Label className="text-foreground font-bold uppercase text-[10px] tracking-widest pl-1">Magasin Destination</Label>
                         <Select value={toPosId} onValueChange={setToPosId}>
-                           <SelectTrigger className="h-14 bg-white/5 border-white/10 text-white rounded-xl focus:ring-indigo-500/50">
+                           <SelectTrigger className="h-14 bg-muted/50 border-border text-foreground rounded-xl focus:ring-primary/50">
                              <SelectValue placeholder="Dest..." />
                            </SelectTrigger>
-                           <SelectContent className="bg-gray-900 border-white/10 text-white">
+                           <SelectContent className="bg-foreground border-border/10 text-background">
                              {pointsOfSale?.results?.filter((pos: PointOfSale) => pos.id.toString() !== fromPosId).map((pos: PointOfSale) => (
                                <SelectItem key={pos.id} value={pos.id.toString()}>{pos.name}</SelectItem>
                              ))}
@@ -241,13 +241,13 @@ export function MovementFormTab({ allProducts, isLoadingAllProducts, isErrorProd
                        </div>
                     ) : (
                       <div className="space-y-2">
-                        <Label className="text-white/70 font-bold uppercase text-[10px] tracking-widest pl-1">Quantité</Label>
+                        <Label className="text-foreground font-bold uppercase text-[10px] tracking-widest pl-1">Quantité</Label>
                         <Input 
                           type="number" 
                           placeholder="0" 
                           value={quantity}
                           onChange={(e) => setQuantity(e.target.value)}
-                          className="h-14 bg-white/5 border-white/10 text-white rounded-xl focus:ring-indigo-500/50 text-xl font-bold text-center" 
+                          className="h-14 bg-muted/50 border-border text-foreground rounded-xl focus:ring-primary/50 text-xl font-bold text-center" 
                         />
                       </div>
                     )}
@@ -255,34 +255,34 @@ export function MovementFormTab({ allProducts, isLoadingAllProducts, isErrorProd
 
                  {movementFormType === 'transfer' && (
                     <div className="space-y-2">
-                       <Label className="text-white/70 font-bold uppercase text-[10px] tracking-widest pl-1">Quantité à transférer</Label>
+                       <Label className="text-foreground font-bold uppercase text-[10px] tracking-widest pl-1">Quantité à transférer</Label>
                        <Input 
                         type="number" 
                         placeholder="0" 
                         value={quantity}
                         onChange={(e) => setQuantity(e.target.value)}
-                        className="h-14 bg-white/5 border-white/10 text-white rounded-xl focus:ring-indigo-500/50 text-xl font-bold text-center" 
+                        className="h-14 bg-muted/50 border-border text-foreground rounded-xl focus:ring-primary/50 text-xl font-bold text-center" 
                        />
                     </div>
                  )}
 
                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="space-y-2">
-                        <Label className="text-white/70 font-bold uppercase text-[10px] tracking-widest pl-1">Date de l'opération</Label>
+                        <Label className="text-foreground font-bold uppercase text-[10px] tracking-widest pl-1">Date de l'opération</Label>
                         <Input 
                           type="date" 
                           value={operationDate}
                           onChange={(e) => setOperationDate(e.target.value)}
-                          className="h-12 sm:h-14 bg-white/5 border-white/10 text-white rounded-xl focus:ring-indigo-500/50" 
+                          className="h-12 sm:h-14 bg-muted/50 border-border text-foreground rounded-xl focus:ring-primary/50" 
                         />
                     </div>
                     <div className="space-y-2">
-                       <Label className="text-white/70 font-bold uppercase text-[10px] tracking-widest pl-1">Référence / Commande</Label>
+                       <Label className="text-foreground font-bold uppercase text-[10px] tracking-widest pl-1">Référence / Commande</Label>
                        <Input 
                          placeholder="Ex: INV-2024-001" 
                          value={reference}
                          onChange={(e) => setReference(e.target.value)}
-                         className="h-12 sm:h-14 bg-white/5 border-white/10 text-white rounded-xl focus:ring-indigo-500/50" 
+                         className="h-12 sm:h-14 bg-muted/50 border-border text-foreground rounded-xl focus:ring-primary/50" 
                        />
                     </div>
                  </div>
@@ -291,13 +291,13 @@ export function MovementFormTab({ allProducts, isLoadingAllProducts, isErrorProd
                     <Button 
                       onClick={handleRecordMovement}
                       disabled={createMovementMutation.isPending}
-                      className="w-full h-14 bg-indigo-600 hover:bg-indigo-700 text-white rounded-2xl font-black text-lg shadow-xl shadow-indigo-500/20 transition-all active:scale-[0.98]"
+                      className="w-full h-14 bg-primary hover:bg-primary text-primary-foreground rounded-2xl font-black text-lg shadow-xl shadow-primary/20 transition-all active:scale-[0.98]"
                     >
                       {createMovementMutation.isPending ? "Enregistrement..." : (
                         movementFormType === 'transfer' ? "Confirmer le transfert" : "Enregistrer le mouvement"
                       )}
                     </Button>
-                    <p className="text-center text-white/40 text-[10px] mt-4 uppercase tracking-[0.2em] font-medium">L'inventaire sera mis à jour en temps réel</p>
+                    <p className="text-center text-muted-foreground text-[10px] mt-4 uppercase tracking-[0.2em] font-medium">L'inventaire sera mis à jour en temps réel</p>
                  </div>
                </div>
              </Card>

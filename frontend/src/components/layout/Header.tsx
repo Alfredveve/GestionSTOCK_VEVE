@@ -27,7 +27,7 @@ export function Header({ onMenuClick }: HeaderProps) {
   };
 
   return (
-    <header className="h-16 border-b bg-card flex items-center justify-between px-4 md:px-6 sticky top-0 z-40">
+    <header data-app-chrome className="h-16 border-b bg-card flex items-center justify-between px-4 md:px-6 sticky top-0 z-40">
       <div className="flex items-center w-full md:w-1/3 gap-3">
         <button 
           onClick={onMenuClick}
@@ -60,7 +60,7 @@ export function Header({ onMenuClick }: HeaderProps) {
               </div>
               <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-primary-foreground transition-colors relative">
                 <span className="font-bold text-sm">V</span>
-                <span className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full bg-green-500 border-2 border-background"></span>
+                <span className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full bg-success border-2 border-background"></span>
               </div>
             </DropdownMenuPrimitive.Trigger>
             
@@ -73,13 +73,13 @@ export function Header({ onMenuClick }: HeaderProps) {
               >
                 {/* User Info Header */}
                 <div className="flex items-start gap-3 p-3 mb-2 bg-muted/30 rounded-lg">
-                  <div className="h-10 w-10 rounded-full bg-blue-500 flex items-center justify-center text-white shrink-0">
+                  <div className="h-10 w-10 rounded-full bg-primary flex items-center justify-center text-primary-foreground shrink-0">
                     <span className="font-bold">V</span>
                   </div>
                   <div className="flex flex-col overflow-hidden">
                     <span className="font-semibold text-sm truncate">veve</span>
                     <span className="text-xs text-muted-foreground truncate">codeshester@gmail.com</span>
-                    <span className="text-xs text-green-600 font-medium mt-1 flex items-center gap-1">
+                    <span className="text-xs text-success font-medium mt-1 flex items-center gap-1">
                       En ligne
                     </span>
                   </div>
@@ -91,7 +91,7 @@ export function Header({ onMenuClick }: HeaderProps) {
                 <DropdownMenuPrimitive.Item asChild>
                   <Link 
                     to="/sales" 
-                    className="flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded-md cursor-pointer outline-none transition-colors my-1"
+                    className="flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-primary hover:bg-primary/10 dark:hover:bg-blue-900/20 rounded-md cursor-pointer outline-none transition-colors my-1"
                   >
                     <Zap className="h-4 w-4 fill-current" />
                     Vente Rapide (POS)

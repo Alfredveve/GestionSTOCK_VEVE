@@ -21,7 +21,7 @@ export function InvoiceHeader({
     const navigate = useNavigate();
 
     return (
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 no-print bg-white p-4 rounded-3xl shadow-sm border border-muted/20">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 no-print bg-card p-4 rounded-3xl shadow-sm border border-muted/20">
             <div className="flex items-center gap-4">
                 <Button variant="outline" size="icon"
                     onClick={() => navigate('/invoices')}
@@ -45,7 +45,7 @@ export function InvoiceHeader({
                             onClick={() => setSelectedTemplate(template)}
                             className={`px-3 py-1.5 rounded-xl text-[10px] font-black uppercase transition-all ${
                                 selectedTemplate === template 
-                                    ? 'bg-white text-primary shadow-sm' 
+                                    ? 'bg-card text-primary shadow-sm' 
                                     : 'text-muted-foreground hover:text-foreground'
                             }`}
                         >

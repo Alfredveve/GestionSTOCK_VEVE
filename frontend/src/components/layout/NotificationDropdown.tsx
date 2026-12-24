@@ -84,12 +84,12 @@ export function NotificationDropdown() {
 
   const getNotificationIcon = (type: string) => {
     const colors = {
-      info: 'text-blue-500',
-      warning: 'text-orange-500',
-      success: 'text-green-500',
-      error: 'text-red-500',
+      info: 'text-primary',
+      warning: 'text-warning',
+      success: 'text-success',
+      error: 'text-destructive',
     };
-    return colors[type as keyof typeof colors] || 'text-gray-500';
+    return colors[type as keyof typeof colors] || 'text-muted-foreground';
   };
 
   return (
@@ -102,7 +102,7 @@ export function NotificationDropdown() {
         >
           <Bell className="h-5 w-5" />
           {unreadCount > 0 && (
-            <span className="absolute top-0 right-0 h-5 w-5 rounded-full bg-red-500 text-white text-xs flex items-center justify-center font-bold">
+            <span className="absolute top-0 right-0 h-5 w-5 rounded-full bg-destructive text-destructive-foreground text-xs flex items-center justify-center font-bold">
               {unreadCount > 9 ? '9+' : unreadCount}
             </span>
           )}
@@ -142,7 +142,7 @@ export function NotificationDropdown() {
                 <p>Chargement...</p>
               </div>
             ) : error ? (
-              <div className="p-8 text-center text-red-500">
+              <div className="p-8 text-center text-destructive">
                 <p>{error}</p>
                 <button
                   onClick={fetchNotifications}

@@ -26,7 +26,7 @@ export function InvoiceSummary({ invoice }: InvoiceSummaryProps) {
                 )}
 
                 {discount > 0 && (
-                    <div className="flex justify-between items-center text-sm text-rose-500">
+                    <div className="flex justify-between items-center text-sm text-destructive">
                         <span>Remise</span>
                         <span className="font-bold">- {formatCurrency(discount)}</span>
                     </div>
@@ -39,14 +39,14 @@ export function InvoiceSummary({ invoice }: InvoiceSummaryProps) {
                     <span className="text-xl font-black text-foreground">{formatCurrency(totalAmount)}</span>
                 </div>
 
-                <div className="flex justify-between items-center p-3 bg-emerald-500/5 rounded-xl border border-emerald-500/20">
-                    <span className="text-sm font-bold text-emerald-600">Montant payé</span>
-                    <span className="text-lg font-bold text-emerald-600">{formatCurrency(amountPaid)}</span>
+                <div className="flex justify-between items-center p-3 bg-success/5 rounded-xl border border-success/20">
+                    <span className="text-sm font-bold text-success">Montant payé</span>
+                    <span className="text-lg font-bold text-success">{formatCurrency(amountPaid)}</span>
                 </div>
 
-                <div className="flex justify-between items-center p-4 bg-rose-500/5 rounded-xl border border-rose-500/20">
-                    <span className="text-base font-bold text-rose-600">Reste à payer</span>
-                    <span className="text-2xl font-black text-rose-600">{formatCurrency(balance)}</span>
+                <div className="flex justify-between items-center p-4 bg-destructive/5 rounded-xl border border-destructive/20">
+                    <span className="text-base font-bold text-destructive">Reste à payer</span>
+                    <span className="text-2xl font-black text-destructive">{formatCurrency(balance)}</span>
                 </div>
             </div>
         </div>

@@ -85,7 +85,7 @@ export function AdvancedAnalytics() {
     <div className="space-y-8 p-1">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h2 className="text-3xl font-black tracking-tight bg-linear-to-r from-indigo-500 to-purple-600 bg-clip-text text-transparent">
+          <h2 className="text-3xl font-black tracking-tight bg-linear-to-r from-primary to-primary bg-clip-text text-transparent">
             Analyses Avancées
           </h2>
           <p className="text-muted-foreground">Insights stratégiques sur les stocks et les performances de vente.</p>
@@ -96,10 +96,10 @@ export function AdvancedAnalytics() {
              <input 
                type="text" 
                placeholder="Rechercher analyse..." 
-               className="pl-10 pr-4 py-2 rounded-xl bg-card border border-slate-200 dark:border-slate-800 focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all text-sm w-[200px]"
+               className="pl-10 pr-4 py-2 rounded-xl bg-card border border-border dark:border-slate-800 focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all text-sm w-[200px]"
              />
           </div>
-          <Button className="bg-indigo-600 hover:bg-indigo-700 shadow-lg shadow-indigo-600/20 rounded-xl">
+          <Button className="bg-primary hover:bg-primary shadow-lg shadow-primary/20 rounded-xl">
              Intelligence Artificielle <ChevronRight className="ml-2 h-4 w-4" />
           </Button>
         </div>
@@ -107,32 +107,32 @@ export function AdvancedAnalytics() {
 
       {/* Analytics KPIs */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <Card className="border-none shadow-xl bg-indigo-50 dark:bg-indigo-900/10 border-indigo-100 dark:border-indigo-800">
+        <Card className="border-none shadow-xl bg-primary/10 dark:bg-indigo-900/10 border-primary dark:border-indigo-800">
           <CardContent className="pt-6">
              <div className="flex items-center justify-between">
                 <div>
-                   <p className="text-sm font-bold text-indigo-600 dark:text-indigo-400 uppercase tracking-wider">Valeur Totale du Stock</p>
+                   <p className="text-sm font-bold text-primary dark:text-indigo-400 uppercase tracking-wider">Valeur Totale du Stock</p>
                    <h3 className="text-3xl font-black mt-1">{formatCurrency(stats?.total_stock_value || 0)}</h3>
                 </div>
-                <div className="h-14 w-14 rounded-2xl bg-indigo-500 text-white flex items-center justify-center shadow-lg shadow-indigo-500/30">
+                <div className="h-14 w-14 rounded-2xl bg-primary text-primary-foreground flex items-center justify-center shadow-lg shadow-primary/30">
                    <Package className="h-7 w-7" />
                 </div>
              </div>
              <div className="mt-4 flex items-center gap-2">
-                <Badge variant="secondary" className="bg-indigo-200 text-indigo-800 dark:bg-indigo-800/40 dark:text-indigo-300">ACTIF</Badge>
+                <Badge variant="secondary" className="bg-primary text-primary dark:bg-indigo-800/40 dark:text-indigo-300">ACTIF</Badge>
                 <span className="text-xs text-muted-foreground">{stats?.total_products_count} références au total</span>
              </div>
           </CardContent>
         </Card>
 
-        <Card className="border-none shadow-xl bg-rose-50 dark:bg-rose-900/10 border-rose-100 dark:border-rose-800">
+        <Card className="border-none shadow-xl bg-destructive/10 dark:bg-rose-900/10 border-destructive dark:border-rose-800">
           <CardContent className="pt-6">
              <div className="flex items-center justify-between">
                 <div>
-                   <p className="text-sm font-bold text-rose-600 dark:text-rose-400 uppercase tracking-wider">Alertes de Rupture</p>
-                   <h3 className="text-3xl font-black mt-1 text-rose-600">{stats?.low_stock_count || 0}</h3>
+                   <p className="text-sm font-bold text-destructive dark:text-rose-400 uppercase tracking-wider">Alertes de Rupture</p>
+                   <h3 className="text-3xl font-black mt-1 text-destructive">{stats?.low_stock_count || 0}</h3>
                 </div>
-                <div className="h-14 w-14 rounded-2xl bg-rose-500 text-white flex items-center justify-center shadow-lg shadow-rose-500/30">
+                <div className="h-14 w-14 rounded-2xl bg-destructive text-destructive-foreground flex items-center justify-center shadow-lg shadow-destructive/30">
                    <AlertTriangle className="h-7 w-7" />
                 </div>
              </div>
@@ -143,18 +143,18 @@ export function AdvancedAnalytics() {
           </CardContent>
         </Card>
 
-        <Card className="border-none shadow-xl bg-emerald-50 dark:bg-emerald-900/10 border-emerald-100 dark:border-emerald-800">
+        <Card className="border-none shadow-xl bg-success/10 dark:bg-emerald-900/10 border-success dark:border-emerald-800">
           <CardContent className="pt-6">
              <div className="flex items-center justify-between">
                 <div>
-                   <p className="text-sm font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider">Volume de Ventes</p>
+                   <p className="text-sm font-bold text-success dark:text-emerald-400 uppercase tracking-wider">Volume de Ventes</p>
                    <h3 className="text-3xl font-black mt-1">{stats?.today_orders || 0}</h3>
                 </div>
-                <div className="h-14 w-14 rounded-2xl bg-emerald-500 text-white flex items-center justify-center shadow-lg shadow-emerald-500/30">
+                <div className="h-14 w-14 rounded-2xl bg-success text-success-foreground flex items-center justify-center shadow-lg shadow-success/30">
                    <TrendingUp className="h-7 w-7" />
                 </div>
              </div>
-             <div className="mt-4 flex items-center gap-2 text-emerald-600 text-xs font-bold">
+             <div className="mt-4 flex items-center gap-2 text-success text-xs font-bold">
                 <ArrowRight className="h-3 w-3" /> Aujourd'hui
              </div>
           </CardContent>
@@ -166,7 +166,7 @@ export function AdvancedAnalytics() {
         <Card className="border-none shadow-2xl bg-card/40 backdrop-blur-sm">
           <CardHeader>
             <div className="flex items-center gap-3">
-               <div className="p-3 bg-purple-100 dark:bg-purple-900/20 text-purple-600 rounded-xl">
+               <div className="p-3 bg-primary/15 dark:bg-purple-900/20 text-primary rounded-xl">
                   <BarChart3 className="h-6 w-6" />
                </div>
                <div>
@@ -208,7 +208,7 @@ export function AdvancedAnalytics() {
         <Card className="border-none shadow-2xl bg-card/40 backdrop-blur-sm">
           <CardHeader>
             <div className="flex items-center gap-3">
-               <div className="p-3 bg-blue-100 dark:bg-blue-900/20 text-blue-600 rounded-xl">
+               <div className="p-3 bg-primary/15 dark:bg-blue-900/20 text-primary rounded-xl">
                   <Layers className="h-6 w-6" />
                </div>
                <div>
@@ -287,7 +287,7 @@ export function AdvancedAnalytics() {
                    <CardTitle className="text-xl font-bold">Watchlist Stock Bas</CardTitle>
                    <CardDescription>Produits nécessitant un réapprovisionnement.</CardDescription>
                 </div>
-                <Badge className="bg-rose-100 text-rose-700 hover:bg-rose-100 border-none px-3 py-1">
+                <Badge className="bg-destructive/15 text-destructive hover:bg-destructive/15 border-none px-3 py-1">
                   Attention
                 </Badge>
              </div>
@@ -295,13 +295,13 @@ export function AdvancedAnalytics() {
           <CardContent className="flex-1 overflow-hidden">
              <div className="space-y-4">
                 {lowStockProducts.slice(0, 5).map((product: LowStockProduct) => (
-                   <div key={product.id} className="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-100 dark:border-slate-800 transition-all cursor-pointer group">
+                   <div key={product.id} className="flex items-center justify-between p-3 rounded-xl bg-muted dark:bg-slate-800/50 hover:bg-muted dark:hover:bg-slate-800 border border-border dark:border-slate-800 transition-all cursor-pointer group">
                       <div className="flex items-center gap-4">
-                         <div className="h-10 w-10 shrink-0 rounded-lg bg-white overflow-hidden border border-slate-200 shadow-sm transition-transform group-hover:scale-105">
+                         <div className="h-10 w-10 shrink-0 rounded-lg bg-card overflow-hidden border border-border shadow-sm transition-transform group-hover:scale-105">
                             {product.image ? (
                               <img src={product.image} alt={product.name} className="h-full w-full object-cover" />
                             ) : (
-                              <Package className="h-full w-full p-2 text-slate-300" />
+                              <Package className="h-full w-full p-2 text-muted-foreground" />
                             )}
                          </div>
                          <div>
@@ -310,10 +310,10 @@ export function AdvancedAnalytics() {
                          </div>
                       </div>
                       <div className="text-right">
-                         <div className="text-sm font-black text-rose-500">{product.quantity} restants</div>
-                         <div className="h-1.5 w-24 bg-slate-200 dark:bg-slate-700 rounded-full mt-1 overflow-hidden">
+                         <div className="text-sm font-black text-destructive">{product.quantity} restants</div>
+                         <div className="h-1.5 w-24 bg-border dark:bg-slate-700 rounded-full mt-1 overflow-hidden">
                             <div 
-                              className="h-full bg-rose-500" 
+                              className="h-full bg-destructive" 
                               style={{ width: `${(product.quantity / product.threshold) * 100}%` }}
                             ></div>
                          </div>
@@ -328,7 +328,7 @@ export function AdvancedAnalytics() {
                 )}
              </div>
           </CardContent>
-          <div className="p-4 border-t border-slate-100 dark:border-slate-800">
+          <div className="p-4 border-t border-border dark:border-slate-800">
              <Button 
                variant="ghost" 
                className="w-full text-primary font-bold group"

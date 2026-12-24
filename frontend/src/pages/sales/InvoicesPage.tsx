@@ -225,24 +225,24 @@ export function InvoicesPage() {
           <Badge variant="outline" className="text-primary border-primary/20 bg-primary/5 uppercase tracking-widest text-[10px] font-bold py-1 px-3 rounded-full w-fit">
             Espace Finance
           </Badge>
-          <h2 className="text-4xl font-black tracking-tight bg-linear-to-r from-gray-900 to-gray-600 dark:from-white dark:to-gray-400 bg-clip-text text-transparent">
+          <h2 className="text-4xl font-black tracking-tight bg-linear-to-r from-foreground to-muted-foreground bg-clip-text text-transparent">
             Facturation
           </h2>
           <p className="text-muted-foreground text-lg font-medium max-w-2xl">
             Gérez vos factures clients, suivez les encaissements et analysez votre trésorerie en temps réel.
           </p>
         </div>
-        <div className="flex items-center gap-3 bg-white/50 dark:bg-slate-900/50 p-2 rounded-2xl border border-white/20 shadow-lg backdrop-blur-sm">
-          <Button variant="ghost" size="sm" onClick={handleExportExcel} disabled={isExporting !== null} className="hover:bg-green-50 text-slate-600 hover:text-green-700 transition-colors">
+        <div className="flex items-center gap-3 bg-card/50 dark:bg-slate-900/50 p-2 rounded-2xl border border-border/20 shadow-lg backdrop-blur-sm">
+          <Button variant="ghost" size="sm" onClick={handleExportExcel} disabled={isExporting !== null} className="hover:bg-success/10 text-muted-foreground hover:text-success transition-colors">
             {isExporting === 'excel' ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <FileSpreadsheet className="mr-2 h-4 w-4" />}
             Excel
           </Button>
-          <div className="w-px h-6 bg-slate-200" />
-          <Button variant="ghost" size="sm" onClick={handleExportPdf} disabled={isExporting !== null} className="hover:bg-red-50 text-slate-600 hover:text-red-700 transition-colors">
+          <div className="w-px h-6 bg-border" />
+          <Button variant="ghost" size="sm" onClick={handleExportPdf} disabled={isExporting !== null} className="hover:bg-destructive/10 text-muted-foreground hover:text-destructive transition-colors">
             {isExporting === 'pdf' ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <FileText className="mr-2 h-4 w-4" />}
             PDF
           </Button>
-          <Button onClick={() => navigate('/invoices/new')} className="ml-2 bg-primary hover:bg-primary/90 text-white shadow-lg shadow-primary/25 rounded-xl px-6">
+          <Button onClick={() => navigate('/invoices/new')} className="ml-2 bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-primary/25 rounded-xl px-6">
             <Plus className="mr-2 h-4 w-4" />
             Nouvelle Facture
           </Button>
@@ -257,12 +257,12 @@ export function InvoicesPage() {
       </motion.div>
 
       {/* Filters & Search - Glassmorphism Bar */}
-      <motion.div variants={itemVariants} className="sticky top-4 z-30 bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl border border-white/20 shadow-sm rounded-2xl p-2 flex flex-col md:flex-row gap-4 items-center justify-between">
-        <div className="flex gap-1 p-1 bg-slate-100/50 dark:bg-slate-800/50 rounded-xl">
+      <motion.div variants={itemVariants} className="sticky top-4 z-30 bg-card/80 dark:bg-slate-900/80 backdrop-blur-xl border border-border/20 shadow-sm rounded-2xl p-2 flex flex-col md:flex-row gap-4 items-center justify-between">
+        <div className="flex gap-1 p-1 bg-muted/50 dark:bg-slate-800/50 rounded-xl">
           <FilterTab active={statusFilter === 'all'} onClick={() => setStatusFilter('all')} label="Tout" count={statusCounts.all} />
-          <FilterTab active={statusFilter === 'paid'} onClick={() => setStatusFilter('paid')} label="Payées" count={statusCounts.paid} icon={CheckCircle2} color="text-emerald-600" />
-          <FilterTab active={statusFilter === 'partial'} onClick={() => setStatusFilter('partial')} label="Partielles" count={statusCounts.partial} icon={Clock} color="text-amber-600" />
-          <FilterTab active={statusFilter === 'unpaid'} onClick={() => setStatusFilter('unpaid')} label="Impayées" count={statusCounts.unpaid} icon={AlertCircle} color="text-rose-600" />
+          <FilterTab active={statusFilter === 'paid'} onClick={() => setStatusFilter('paid')} label="Payées" count={statusCounts.paid} icon={CheckCircle2} color="text-success" />
+          <FilterTab active={statusFilter === 'partial'} onClick={() => setStatusFilter('partial')} label="Partielles" count={statusCounts.partial} icon={Clock} color="text-warning" />
+          <FilterTab active={statusFilter === 'unpaid'} onClick={() => setStatusFilter('unpaid')} label="Impayées" count={statusCounts.unpaid} icon={AlertCircle} color="text-destructive" />
         </div>
 
         <div className="relative w-full md:w-96 group">
@@ -271,7 +271,7 @@ export function InvoicesPage() {
           </div>
           <Input 
             placeholder="Rechercher une facture (N°, Client)..." 
-            className="pl-10 h-11 bg-transparent border-transparent hover:bg-slate-50 focus:bg-white focus:border-primary/20 focus:ring-4 focus:ring-primary/10 transition-all rounded-xl"
+            className="pl-10 h-11 bg-transparent border-transparent hover:bg-muted focus:bg-card focus:border-primary/20 focus:ring-4 focus:ring-primary/10 transition-all rounded-xl"
             value={searchQuery} 
             onChange={(e) => setSearchQuery(e.target.value)} 
           />
@@ -280,18 +280,18 @@ export function InvoicesPage() {
 
       {/* Table Card */}
       <motion.div variants={itemVariants}>
-        <Card className="border-none shadow-2xl bg-white/70 dark:bg-slate-900/70 backdrop-blur-xl ring-1 ring-slate-200/50 dark:ring-slate-800/50 overflow-hidden rounded-3xl">
+        <Card className="border-none shadow-2xl bg-card/70 dark:bg-slate-900/70 backdrop-blur-xl ring-1 ring-border/50 dark:ring-slate-800/50 overflow-hidden rounded-3xl">
           <CardContent className="p-0">
             <Table>
-              <TableHeader className="bg-slate-50/80 dark:bg-slate-800/50 backdrop-blur-sm border-b border-slate-100">
+              <TableHeader className="bg-muted/80 dark:bg-slate-800/50 backdrop-blur-sm border-b border-border">
                 <TableRow className="hover:bg-transparent border-none">
-                  <TableHead className="pl-8 py-5 text-xs font-bold uppercase tracking-wider text-slate-500">N° Facture</TableHead>
-                  <TableHead className="py-5 text-xs font-bold uppercase tracking-wider text-slate-500">Client</TableHead>
-                  <TableHead className="py-5 text-xs font-bold uppercase tracking-wider text-slate-500">Statut</TableHead>
-                  <TableHead className="py-5 text-xs font-bold uppercase tracking-wider text-slate-500">Date</TableHead>
-                  <TableHead className="text-right py-5 text-xs font-bold uppercase tracking-wider text-slate-500">Total</TableHead>
-                  <TableHead className="text-right py-5 text-xs font-bold uppercase tracking-wider text-slate-500">Solde</TableHead>
-                  <TableHead className="text-right pr-8 py-5 text-xs font-bold uppercase tracking-wider text-slate-500">Actions</TableHead>
+                  <TableHead className="pl-8 py-5 text-xs font-bold uppercase tracking-wider text-muted-foreground">N° Facture</TableHead>
+                  <TableHead className="py-5 text-xs font-bold uppercase tracking-wider text-muted-foreground">Client</TableHead>
+                  <TableHead className="py-5 text-xs font-bold uppercase tracking-wider text-muted-foreground">Statut</TableHead>
+                  <TableHead className="py-5 text-xs font-bold uppercase tracking-wider text-muted-foreground">Date</TableHead>
+                  <TableHead className="text-right py-5 text-xs font-bold uppercase tracking-wider text-muted-foreground">Total</TableHead>
+                  <TableHead className="text-right py-5 text-xs font-bold uppercase tracking-wider text-muted-foreground">Solde</TableHead>
+                  <TableHead className="text-right pr-8 py-5 text-xs font-bold uppercase tracking-wider text-muted-foreground">Actions</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -300,15 +300,15 @@ export function InvoicesPage() {
                     <TableRow><TableCell colSpan={7} className="h-64 text-center">
                       <div className="flex flex-col items-center gap-3">
                         <Loader2 className="h-8 w-8 animate-spin text-primary opacity-50" />
-                        <p className="text-sm font-medium text-slate-400">Chargement des factures...</p>
+                        <p className="text-sm font-medium text-muted-foreground">Chargement des factures...</p>
                       </div>
                     </TableCell></TableRow>
                   ) : filteredInvoices.length === 0 ? (
                     <TableRow>
                       <TableCell colSpan={7} className="h-64 text-center">
                         <div className="flex flex-col items-center gap-3 opacity-50">
-                          <FileText className="h-12 w-12 text-slate-300" />
-                          <p className="text-lg font-medium text-slate-500">Aucune facture trouvée</p>
+                          <FileText className="h-12 w-12 text-muted-foreground" />
+                          <p className="text-lg font-medium text-muted-foreground">Aucune facture trouvée</p>
                           <Button variant="link" onClick={() => setStatusFilter('all')} className="text-primary">Voir toutes les factures</Button>
                         </div>
                       </TableCell>
@@ -320,7 +320,7 @@ export function InvoicesPage() {
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, scale: 0.95 }}
                       transition={{ duration: 0.2, delay: index * 0.05 }}
-                      className="group hover:bg-slate-50/80 dark:hover:bg-slate-800/50 transition-colors border-b border-slate-50 last:border-0"
+                      className="group hover:bg-muted/80 dark:hover:bg-slate-800/50 transition-colors border-b border-border last:border-0"
                     >
                       <TableCell className="pl-8 py-4">
                         <div className="flex flex-col">
@@ -328,11 +328,11 @@ export function InvoicesPage() {
                           <span className="text-[10px] text-muted-foreground uppercase">{inv.point_of_sale_name || 'POS'}</span>
                         </div>
                       </TableCell>
-                      <TableCell className="py-4 font-bold text-slate-700 dark:text-slate-200">{inv.client_name}</TableCell>
+                      <TableCell className="py-4 font-bold text-muted-foreground dark:text-slate-200">{inv.client_name}</TableCell>
                       <TableCell className="py-4"><StatusBadge balance={getBalance(inv)} total={Number(inv.total_amount)} /></TableCell>
-                      <TableCell className="py-4 text-sm text-slate-500">{new Date(inv.date_created || "").toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: 'numeric' })}</TableCell>
-                      <TableCell className="text-right py-4 font-black text-slate-700 dark:text-slate-200">{formatCurrency(Number(inv.total_amount))}</TableCell>
-                      <TableCell className="text-right py-4 font-bold text-red-600">{formatCurrency(Number(inv.total_amount) - Number(inv.amount_paid))}</TableCell>
+                      <TableCell className="py-4 text-sm text-muted-foreground">{new Date(inv.date_created || "").toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: 'numeric' })}</TableCell>
+                      <TableCell className="text-right py-4 font-black text-muted-foreground dark:text-slate-200">{formatCurrency(Number(inv.total_amount))}</TableCell>
+                      <TableCell className="text-right py-4 font-bold text-destructive">{formatCurrency(Number(inv.total_amount) - Number(inv.amount_paid))}</TableCell>
                       <TableCell className="text-right pr-8 py-4">
                         <InvoiceActions 
                           invoice={inv} 
@@ -377,12 +377,12 @@ function FilterTab({ active, onClick, label, count, icon: Icon, color }: { activ
     <Button 
       variant="ghost" 
       onClick={onClick} 
-      className={`relative h-9 px-4 rounded-lg transition-all ${active ? 'bg-white shadow-sm text-foreground hover:bg-white' : 'text-muted-foreground hover:bg-black/5 dark:hover:bg-white/5'}`}
+      className={`relative h-9 px-4 rounded-lg transition-all ${active ? 'bg-card shadow-sm text-foreground hover:bg-card' : 'text-muted-foreground hover:bg-black/5 dark:hover:bg-muted/50'}`}
     >
       {active && (
         <motion.div
             layoutId="activeFilter"
-            className="absolute inset-0 bg-white dark:bg-slate-700 rounded-lg shadow-sm"
+            className="absolute inset-0 bg-card dark:bg-slate-700 rounded-lg shadow-sm"
             initial={false}
             transition={{ type: "spring", stiffness: 500, damping: 30 }}
         />
@@ -390,7 +390,7 @@ function FilterTab({ active, onClick, label, count, icon: Icon, color }: { activ
       <span className="relative z-10 flex items-center font-medium">
         {Icon && <Icon className={`mr-2 h-4 w-4 ${active && color ? color : ''}`} />}
         {label}
-        {count > 0 && <Badge variant="secondary" className={`ml-2 h-5 min-w-5 px-1 text-[10px] ${active ? 'bg-slate-100 text-slate-900' : ''}`}>{count}</Badge>}
+        {count > 0 && <Badge variant="secondary" className={`ml-2 h-5 min-w-5 px-1 text-[10px] ${active ? 'bg-muted text-foreground' : ''}`}>{count}</Badge>}
       </span>
     </Button>
   );
@@ -400,7 +400,7 @@ function StatusBadge({ balance, total }: { balance: number, total: number }) {
   const isPaid = balance <= 0;
   const isPartial = balance > 0 && balance < total;
   return (
-    <Badge className={`gap-1 font-bold text-[10px] uppercase ${isPaid ? 'bg-emerald-500/10 text-emerald-500' : isPartial ? 'bg-amber-500/10 text-amber-500' : 'bg-rose-500/10 text-rose-500'}`} variant="outline">
+    <Badge className={`gap-1 font-bold text-[10px] uppercase ${isPaid ? 'bg-success/10 text-success' : isPartial ? 'bg-warning/10 text-warning' : 'bg-destructive/10 text-destructive'}`} variant="outline">
       {isPaid ? <CheckCircle2 className="h-3 w-3" /> : isPartial ? <Clock className="h-3 w-3" /> : <AlertCircle className="h-3 w-3" />}
       {isPaid ? 'Payée' : isPartial ? 'Partielle' : 'Impayée'}
     </Badge>

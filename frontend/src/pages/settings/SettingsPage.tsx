@@ -125,8 +125,8 @@ export function SettingsPage() {
     <div className="space-y-8 animate-in fade-in duration-700">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-black tracking-tight text-slate-900">Paramètres</h1>
-          <p className="text-slate-500 font-bold uppercase text-[10px] tracking-[0.2em] mt-1">Configuration du système</p>
+          <h1 className="text-3xl font-black tracking-tight text-foreground">Paramètres</h1>
+          <p className="text-muted-foreground font-bold uppercase text-[10px] tracking-[0.2em] mt-1">Configuration du système</p>
         </div>
         <Button onClick={handleSave} disabled={isSaving} className="h-12 px-8 rounded-2xl font-black bg-primary shadow-xl shadow-primary/20 transition-all hover:scale-105 active:scale-95">
           {isSaving ? <RefreshCw className="mr-2 h-5 w-5 animate-spin" /> : <Save className="mr-2 h-5 w-5" />}
@@ -137,12 +137,12 @@ export function SettingsPage() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
         <div className="lg:col-span-4 space-y-3">
           {menuItems.map((item) => (
-            <button key={item.id} onClick={() => setActiveSegment(item.id)} className={`w-full flex items-center gap-4 p-5 rounded-3xl transition-all duration-300 text-left ${activeSegment === item.id ? 'bg-white shadow-xl shadow-slate-200/50 ring-1 ring-slate-200 scale-[1.02]' : 'hover:bg-white/50 text-slate-500'}`}>
-              <div className={`h-12 w-12 rounded-2xl flex items-center justify-center transition-colors ${activeSegment === item.id ? 'bg-primary text-white' : 'bg-slate-100 text-slate-400'}`}>
+            <button key={item.id} onClick={() => setActiveSegment(item.id)} className={`w-full flex items-center gap-4 p-5 rounded-3xl transition-all duration-300 text-left ${activeSegment === item.id ? 'bg-card shadow-xl shadow-border/50 ring-1 ring-border scale-[1.02]' : 'hover:bg-card/50 text-muted-foreground'}`}>
+              <div className={`h-12 w-12 rounded-2xl flex items-center justify-center transition-colors ${activeSegment === item.id ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground'}`}>
                 <item.icon className="h-6 w-6" />
               </div>
               <div>
-                <p className={`font-black text-sm uppercase tracking-wider ${activeSegment === item.id ? 'text-slate-900' : 'text-slate-500'}`}>{item.label}</p>
+                <p className={`font-black text-sm uppercase tracking-wider ${activeSegment === item.id ? 'text-foreground' : 'text-muted-foreground'}`}>{item.label}</p>
                 <p className="text-[10px] font-bold opacity-60 leading-tight mt-0.5">{item.desc}</p>
               </div>
             </button>
@@ -152,16 +152,16 @@ export function SettingsPage() {
         <div className="lg:col-span-8">
           <AnimatePresence mode="wait">
             <motion.div key={activeSegment} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.3 }}>
-              <Card className="border-none shadow-2xl shadow-slate-200/50 rounded-[2.5rem] overflow-hidden">
-                <CardHeader className="p-8 border-b bg-slate-50/50">
+              <Card className="border-none shadow-2xl shadow-border/50 rounded-[2.5rem] overflow-hidden">
+                <CardHeader className="p-8 border-b bg-muted/50">
                   <div className="flex items-center gap-4 text-primary">
-                    {menuItems.find(i => i.id === activeSegment)?.icon && <div className="h-10 w-10 rounded-xl bg-white shadow-sm flex items-center justify-center ring-1 ring-slate-200">
+                    {menuItems.find(i => i.id === activeSegment)?.icon && <div className="h-10 w-10 rounded-xl bg-card shadow-sm flex items-center justify-center ring-1 ring-border">
                       {(() => {
                         const Icon = menuItems.find(i => i.id === activeSegment)?.icon;
                         return Icon ? <Icon className="h-5 w-5" /> : null;
                       })()}
                     </div>}
-                    <CardTitle className="text-xl font-black text-slate-900 uppercase tracking-tight">{menuItems.find(i => i.id === activeSegment)?.label}</CardTitle>
+                    <CardTitle className="text-xl font-black text-foreground uppercase tracking-tight">{menuItems.find(i => i.id === activeSegment)?.label}</CardTitle>
                   </div>
                 </CardHeader>
                 <CardContent className="p-8">
@@ -197,8 +197,8 @@ export function SettingsPage() {
                   <div className="space-y-6">
                     <div className="flex items-center justify-between p-6 bg-muted/10 rounded-3xl">
                       <div className="flex items-center gap-4">
-                        <div className="h-12 w-12 rounded-2xl bg-amber-500/10 flex items-center justify-center"><Shield className="h-6 w-6 text-amber-600" /></div>
-                        <div><p className="font-black text-sm">Mot de passe</p><p className="text-xs font-bold text-slate-500">Modifier le mot de passe de votre compte</p></div>
+                        <div className="h-12 w-12 rounded-2xl bg-warning/10 flex items-center justify-center"><Shield className="h-6 w-6 text-warning" /></div>
+                        <div><p className="font-black text-sm">Mot de passe</p><p className="text-xs font-bold text-muted-foreground">Modifier le mot de passe de votre compte</p></div>
                       </div>
                       <Button variant="outline" onClick={() => setIsPasswordModalOpen(true)} className="rounded-xl font-bold text-xs h-10">Changer</Button>
                     </div>
@@ -207,8 +207,8 @@ export function SettingsPage() {
 
                 {activeSegment === 'maintenance' && (
                   <div className="space-y-6">
-                    <div className="p-8 bg-red-50 border border-red-100 rounded-4xl space-y-4">
-                      <div className="flex items-start gap-4 text-red-600">
+                    <div className="p-8 bg-destructive/10 border border-destructive rounded-4xl space-y-4">
+                      <div className="flex items-start gap-4 text-destructive">
                         <AlertTriangle className="h-6 w-6 mt-1 shrink-0" />
                         <div>
                           <h3 className="font-black text-lg uppercase tracking-tight">Zone de danger</h3>
@@ -224,7 +224,7 @@ export function SettingsPage() {
                           variant="destructive" 
                           onClick={handleReset}
                           disabled={isSaving}
-                          className="w-full h-14 rounded-2xl font-black text-sm uppercase tracking-widest shadow-xl shadow-red-200 transition-all hover:scale-[1.02] active:scale-95 bg-red-600 hover:bg-red-700"
+                          className="w-full h-14 rounded-2xl font-black text-sm uppercase tracking-widest shadow-xl shadow-destructive transition-all hover:scale-[1.02] active:scale-95 bg-destructive hover:bg-destructive"
                         >
                           {isSaving ? <RefreshCw className="mr-2 h-5 w-5 animate-spin" /> : <Trash2 className="mr-2 h-5 w-5" />}
                           Réinitialiser l'application
