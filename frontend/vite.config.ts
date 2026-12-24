@@ -1,36 +1,60 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import path from 'path'
+import { randomBytes } from 'crypto'
 import { VitePWA } from 'vite-plugin-pwa'
 
-// En-têtes de sécurité pour le serveur de développement et de prévisualisation.
-// Le frontend ne charge que ses propres ressources (et l'API via le proxy /api).
-const securityHeaders = {
-    'X-Frame-Options': 'DENY',
-    'X-Content-Type-Options': 'nosniff',
-    'Referrer-Policy': 'same-origin',
-    'Content-Security-Policy': [
-        "default-src 'self'",
-        // Vite (HMR, React Refresh) et l'application utilisent des scripts en ligne en développement
-        // Seul script inline en développement : le préambule React Refresh injecté par @vitejs/plugin-react.
-        // Si cette version du plugin change, recalculer le hash (sha256 du contenu du <script> servi par `/`).
-        "script-src 'self' 'sha256-Z2/iFzh9VMlVkEOar1f/oSHWwQk3ve1qk/C2WdsC4Xk=' 'unsafe-eval'",
-        "style-src 'self' 'unsafe-inline'",
-        "img-src 'self'",
-        "font-src 'self'",
-        "connect-src 'self'",
-        "manifest-src 'self'",
-        "worker-src 'self'",
-        "frame-ancestors 'none'",
-        "base-uri 'self'",
-        "form-action 'self'",
-    ].join('; '),
+// Nonce pour les styles injectés par Vite en développement (CSS importé et overlay d'erreur).
+// Généré au démarrage du serveur de développement : une valeur par processus, pas par requête.
+// Le build de production ne contient aucun style en ligne et n'en a pas besoin.
+const devStyleNonce = randomBytes(16).toString('base64')
+
+// Sonner (toasts) injecte son CSS dans des balises <style> sans nonce, au chargement du module.
+// Hashes sha256 des deux contenus, relevés dans la console du navigateur (violations style-src) :
+// - le CSS principal de sonner (__insertCSS dans sonner.js) ;
+// - un second bloc injecté par sonner, sans source identifiée dans le cache de dépendances.
+// Si sonner est mis à jour, relever à nouveau les violations style-src et mettre ces hashes à jour :
+// une valeur périmée se voit dans la console du navigateur.
+const SONNER_STYLE_HASHES = "'sha256-CIxDM5jnsGiKqXs2v7NKCY5MzdR9gu6TtiMJrDw29AY=' 'sha256-47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU='"
+
+// En-têtes de sécurité. Le frontend ne charge que ses propres ressources (et l'API via le proxy /api).
+// Aucun style en ligne n'est autorisé à part les deux exceptions ci-dessus (nonce dev, hash Sonner) ;
+// framer-motion applique ses règles par CSSOM (insertRule), que la CSP ne bloque pas.
+function buildSecurityHeaders(styleSrc: string): Record<string, string> {
+    return {
+        'X-Frame-Options': 'DENY',
+        'X-Content-Type-Options': 'nosniff',
+        'Referrer-Policy': 'same-origin',
+        'Content-Security-Policy': [
+            "default-src 'self'",
+            // Vite (HMR, React Refresh) et l'application utilisent des scripts en ligne en développement
+            // Seul script inline en développement : le préambule React Refresh injecté par @vitejs/plugin-react.
+            // Si cette version du plugin change, recalculer le hash (sha256 du contenu du <script> servi par `/`).
+            "script-src 'self' 'sha256-Z2/iFzh9VMlVkEOar1f/oSHWwQk3ve1qk/C2WdsC4Xk='",
+            `style-src ${styleSrc}`,
+            "img-src 'self'",
+            "font-src 'self'",
+            "connect-src 'self'",
+            "manifest-src 'self'",
+            "worker-src 'self'",
+            "frame-ancestors 'none'",
+            "base-uri 'self'",
+            "form-action 'self'",
+        ].join('; '),
+    }
 }
 
+const devSecurityHeaders = buildSecurityHeaders(`'self' 'nonce-${devStyleNonce}' ${SONNER_STYLE_HASHES}`)
+const previewSecurityHeaders = buildSecurityHeaders(`'self' ${SONNER_STYLE_HASHES}`)
+
 // https://vite.dev/config/
-export default defineConfig({
+export default defineConfig(({ command }) => ({
+    html: {
+        // Le nonce n'est injecté que dans les pages servies par le serveur de développement.
+        cspNonce: command === 'serve' ? devStyleNonce : undefined,
+    },
     preview: {
-        headers: securityHeaders,
+        headers: previewSecurityHeaders,
     },
     plugins: [
         react(),
@@ -48,7 +72,7 @@ export default defineConfig({
         }
     },
     server: {
-        headers: securityHeaders,
+        headers: devSecurityHeaders,
         proxy: {
             '/api': {
                 target: 'http://127.0.0.1:8000',
@@ -85,4 +109,4 @@ export default defineConfig({
     define: {
         'process.env': {}
     }
-})
+}))
