@@ -34,12 +34,16 @@ import { NotificationPage } from '@/pages/notifications/NotificationPage';
 import { SalesDashboard } from '@/pages/sales/SalesDashboard';
 
 function App() {
-  const { isAuthenticated, user, checkAuth } = useAuthStore();
+  const { isAuthenticated, sessionChecked, checkAuth } = useAuthStore();
 
-  // Après un rechargement, le jeton est conservé mais pas le profil : on le recharge
+  // Au démarrage, la session est vérifiée auprès du serveur (cookies httpOnly, non lisibles en JS)
   useEffect(() => {
-    if (isAuthenticated && !user) checkAuth();
-  }, [isAuthenticated, user, checkAuth]);
+    checkAuth();
+  }, [checkAuth]);
+
+  if (!sessionChecked) {
+    return <div className="min-h-screen bg-card" aria-busy="true" />;
+  }
 
   return (
     <Router>

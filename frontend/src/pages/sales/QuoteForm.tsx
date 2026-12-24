@@ -164,11 +164,11 @@ export function QuoteForm() {
               <div className="relative"><Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
                 <Input placeholder="Rechercher..." className="pl-10" value={productSearch} onChange={e => setProductSearch(e.target.value)} onFocus={() => setIsSearchFocused(true)} />
                 {isSearchFocused && (
-                  <div className="absolute z-10 w-full mt-1 bg-white border rounded-md shadow-lg max-h-60 overflow-auto">
+                  <div className="absolute z-10 w-full mt-1 bg-card border rounded-md shadow-lg max-h-60 overflow-auto">
                     {productsData?.results?.map(p => (
-                      <div key={p.id} className="p-2 hover:bg-gray-100 cursor-pointer flex justify-between" onClick={() => { handleAddItem(p); setIsSearchFocused(false); }}>
+                      <div key={p.id} className="p-2 hover:bg-muted cursor-pointer flex justify-between" onClick={() => { handleAddItem(p); setIsSearchFocused(false); }}>
                         <div><div className="font-bold text-sm">{p.name}</div><div className="text-xs text-muted-foreground">{p.sku}</div></div>
-                        <div className="text-sm font-bold text-emerald-600">{formatGNF(Number(quoteType === 'wholesale' ? p.wholesale_selling_price : p.selling_price))}</div>
+                        <div className="text-sm font-bold text-success">{formatGNF(Number(quoteType === 'wholesale' ? p.wholesale_selling_price : p.selling_price))}</div>
                       </div>
                     ))}
                   </div>
@@ -183,7 +183,7 @@ export function QuoteForm() {
                       <TableCell><Input type="number" value={item.quantity} onChange={e => updateItem(i, 'quantity', parseInt(e.target.value) || 1)} className="w-16 h-8 text-center" /></TableCell>
                       <TableCell><Input type="number" value={item.unit_price} onChange={e => updateItem(i, 'unit_price', parseFloat(e.target.value) || 0)} className="w-24 h-8 text-right" /></TableCell>
                       <TableCell><Input type="number" value={item.discount} onChange={e => updateItem(i, 'discount', parseFloat(e.target.value) || 0)} className="w-16 h-8 text-right" /></TableCell>
-                      <TableCell><Button variant="ghost" size="icon" onClick={() => setItems(prev => prev.filter((_, idx) => idx !== i))}><Trash2 className="h-4 w-4 text-rose-500" /></Button></TableCell>
+                      <TableCell><Button variant="ghost" size="icon" onClick={() => setItems(prev => prev.filter((_, idx) => idx !== i))}><Trash2 className="h-4 w-4 text-destructive" /></Button></TableCell>
                     </TableRow>
                   ))}
                 </TableBody>

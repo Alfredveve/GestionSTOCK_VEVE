@@ -32,6 +32,6 @@ describe('StatsCard Component', () => {
         
         // Find the value element which should have the color class
         const valueElement = screen.getByText(/500.*GNF/);
-        expect(valueElement).toHaveClass('text-emerald-600');
+        expect(valueElement).toHaveClass('text-success');
     });
 });

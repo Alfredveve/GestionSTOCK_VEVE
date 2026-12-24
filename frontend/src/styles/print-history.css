@@ -1,0 +1,81 @@
+/*
+ * Styles d'impression de l'historique des mouvements de stock.
+ * Fichier CSS statique (la CSP interdit les <style> injectés depuis le JSX).
+ *
+ * Toutes les règles sont limitées à la page qui contient [data-print-content],
+ * afin de ne pas modifier l'impression des autres pages (factures, devis, commandes).
+ */
+@media print {
+  @page {
+    margin: 1cm;
+    size: A4 landscape;
+  }
+
+  /* Masque tout par défaut, sauf le contenu imprimable */
+  body:has([data-print-content]) {
+    background: white !important;
+    color: black !important;
+  }
+
+  body:has([data-print-content]) * {
+    visibility: hidden;
+    box-shadow: none !important;
+    transition: none !important;
+  }
+
+  body:has([data-print-content]) [data-print-content],
+  body:has([data-print-content]) [data-print-content] * {
+    visibility: visible !important;
+  }
+
+  body:has([data-print-content]) [data-print-content] {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 100%;
+    min-height: 100%;
+    margin: 0;
+    padding: 0;
+    background: white !important;
+    color: black !important;
+    z-index: 9999;
+  }
+
+  body:has([data-print-content]) [data-print-content] table,
+  body:has([data-print-content]) [data-print-content] th,
+  body:has([data-print-content]) [data-print-content] td,
+  body:has([data-print-content]) [data-print-content] div,
+  body:has([data-print-content]) [data-print-content] span,
+  body:has([data-print-content]) [data-print-content] p,
+  body:has([data-print-content]) [data-print-content] h1 {
+    color: black !important;
+    text-shadow: none !important;
+  }
+
+  body:has([data-print-content]) [data-print-content] table {
+    width: 100% !important;
+    border-collapse: collapse !important;
+  }
+
+  body:has([data-print-content]) [data-print-content] th,
+  body:has([data-print-content]) [data-print-content] td {
+    border: 1px solid #ccc !important;
+    padding: 8px !important;
+    text-align: left !important;
+  }
+
+  /* Lignes des écrans sombres : fond blanc pour rester lisibles sur papier */
+  body:has([data-print-content]) [data-print-content] tr,
+  body:has([data-print-content]) [data-print-content] td {
+    background-color: white !important;
+  }
+
+  body:has([data-print-content]) [data-print-content] th {
+    background-color: #f0f0f0 !important;
+    font-weight: bold !important;
+  }
+
+  body:has([data-print-content]) [data-print-hide] {
+    display: none !important;
+  }
+}

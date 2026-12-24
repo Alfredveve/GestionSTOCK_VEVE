@@ -13,28 +13,28 @@ interface StatsCardProps {
 export function StatsCard({ label, value, icon: Icon, color }: StatsCardProps) {
   const colorMap = {
     blue: {
-      text: "text-blue-600",
-      bg: "bg-blue-50",
-      border: "border-blue-200",
-      icon: "text-blue-500"
+      text: "text-primary",
+      bg: "bg-primary/10",
+      border: "border-primary",
+      icon: "text-primary"
     },
     emerald: {
-      text: "text-emerald-600",
-      bg: "bg-emerald-50",
-      border: "border-emerald-200",
-      icon: "text-emerald-500"
+      text: "text-success",
+      bg: "bg-success/10",
+      border: "border-success",
+      icon: "text-success"
     },
     rose: {
-      text: "text-rose-600",
-      bg: "bg-rose-50",
-      border: "border-rose-200",
-      icon: "text-rose-500"
+      text: "text-destructive",
+      bg: "bg-destructive/10",
+      border: "border-destructive",
+      icon: "text-destructive"
     },
     amber: {
-      text: "text-amber-600",
-      bg: "bg-amber-50",
-      border: "border-amber-200",
-      icon: "text-amber-500"
+      text: "text-warning",
+      bg: "bg-warning/10",
+      border: "border-warning",
+      icon: "text-warning"
     }
   };
 
@@ -50,7 +50,7 @@ export function StatsCard({ label, value, icon: Icon, color }: StatsCardProps) {
               {formatCurrency(value)}
             </h3>
           </div>
-          <div className={cn("p-3 rounded-2xl bg-white dark:bg-slate-800 shadow-sm", colors.icon)}>
+          <div className={cn("p-3 rounded-2xl bg-card dark:bg-slate-800 shadow-sm", colors.icon)}>
             <Icon className="h-6 w-6" />
           </div>
         </div>

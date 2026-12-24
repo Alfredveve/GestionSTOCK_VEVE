@@ -87,11 +87,11 @@ export function ProfitReport() {
 
         {/* Global Summary */}
         <div className="space-y-6">
-          <Card className="border-none shadow-xl bg-linear-to-br from-slate-800 to-slate-900 text-white">
+          <Card className="border-none shadow-xl bg-linear-to-br from-card to-muted text-foreground">
             <CardContent className="pt-6">
               <div className="flex items-center gap-4 mb-4">
-                <div className="p-3 bg-white/10 rounded-2xl">
-                   <DollarSign className="h-6 w-6 text-emerald-400" />
+                <div className="p-3 bg-muted rounded-2xl">
+                   <DollarSign className="h-6 w-6 text-success" />
                 </div>
                 <div>
                   <p className="text-xs opacity-70 font-bold uppercase tracking-wider">Cumul Annuel (Net)</p>
@@ -106,9 +106,9 @@ export function ProfitReport() {
                   </h3>
                 </div>
               </div>
-              <div className="h-2 w-full bg-white/10 rounded-full overflow-hidden">
+              <div className="h-2 w-full bg-muted rounded-full overflow-hidden">
                 <div 
-                  className="h-full bg-emerald-500 transition-all duration-500" 
+                  className="h-full bg-success transition-all duration-500" 
                   style={{ 
                     width: `${(() => {
                       const currentYear = new Date().getFullYear();
@@ -147,7 +147,7 @@ export function ProfitReport() {
                     const previousMonth = parseFloat(sortedReports[1].net_interest);
                     if (previousMonth === 0) return 'text-muted-foreground';
                     const change = ((lastMonth - previousMonth) / previousMonth) * 100;
-                    return change >= 0 ? 'text-emerald-500' : 'text-red-500';
+                    return change >= 0 ? 'text-success' : 'text-destructive';
                   })()}`}>
                     {(() => {
                       const sortedReports = (reports?.results || []).sort((a, b) => {
@@ -165,7 +165,7 @@ export function ProfitReport() {
                 </div>
                 <div className="flex justify-between items-center text-sm">
                   <span className="text-muted-foreground">Marge Moyenne</span>
-                  <span className="font-bold text-blue-500">
+                  <span className="font-bold text-primary">
                     {(() => {
                       const reportsWithSales = (reports?.results || []).filter(r => parseFloat(r.total_sales_brut) > 0);
                       if (reportsWithSales.length === 0) return 'N/A';
@@ -186,7 +186,7 @@ export function ProfitReport() {
 
       {/* Reports Table */}
       <Card className="border-none shadow-2xl bg-card/40 backdrop-blur-md overflow-hidden">
-        <CardHeader className="border-b border-white/10 bg-muted/5 pb-4">
+        <CardHeader className="border-b border-border/10 bg-muted/5 pb-4">
           <div className="flex items-center justify-between">
             <div className="space-y-1">
               <CardTitle className="text-xl font-black flex items-center gap-2">
@@ -203,10 +203,10 @@ export function ProfitReport() {
           </div>
         </CardHeader>
         <CardContent className="p-0">
-          <div className="rounded-md border-t border-white/5">
+          <div className="rounded-md border-t border-border/5">
             <Table>
               <TableHeader>
-                <TableRow className="bg-muted/10 border-white/5 hover:bg-muted/20">
+                <TableRow className="bg-muted/10 border-border/5 hover:bg-muted/20">
                   <TableHead className="py-5 pl-6 font-bold uppercase text-[11px] tracking-widest text-muted-foreground w-[180px]">Période</TableHead>
                   <TableHead className="font-bold uppercase text-[11px] tracking-widest text-muted-foreground">Ventes Brutes</TableHead>
                   <TableHead className="font-bold uppercase text-[11px] tracking-widest text-muted-foreground">COGS (Achats)</TableHead>
@@ -235,10 +235,10 @@ export function ProfitReport() {
                     </TableCell>
                   </TableRow>
                 ) : reports?.results?.map((r) => (
-                  <TableRow key={r.id} className="group border-white/5 hover:bg-white/5 transition-all duration-200">
+                  <TableRow key={`${r.year}-${r.month}-${r.point_of_sale}`} className="group border-border hover:bg-muted/50 transition-all duration-200">
                     <TableCell className="pl-6 py-4">
                       <div className="flex items-center gap-2">
-                        <div className="h-2 w-2 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.4)]"></div>
+                        <div className="h-2 w-2 rounded-full bg-success shadow-[0_0_8px_rgba(16,185,129,0.4)]"></div>
                         <span className="font-bold text-sm text-foreground/90 capitalize">
                           {new Date(r.year, r.month - 1).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })}
                         </span>
@@ -246,14 +246,14 @@ export function ProfitReport() {
                     </TableCell>
                     <TableCell className="text-sm font-medium text-foreground/70 group-hover:text-foreground transition-colors">{formatCurrency(r.total_sales_brut)}</TableCell>
                     <TableCell className="text-sm font-medium text-foreground/70 group-hover:text-foreground transition-colors">{formatCurrency(r.total_cost_of_goods)}</TableCell>
-                    <TableCell className="text-sm font-medium text-rose-500">-{formatCurrency(r.total_expenses)}</TableCell>
+                    <TableCell className="text-sm font-medium text-destructive">-{formatCurrency(r.total_expenses)}</TableCell>
                     <TableCell>
-                      <Badge variant="secondary" className="bg-blue-500/10 text-blue-600 dark:text-blue-400 hover:bg-blue-500/20 transition-colors font-bold">
+                      <Badge variant="secondary" className="bg-primary/10 text-primary dark:text-blue-400 hover:bg-primary/20 transition-colors font-bold">
                         {formatCurrency(r.gross_profit)}
                       </Badge>
                     </TableCell>
                     <TableCell className="pr-6 text-right">
-                      <span className="text-emerald-500 dark:text-emerald-400 font-black text-base shadow-sm">
+                      <span className="text-success dark:text-emerald-400 font-black text-base shadow-sm">
                         {formatCurrency(r.net_interest)}
                       </span>
                     </TableCell>

@@ -1,0 +1,23 @@
+# Ne jamais embarquer de secrets, de base locale, de dépendances ni de caches dans l'image
+.git
+.github
+.env
+.env.*
+**/.env
+**/.env.*
+venv
+**/venv
+**/__pycache__
+**/*.pyc
+PGStock/db.sqlite3
+PGStock/media
+PGStock/staticfiles
+PGStock/sent_emails
+frontend/node_modules
+frontend/dist
+.agents
+.claude
+.playwright-mcp
+*.png
+*.log
+sent_emails

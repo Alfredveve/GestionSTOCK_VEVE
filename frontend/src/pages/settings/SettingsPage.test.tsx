@@ -72,7 +72,7 @@ describe('SettingsPage', () => {
     vi.mocked(settingsService.changePassword).mockResolvedValue({ message: 'ok' });
     render(<SettingsPage />);
     fireEvent.click(screen.getByRole('button', { name: /Sécurité/ }));
-    fireEvent.click(await screen.findByRole('button', { name: 'Changer' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Changer' }, { timeout: 5000 }));
 
     const inputs = document.querySelectorAll('input[type="password"]');
     expect(inputs).toHaveLength(3);

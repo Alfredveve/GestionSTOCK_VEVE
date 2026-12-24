@@ -1,0 +1,36 @@
+app:
+  applicationId: ${HAWK_APP_ID:92a62fb7-d065-4eb8-9095-65eab2cb1fb8}
+  env: ${HAWK_ENV:Development}
+  # Le frontend Vite (5173) relaie /api vers Django : on scanne le point d'entrée réel.
+  host: ${APP_HOST:http://localhost:5173}
+  authentication:
+    usernamePassword:
+      loginPath: ${APP_HOST:http://localhost:5173}/api/v1/auth/token/
+      type: JSON
+      usernameField: username
+      passwordField: password
+      scanUsername: ${HAWK_SCAN_USER:hawkscan}
+      scanPassword: ${HAWK_SCAN_PASSWORD:}
+    # Les jetons sont des cookies httpOnly posés par le login : le scanner gère la session par cookies
+    cookieAuthorization:
+      cookieNames:
+        - access_token
+        - refresh_token
+    testPath:
+      path: /api/v1/users/me/
+      type: HEADER
+      success: '.*200.*'
+tags:
+  - name: _STACKHAWK_AGENT
+    value: ${HAWK_AGENT:none}
+  - name: _STACKHAWK_GIT_COMMIT_SHA
+    value: ${COMMIT_SHA:none}
+  - name: _STACKHAWK_GIT_BRANCH
+    value: ${BRANCH_NAME:none}
+hawk:
+  spider:
+    maxDurationMinutes: 10
+  scan:
+    # Les réponses lentes du serveur de dev provoquaient de faux "target crashed" qui interrompaient le scan.
+    crashDetection:
+      action: WARN

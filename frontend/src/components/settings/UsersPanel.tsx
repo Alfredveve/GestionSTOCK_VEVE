@@ -45,7 +45,7 @@ export function UsersPanel() {
     return <div className="flex justify-center py-10"><Loader2 className="h-6 w-6 animate-spin text-primary" /></div>;
   }
   if (isError) {
-    return <p role="alert" className="text-sm font-bold text-red-600">{getApiErrorMessage(error) || 'Impossible de charger les utilisateurs.'}</p>;
+    return <p role="alert" className="text-sm font-bold text-destructive">{getApiErrorMessage(error) || 'Impossible de charger les utilisateurs.'}</p>;
   }
 
   const pending = users.filter(u => !u.is_active).length;
@@ -53,27 +53,27 @@ export function UsersPanel() {
   return (
     <div className="space-y-4">
       {pending > 0 && (
-        <div className="flex items-center gap-3 p-4 rounded-2xl bg-amber-50 border border-amber-100 text-amber-700 text-sm font-bold">
+        <div className="flex items-center gap-3 p-4 rounded-2xl bg-warning/10 border border-warning text-warning text-sm font-bold">
           <Clock className="h-5 w-5 shrink-0" />
           {pending} compte{pending > 1 ? 's' : ''} en attente d'activation
         </div>
       )}
 
-      <ul className="divide-y divide-slate-100">
+      <ul className="divide-y divide-border">
         {users.map(u => (
           <li key={u.id} className="flex items-center justify-between gap-4 py-4">
             <div className="min-w-0">
-              <p className="font-black text-sm text-slate-900 truncate">
+              <p className="font-black text-sm text-foreground truncate">
                 {u.username}
                 {u.id === currentUser?.id && <span className="ml-2 text-[10px] font-bold text-primary uppercase">(vous)</span>}
               </p>
-              <p className="text-xs font-bold text-slate-500 truncate">{u.email || 'Sans email'} · {roleLabel(u)}</p>
-              <p className="text-[11px] text-slate-400">
+              <p className="text-xs font-bold text-muted-foreground truncate">{u.email || 'Sans email'} · {roleLabel(u)}</p>
+              <p className="text-[11px] text-muted-foreground">
                 Inscrit le {formatDate(u.date_joined)} · Dernière connexion : {formatDate(u.last_login)}
               </p>
             </div>
             <div className="flex items-center gap-3 shrink-0">
-              <span className={`text-[10px] font-black uppercase tracking-wider px-3 py-1 rounded-full ${u.is_active ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}`}>
+              <span className={`text-[10px] font-black uppercase tracking-wider px-3 py-1 rounded-full ${u.is_active ? 'bg-success/10 text-success' : 'bg-warning/10 text-warning'}`}>
                 {u.is_active ? 'Actif' : 'En attente'}
               </span>
               {isAdmin && u.id !== currentUser?.id && (

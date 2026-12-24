@@ -75,7 +75,7 @@ export function OrderPaymentDialog({ open, onOpenChange, order, onSuccess }: Ord
         <DialogHeader>
           <DialogTitle>Régler la commande</DialogTitle>
           <DialogDescription>
-            Commande {order.order_number} - Reste à payer: <span className="font-bold text-rose-500">{formatCurrency(remaining)}</span>
+            Commande {order.order_number} - Reste à payer: <span className="font-bold text-destructive">{formatCurrency(remaining)}</span>
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="grid gap-4 py-4">

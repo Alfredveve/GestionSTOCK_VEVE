@@ -74,3 +74,6 @@ PGStock/inventory/management/commands/test_*.py
 
 # Sauvegardes locales de la base SQLite
 *.sqlite3.bak*
+
+# Captures d'ecran locales a la racine (donnees personnelles et de l'entreprise)
+/*.png

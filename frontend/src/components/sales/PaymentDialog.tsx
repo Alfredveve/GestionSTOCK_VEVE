@@ -77,7 +77,7 @@ export function PaymentDialog({ open, onOpenChange, invoice, onSuccess }: Paymen
         <DialogHeader>
           <DialogTitle>Enregistrer un paiement</DialogTitle>
           <DialogDescription>
-            Commande {invoice.order_number} - Reste à payer: <span className="font-bold text-rose-500">{formatCurrency(balance)}</span>
+            Commande {invoice.order_number} - Reste à payer: <span className="font-bold text-destructive">{formatCurrency(balance)}</span>
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="grid gap-4 py-4">

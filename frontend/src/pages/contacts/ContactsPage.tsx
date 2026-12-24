@@ -83,29 +83,29 @@ export function ContactsPage() {
       label: 'Total Clients',
       value: clients.length,
       icon: Users,
-      color: 'text-blue-500',
-      bg: 'bg-blue-500/10'
+      color: 'text-primary',
+      bg: 'bg-primary/10'
     },
     {
       label: 'Total Fournisseurs',
       value: suppliers.length,
       icon: Truck,
-      color: 'text-purple-500',
-      bg: 'bg-purple-500/10'
+      color: 'text-primary',
+      bg: 'bg-primary/10'
     },
     {
       label: 'Nouveaux ce mois',
       value: Math.floor(clients.length * 0.1) + 2, // Mock stat
       icon: UserPlus,
-      color: 'text-emerald-500',
-      bg: 'bg-emerald-500/10'
+      color: 'text-success',
+      bg: 'bg-success/10'
     },
     {
       label: 'Villes couvertes',
       value: new Set([...clients, ...suppliers].map((c: Contact) => c.city).filter(Boolean)).size || 1,
       icon: Globe,
-      color: 'text-orange-500',
-      bg: 'bg-orange-500/10'
+      color: 'text-warning',
+      bg: 'bg-warning/10'
     }
   ], [clients, suppliers]);
 
@@ -147,7 +147,7 @@ export function ContactsPage() {
             y: [0, 50, 0],
           }}
           transition={{ duration: 25, repeat: Infinity, ease: "linear" }}
-          className="absolute top-[20%] -right-[10%] w-[35%] h-[35%] bg-blue-500/10 blur-[100px] rounded-full"
+          className="absolute top-[20%] -right-[10%] w-[35%] h-[35%] bg-primary/10 blur-[100px] rounded-full"
         />
         <motion.div
           animate={{ 
@@ -156,7 +156,7 @@ export function ContactsPage() {
             y: [0, -40, 0],
           }}
           transition={{ duration: 18, repeat: Infinity, ease: "linear" }}
-          className="absolute -bottom-[10%] left-[20%] w-[30%] h-[30%] bg-purple-500/10 blur-[110px] rounded-full"
+          className="absolute -bottom-[10%] left-[20%] w-[30%] h-[30%] bg-primary/10 blur-[110px] rounded-full"
         />
       </div>
 
@@ -211,7 +211,7 @@ export function ContactsPage() {
         <div className="p-8 space-y-8">
           {/* Controls Bar */}
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-            <div className="flex p-1.5 bg-muted/30 backdrop-blur-sm rounded-2xl w-fit border border-white/5">
+            <div className="flex p-1.5 bg-muted/30 backdrop-blur-sm rounded-2xl w-fit border border-border/5">
               <button
                 onClick={() => handleTabChange('clients')}
                 className={cn(
@@ -307,7 +307,7 @@ export function ContactsPage() {
                             <div className="flex items-center gap-4">
                               <div className={cn(
                                 "h-11 w-11 rounded-xl flex items-center justify-center font-black text-sm shadow-inner transition-transform group-hover:scale-110",
-                                activeTab === 'clients' ? "bg-blue-500/10 text-blue-500" : "bg-purple-500/10 text-purple-500"
+                                activeTab === 'clients' ? "bg-primary/10 text-primary" : "bg-primary/10 text-primary"
                               )}>
                                 {getInitials(contact.name)}
                               </div>

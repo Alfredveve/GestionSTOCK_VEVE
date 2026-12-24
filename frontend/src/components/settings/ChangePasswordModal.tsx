@@ -58,21 +58,21 @@ export function ChangePasswordModal({ isOpen, onClose }: ChangePasswordModalProp
 
   const passwordStrength = (password: string) => {
     if (password.length === 0) return { strength: 0, label: '', color: '' };
-    if (password.length < 8) return { strength: 25, label: 'Faible', color: 'bg-red-500' };
-    if (password.length < 12) return { strength: 50, label: 'Moyen', color: 'bg-orange-500' };
-    if (!/(?=.*[a-z])(?=.*[A-Z])(?=.*\d)/.test(password)) return { strength: 50, label: 'Moyen', color: 'bg-orange-500' };
-    return { strength: 100, label: 'Fort', color: 'bg-green-500' };
+    if (password.length < 8) return { strength: 25, label: 'Faible', color: 'bg-destructive' };
+    if (password.length < 12) return { strength: 50, label: 'Moyen', color: 'bg-warning' };
+    if (!/(?=.*[a-z])(?=.*[A-Z])(?=.*\d)/.test(password)) return { strength: 50, label: 'Moyen', color: 'bg-warning' };
+    return { strength: 100, label: 'Fort', color: 'bg-success' };
   };
 
   const strength = passwordStrength(newPassword);
 
   return (
     <Dialog open={isOpen} onOpenChange={handleClose}>
-      <DialogContent className="sm:max-w-md bg-white/95 backdrop-blur-xl border-none shadow-2xl rounded-3xl">
+      <DialogContent className="sm:max-w-md bg-card/95 backdrop-blur-xl border-none shadow-2xl rounded-3xl">
         <DialogHeader>
           <div className="flex items-center gap-3 mb-2">
-            <div className="p-2 bg-blue-50 rounded-xl">
-              <Lock className="h-5 w-5 text-blue-600" />
+            <div className="p-2 bg-primary/10 rounded-xl">
+              <Lock className="h-5 w-5 text-primary" />
             </div>
             <div>
               <DialogTitle className="text-xl font-black tracking-tight">Modifier le mot de passe</DialogTitle>
@@ -141,7 +141,7 @@ export function ChangePasswordModal({ isOpen, onClose }: ChangePasswordModalProp
                   />
                 </div>
                 <p className="text-[10px] font-bold text-muted-foreground">
-                  Force: <span className={strength.strength === 100 ? 'text-green-600' : strength.strength >= 50 ? 'text-orange-600' : 'text-red-600'}>{strength.label}</span>
+                  Force: <span className={strength.strength === 100 ? 'text-success' : strength.strength >= 50 ? 'text-warning' : 'text-destructive'}>{strength.label}</span>
                 </p>
               </div>
             )}
@@ -169,7 +169,7 @@ export function ChangePasswordModal({ isOpen, onClose }: ChangePasswordModalProp
                 {showConfirm ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
               </button>
               {confirmPassword && newPassword === confirmPassword && (
-                <CheckCircle2 className="absolute right-10 top-1/2 -translate-y-1/2 h-4 w-4 text-green-600" />
+                <CheckCircle2 className="absolute right-10 top-1/2 -translate-y-1/2 h-4 w-4 text-success" />
               )}
             </div>
           </div>
@@ -187,7 +187,7 @@ export function ChangePasswordModal({ isOpen, onClose }: ChangePasswordModalProp
             </Button>
             <Button
               type="submit"
-              className="flex-1 h-11 rounded-xl font-black bg-blue-600 hover:bg-blue-700"
+              className="flex-1 h-11 rounded-xl font-black bg-primary hover:bg-primary"
               disabled={isLoading}
             >
               {isLoading ? 'Modification...' : 'Confirmer'}

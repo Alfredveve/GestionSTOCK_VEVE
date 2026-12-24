@@ -75,8 +75,8 @@ export function ReportsPage() {
     <div className="space-y-6 animate-in fade-in duration-500">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-black text-slate-900 tracking-tight">Rapports & Analyses</h1>
-          <p className="text-sm text-slate-500 font-medium">Visualisez les performances de votre entreprise</p>
+          <h1 className="text-2xl font-black text-foreground tracking-tight">Rapports & Analyses</h1>
+          <p className="text-sm text-muted-foreground font-medium">Visualisez les performances de votre entreprise</p>
         </div>
         <div className="flex items-center gap-2">
           <Button variant="outline" size="sm" onClick={() => handleExport('excel')} className="rounded-xl font-bold h-10">
@@ -99,7 +99,7 @@ export function ReportsPage() {
             <div className="text-2xl font-black">
               {stats ? formatCurrency(stats.total_revenue || stats.total_sales_value || 0) : '...'}
             </div>
-            <p className="text-xs text-emerald-500 mt-1 flex items-center">
+            <p className="text-xs text-success mt-1 flex items-center">
               <TrendingUp className="mr-1 h-3 w-3" />
               Performances globales
             </p>

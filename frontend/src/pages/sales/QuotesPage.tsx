@@ -276,57 +276,57 @@ export function QuotesPage() {
 
       {/* Statistics Cards - Global Overview */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-        <Card className="border-none shadow-lg bg-linear-to-br from-blue-500/10 to-blue-600/5 backdrop-blur-sm">
+        <Card className="border-none shadow-lg bg-linear-to-br from-primary/10 to-primary/5 backdrop-blur-sm">
           <CardContent className="p-6">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-muted-foreground">Total Devis</p>
                 <p className="text-2xl font-black text-foreground mt-2">{quotes?.count || 0}</p>
               </div>
-              <div className="h-12 w-12 rounded-full bg-blue-500/20 flex items-center justify-center">
-                <FileBox className="h-6 w-6 text-blue-500" />
+              <div className="h-12 w-12 rounded-full bg-primary/20 flex items-center justify-center">
+                <FileBox className="h-6 w-6 text-primary" />
               </div>
             </div>
           </CardContent>
         </Card>
 
-        <Card className="border-none shadow-lg bg-linear-to-br from-amber-500/10 to-amber-600/5 backdrop-blur-sm">
+        <Card className="border-none shadow-lg bg-linear-to-br from-warning/10 to-warning/5 backdrop-blur-sm">
           <CardContent className="p-6">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-muted-foreground">Commandes en attente</p>
-                <p className="text-2xl font-black text-amber-600 mt-2">{dashStats?.pending_orders_count || 0}</p>
+                <p className="text-2xl font-black text-warning mt-2">{dashStats?.pending_orders_count || 0}</p>
               </div>
-              <div className="h-12 w-12 rounded-full bg-amber-500/20 flex items-center justify-center">
-                <Clock className="h-6 w-6 text-amber-600" />
+              <div className="h-12 w-12 rounded-full bg-warning/20 flex items-center justify-center">
+                <Clock className="h-6 w-6 text-warning" />
               </div>
             </div>
           </CardContent>
         </Card>
 
-        <Card className="border-none shadow-lg bg-linear-to-br from-emerald-500/10 to-emerald-600/5 backdrop-blur-sm">
+        <Card className="border-none shadow-lg bg-linear-to-br from-success/10 to-success/5 backdrop-blur-sm">
           <CardContent className="p-6">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-muted-foreground">Devis Convertis</p>
                 <p className="text-2xl font-black text-foreground mt-2">{stats.converted}</p>
               </div>
-              <div className="h-12 w-12 rounded-full bg-emerald-500/20 flex items-center justify-center">
-                <CheckCircle2 className="h-6 w-6 text-emerald-500" />
+              <div className="h-12 w-12 rounded-full bg-success/20 flex items-center justify-center">
+                <CheckCircle2 className="h-6 w-6 text-success" />
               </div>
             </div>
           </CardContent>
         </Card>
 
-        <Card className="border-none shadow-lg bg-linear-to-br from-indigo-500/10 to-indigo-600/5 backdrop-blur-sm">
+        <Card className="border-none shadow-lg bg-linear-to-br from-primary/10 to-primary/5 backdrop-blur-sm">
           <CardContent className="p-6">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-muted-foreground">En Cours (Devis)</p>
                 <p className="text-2xl font-black text-foreground mt-2">{stats.active}</p>
               </div>
-              <div className="h-12 w-12 rounded-full bg-indigo-500/20 flex items-center justify-center">
-                <ArrowRightLeft className="h-6 w-6 text-indigo-500" />
+              <div className="h-12 w-12 rounded-full bg-primary/20 flex items-center justify-center">
+                <ArrowRightLeft className="h-6 w-6 text-primary" />
               </div>
             </div>
           </CardContent>
@@ -335,11 +335,11 @@ export function QuotesPage() {
 
       <Tabs defaultValue="orders" className="w-full">
         <TabsList className="grid w-full max-w-[400px] grid-cols-2 mb-8 p-1 bg-muted/30 rounded-2xl">
-          <TabsTrigger value="orders" className="rounded-xl font-bold transition-all data-[state=active]:bg-white data-[state=active]:text-primary data-[state=active]:shadow-sm">
+          <TabsTrigger value="orders" className="rounded-xl font-bold transition-all data-[state=active]:bg-card data-[state=active]:text-primary data-[state=active]:shadow-sm">
             <ShoppingBag className="mr-2 h-4 w-4" />
             Commandes
             {dashStats?.pending_orders_count > 0 && (
-              <Badge variant="secondary" className="ml-2 bg-amber-500 text-white border-none animate-pulse">
+              <Badge variant="secondary" className="ml-2 bg-warning text-warning-foreground border-none animate-pulse">
                 {dashStats.pending_orders_count}
               </Badge>
             )}
@@ -349,7 +349,7 @@ export function QuotesPage() {
               </Badge>
             )}
           </TabsTrigger>
-          <TabsTrigger value="quotes" className="rounded-xl font-bold transition-all data-[state=active]:bg-white data-[state=active]:text-primary data-[state=active]:shadow-sm">
+          <TabsTrigger value="quotes" className="rounded-xl font-bold transition-all data-[state=active]:bg-card data-[state=active]:text-primary data-[state=active]:shadow-sm">
             <FileText className="mr-2 h-4 w-4" />
             Devis
           </TabsTrigger>
@@ -496,8 +496,8 @@ export function QuotesPage() {
                   </TableCell>
                   <TableCell>
                     <Badge className={`gap-1 font-bold text-[10px] uppercase ${
-                      quote.status === 'converted' ? 'bg-emerald-500/10 text-emerald-500 border-emerald-500/20' :
-                      quote.status === 'sent' ? 'bg-blue-500/10 text-blue-500 border-blue-500/20' :
+                      quote.status === 'converted' ? 'bg-success/10 text-success border-success/20' :
+                      quote.status === 'sent' ? 'bg-primary/10 text-primary border-primary/20' :
                       'bg-muted text-muted-foreground border-muted/50'
                     }`} variant="outline">
                       {quote.status === 'converted' ? <CheckCircle2 className="h-3 w-3" /> : <Clock className="h-3 w-3" />}
@@ -531,7 +531,7 @@ export function QuotesPage() {
                             <DropdownMenuItem 
                             onClick={() => convertMutation.mutate(quote.id)}
                             disabled={convertMutation.isPending}
-                            className="text-emerald-600 focus:text-emerald-700 focus:bg-emerald-50"
+                            className="text-success focus:text-success focus:bg-success/10"
                             >
                             <Rocket className="mr-2 h-4 w-4" />
                             Facturer
@@ -671,7 +671,7 @@ export function QuotesPage() {
                 variant={orderStatusFilter === 'pending' ? 'default' : 'outline'}
                 onClick={() => setOrderStatusFilter('pending')}
                 size="sm"
-                className={`rounded-lg h-9 ${orderStatusFilter !== 'pending' && dashStats?.pending_orders_count > 0 ? 'border-amber-500 text-amber-600' : ''}`}
+                className={`rounded-lg h-9 ${orderStatusFilter !== 'pending' && dashStats?.pending_orders_count > 0 ? 'border-warning text-warning' : ''}`}
               >
                 <Clock className="mr-2 h-4 w-4" />
                 En attente
@@ -736,10 +736,10 @@ export function QuotesPage() {
                       </TableCell>
                       <TableCell>
                         <Badge className={`font-bold capitalize ${
-                          order.status === 'pending' ? 'bg-amber-100 text-amber-700 border-amber-200' :
-                          order.status === 'validated' || order.status === 'delivered' ? 'bg-emerald-100 text-emerald-700 border-emerald-200' :
-                          order.status === 'cancelled' ? 'bg-red-100 text-red-700 border-red-200' :
-                          'bg-gray-100 text-gray-700 border-gray-200'
+                          order.status === 'pending' ? 'bg-warning/15 text-warning border-warning' :
+                          order.status === 'validated' || order.status === 'delivered' ? 'bg-success/15 text-success border-success' :
+                          order.status === 'cancelled' ? 'bg-destructive/15 text-destructive border-destructive' :
+                          'bg-muted text-muted-foreground border-border'
                         }`} variant="outline">
                           {order.status === 'pending' ? 'En attente' : 
                            order.status === 'validated' ? 'Validée' : 
@@ -770,7 +770,7 @@ export function QuotesPage() {
                             {order.status === 'pending' && (
                               <DropdownMenuItem 
                                 onClick={() => updateOrderMutation.mutate({ id: order.id!, data: { status: 'validated' } })}
-                                className="text-emerald-600 focus:text-emerald-700 focus:bg-emerald-50"
+                                className="text-success focus:text-success focus:bg-success/10"
                               >
                                 <CheckCircle2 className="mr-2 h-4 w-4" />
                                 Valider la commande
@@ -780,7 +780,7 @@ export function QuotesPage() {
                             {(order.status === 'validated' || order.status === 'processing') && (
                               <DropdownMenuItem 
                                 onClick={() => updateOrderMutation.mutate({ id: order.id!, data: { status: 'delivered' } })}
-                                className="text-blue-600 focus:text-blue-700 focus:bg-blue-50"
+                                className="text-primary focus:text-primary focus:bg-primary/10"
                               >
                                 <Truck className="mr-2 h-4 w-4" />
                                 Marquer comme livrée
@@ -793,7 +793,7 @@ export function QuotesPage() {
                                         setSelectedOrderForPayment(order);
                                         setShowOrderPaymentModal(true);
                                     }}
-                                    className="text-emerald-600 focus:text-emerald-700 focus:bg-emerald-50"
+                                    className="text-success focus:text-success focus:bg-success/10"
                                 >
                                     <DollarSign className="mr-2 h-4 w-4" />
                                     Enregistrer un paiement

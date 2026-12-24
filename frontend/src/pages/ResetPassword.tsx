@@ -6,8 +6,8 @@ import { toast } from 'sonner';
 import { getApiErrorMessage } from '@/lib/utils';
 
 const inputClass =
-  'block w-full h-14 rounded-2xl border border-white/10 bg-white/5 px-6 text-sm font-semibold text-white placeholder:text-slate-500 focus:border-blue-500/50 focus:bg-white/10 focus:outline-none focus:ring-4 focus:ring-blue-500/10 transition-all duration-300';
-const labelClass = 'text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] ml-1';
+  'block w-full h-14 rounded-2xl border border-border bg-muted/50 px-6 text-sm font-semibold text-foreground placeholder:text-muted-foreground focus:border-primary/50 focus:bg-muted focus:outline-none focus:ring-4 focus:ring-primary/10 transition-all duration-300';
+const labelClass = 'text-[10px] font-black text-muted-foreground uppercase tracking-[0.2em] ml-1';
 
 /** Page ouverte depuis le lien reçu par email : choix d'un nouveau mot de passe. */
 export function ResetPassword() {
@@ -43,42 +43,42 @@ export function ResetPassword() {
   };
 
   return (
-    <div className="relative flex min-h-screen flex-col items-center justify-center bg-[#0f172a] overflow-hidden selection:bg-blue-500/30">
+    <div className="relative flex min-h-screen flex-col items-center justify-center bg-card overflow-hidden selection:bg-primary/30">
       <div className="absolute inset-0 z-0">
-        <div className="absolute top-[-10%] left-[-10%] w-[500px] h-[500px] bg-blue-600/10 rounded-full blur-[120px] animate-pulse"></div>
-        <div className="absolute bottom-[-10%] right-[-10%] w-[500px] h-[500px] bg-purple-600/10 rounded-full blur-[120px] animate-pulse animate-delay-2s"></div>
+        <div className="absolute top-[-10%] left-[-10%] w-[500px] h-[500px] bg-primary/10 rounded-full blur-[120px] animate-pulse"></div>
+        <div className="absolute bottom-[-10%] right-[-10%] w-[500px] h-[500px] bg-primary/10 rounded-full blur-[120px] animate-pulse animate-delay-2s"></div>
       </div>
 
       <div className="relative z-10 w-full max-w-md px-6">
         <div className="text-center mb-10">
-          <div className="inline-flex items-center justify-center w-20 h-20 rounded-4xl bg-blue-600/20 mb-6 border border-blue-500/20">
+          <div className="inline-flex items-center justify-center w-20 h-20 rounded-4xl bg-primary/20 mb-6 border border-primary/20">
             {done ? (
-              <CheckCircle2 className="w-10 h-10 text-green-500" strokeWidth={2.5} />
+              <CheckCircle2 className="w-10 h-10 text-success" strokeWidth={2.5} />
             ) : (
-              <LockKeyhole className="w-10 h-10 text-blue-500" strokeWidth={2.5} />
+              <LockKeyhole className="w-10 h-10 text-primary" strokeWidth={2.5} />
             )}
           </div>
-          <h1 className="text-4xl font-black text-white tracking-tighter mb-2 uppercase italic">
-            Nouveau<span className="text-blue-500">Mot de passe</span>
+          <h1 className="text-4xl font-black text-foreground tracking-tighter mb-2 uppercase italic">
+            Nouveau<span className="text-primary">Mot de passe</span>
           </h1>
-          <p className="text-slate-400 font-medium tracking-wide">
+          <p className="text-muted-foreground font-medium tracking-wide">
             {done ? 'Votre mot de passe a été changé' : 'Choisissez un nouveau mot de passe'}
           </p>
         </div>
 
-        <div className="relative bg-white/3 backdrop-blur-2xl border border-white/10 rounded-4xl p-8 md:p-10 shadow-2xl">
+        <div className="relative bg-muted/50 backdrop-blur-2xl border border-border rounded-4xl p-8 md:p-10 shadow-2xl">
           {done ? (
             <button
               type="button"
               onClick={() => navigate('/login')}
-              className="w-full h-14 bg-blue-600 hover:bg-blue-500 text-white rounded-2xl text-sm font-black uppercase tracking-widest transition-all"
+              className="w-full h-14 bg-primary hover:bg-primary text-primary-foreground rounded-2xl text-sm font-black uppercase tracking-widest transition-all"
             >
               Se connecter
             </button>
           ) : (
             <form className="space-y-6" onSubmit={handleSubmit}>
               {error && (
-                <div role="alert" className="bg-red-500/10 border border-red-500/20 text-red-400 text-sm p-4 rounded-2xl font-bold">
+                <div role="alert" className="bg-destructive/10 border border-destructive/20 text-destructive text-sm p-4 rounded-2xl font-bold">
                   {error}
                 </div>
               )}
@@ -90,11 +90,11 @@ export function ResetPassword() {
                          autoComplete="new-password" placeholder="••••••••" className={`${inputClass} pr-14`} />
                   <button type="button" onClick={() => setShowPassword(v => !v)}
                           aria-label={showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
-                          className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-500 hover:text-white">
+                          className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground">
                     {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
                   </button>
                 </div>
-                <p className="text-[11px] text-slate-500 ml-1">Au moins 8 caractères, pas uniquement des chiffres.</p>
+                <p className="text-[11px] text-muted-foreground ml-1">Au moins 8 caractères, pas uniquement des chiffres.</p>
               </div>
 
               <div className="space-y-2">
@@ -104,12 +104,12 @@ export function ResetPassword() {
               </div>
 
               <button type="submit" disabled={loading}
-                      className="w-full h-14 bg-blue-600 hover:bg-blue-500 disabled:opacity-50 rounded-2xl text-white text-sm font-black uppercase tracking-widest flex items-center justify-center transition-all">
+                      className="w-full h-14 bg-primary hover:bg-primary disabled:opacity-50 rounded-2xl text-primary-foreground text-sm font-black uppercase tracking-widest flex items-center justify-center transition-all">
                 {loading ? <Loader2 className="h-5 w-5 animate-spin" /> : (<><span>Enregistrer</span><ArrowRight className="w-4 h-4 ml-2" /></>)}
               </button>
 
               <button type="button" onClick={() => navigate('/forgot-password')}
-                      className="flex items-center justify-center w-full text-[10px] font-black text-slate-500 hover:text-blue-400 uppercase tracking-widest">
+                      className="flex items-center justify-center w-full text-[10px] font-black text-muted-foreground hover:text-primary uppercase tracking-widest">
                 <ArrowLeft className="w-3 h-3 mr-2" />
                 Demander un nouveau lien
               </button>

@@ -161,3 +161,124 @@ class UserActivationTests(AuthTestBase):
                                     'password': 'MotDePasse2026!'}, format='json')
         notif = Notification.objects.get(recipient=self.admin)
         self.assertEqual(notif.link, '/settings?tab=users')
+
+
+TOKEN = '/api/v1/auth/token/'
+TOKEN_REFRESH = '/api/v1/auth/token/refresh/'
+LOGOUT = '/api/v1/auth/logout/'
+CHANGE_PASSWORD = '/api/v1/users/change_password/'
+
+
+class CookieAuthTests(AuthTestBase):
+    """Jetons en cookies httpOnly : pas de jeton dans le JavaScript, protection CSRF."""
+
+    def test_login_sets_httponly_cookies_and_no_token_in_body(self):
+        resp = self.client.post(TOKEN, {'username': 'vendeur', 'password': 'Vendeur2026!'}, format='json')
+        self.assertEqual(resp.status_code, 200)
+        self.assertNotIn('access', resp.data)
+        self.assertNotIn('refresh', resp.data)
+        self.assertTrue(resp.cookies['access_token']['httponly'])
+        self.assertTrue(resp.cookies['refresh_token']['httponly'])
+        self.assertEqual(resp.cookies['refresh_token']['path'], '/api/v1/auth/')
+        self.assertIn('csrftoken', resp.cookies)
+
+    def test_cookie_session_authenticates_requests(self):
+        self.client.post(TOKEN, {'username': 'vendeur', 'password': 'Vendeur2026!'}, format='json')
+        self.assertEqual(self.client.get('/api/v1/users/me/').status_code, 200)
+
+    def test_write_with_cookie_requires_csrf_token(self):
+        from rest_framework.test import APIClient
+        c = APIClient(enforce_csrf_checks=True)
+        c.post(TOKEN, {'username': 'vendeur', 'password': 'Vendeur2026!'}, format='json')
+        # Sans jeton CSRF : refusé avant même d'exécuter l'action
+        self.assertEqual(c.post(CHANGE_PASSWORD, {}, format='json').status_code, 403)
+        # Avec le jeton CSRF : la requête est acceptée (ici, rejetée pour corps invalide, pas pour CSRF)
+        resp = c.post(CHANGE_PASSWORD, {}, format='json', HTTP_X_CSRFTOKEN=c.cookies['csrftoken'].value)
+        self.assertNotEqual(resp.status_code, 403)
+
+    def test_logout_blacklists_refresh_token_and_clears_cookies(self):
+        from rest_framework.test import APIClient
+        c = APIClient(enforce_csrf_checks=True)
+        c.post(TOKEN, {'username': 'vendeur', 'password': 'Vendeur2026!'}, format='json')
+        old_refresh = c.cookies['refresh_token'].value
+        csrf = c.cookies['csrftoken'].value
+
+        resp = c.post(LOGOUT, {}, format='json', HTTP_X_CSRFTOKEN=csrf)
+        self.assertEqual(resp.status_code, 200)
+        self.assertEqual(resp.cookies['access_token']['max-age'], 0)
+        self.assertEqual(resp.cookies['refresh_token']['max-age'], 0)
+
+        # Le refresh token déconnecté ne peut plus servir
+        c.cookies['refresh_token'] = old_refresh
+        self.assertEqual(c.post(TOKEN_REFRESH, {}, format='json', HTTP_X_CSRFTOKEN=csrf).status_code, 401)
+
+    def test_refresh_requires_csrf_token(self):
+        from rest_framework.test import APIClient
+        c = APIClient(enforce_csrf_checks=True)
+        c.post(TOKEN, {'username': 'vendeur', 'password': 'Vendeur2026!'}, format='json')
+        self.assertEqual(c.post(TOKEN_REFRESH, {}, format='json').status_code, 403)
+
+    def test_bearer_header_still_works_without_csrf(self):
+        from rest_framework.test import APIClient
+        from rest_framework_simplejwt.tokens import AccessToken
+        access = AccessToken.for_user(self.vendeur)
+        c = APIClient(enforce_csrf_checks=True)
+        c.credentials(HTTP_AUTHORIZATION=f'Bearer {access}')
+        self.assertEqual(c.get('/api/v1/users/me/').status_code, 200)
+        self.assertEqual(c.post(CHANGE_PASSWORD, {}, format='json').status_code, 400)
+
+
+class JwtSecurityTests(AuthTestBase):
+    """Connexion limitée, rotation des refresh tokens, pas de Basic Auth."""
+
+    def test_login_is_throttled_against_brute_force(self):
+        from unittest import mock
+        from rest_framework.throttling import ScopedRateThrottle
+        bad = {'username': 'vendeur', 'password': 'mauvais-mot-de-passe'}
+        with mock.patch.object(ScopedRateThrottle, 'THROTTLE_RATES', {'login': '2/minute'}):
+            codes = [self.client.post(TOKEN, bad, format='json').status_code for _ in range(3)]
+        self.assertEqual(codes, [401, 401, 429])
+
+    def test_refresh_rotates_and_replayed_token_is_rejected(self):
+        from rest_framework.test import APIClient
+        c = APIClient(enforce_csrf_checks=True)
+        self.login_with_csrf(c)
+        old_refresh = c.cookies['refresh_token'].value
+        csrf = c.cookies['csrftoken'].value
+
+        first = c.post(TOKEN_REFRESH, {}, format='json', HTTP_X_CSRFTOKEN=csrf)
+        self.assertEqual(first.status_code, 200, first.data)
+        self.assertNotEqual(first.cookies['refresh_token'].value, old_refresh)
+
+        # L'ancien refresh token est invalidé après rotation (liste noire)
+        c.cookies['refresh_token'] = old_refresh
+        replay = c.post(TOKEN_REFRESH, {}, format='json', HTTP_X_CSRFTOKEN=csrf)
+        self.assertEqual(replay.status_code, 401)
+
+    def login_with_csrf(self, client):
+        resp = client.post(TOKEN, {'username': 'vendeur', 'password': 'Vendeur2026!'}, format='json')
+        self.assertEqual(resp.status_code, 200)
+        return resp
+
+    def test_regular_user_cannot_list_other_accounts(self):
+        self.client.force_authenticate(self.vendeur)
+        resp = self.client.get('/api/v1/users/', {'page_size': 100})
+        self.assertEqual(resp.status_code, 200)
+        self.assertEqual([u['username'] for u in resp.data['results']], ['vendeur'])
+
+    def test_admin_still_lists_all_accounts(self):
+        self.client.force_authenticate(self.admin)
+        resp = self.client.get('/api/v1/users/', {'page_size': 100})
+        names = {u['username'] for u in resp.data['results']}
+        self.assertTrue({'patron', 'vendeur'} <= names)
+
+    def test_api_responses_carry_security_headers(self):
+        resp = self.client.get('/api/v1/users/me/')
+        self.assertIn("frame-ancestors 'none'", resp['Content-Security-Policy'])
+
+    def test_basic_auth_is_not_accepted(self):
+        import base64
+        creds = base64.b64encode(b'vendeur:Vendeur2026!').decode()
+        self.client.credentials(HTTP_AUTHORIZATION=f'Basic {creds}')
+        resp = self.client.get('/api/v1/users/me/')
+        self.assertEqual(resp.status_code, 401)

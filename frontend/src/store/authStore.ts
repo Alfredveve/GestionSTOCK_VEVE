@@ -15,6 +15,8 @@ export interface RegisterData {
 
 interface AuthState {
   isAuthenticated: boolean;
+  // false tant que la session n'a pas été vérifiée auprès du serveur au démarrage
+  sessionChecked: boolean;
   user: AuthUser | null;
   login: (credentials: LoginCredentials) => Promise<void>;
   register: (data: RegisterData) => Promise<void>;
@@ -24,18 +26,15 @@ interface AuthState {
   checkAuth: () => Promise<void>;
 }
 
+// Aucun jeton n'est stocké côté navigateur : le serveur pose des cookies httpOnly.
 export const useAuthStore = create<AuthState>((set) => ({
-  isAuthenticated: !!localStorage.getItem('access_token'),
+  isAuthenticated: false,
+  sessionChecked: false,
   user: null,
   login: async (credentials) => {
-    const response = await api.post('auth/token/', credentials);
-    const { access, refresh } = response.data;
-    localStorage.setItem('access_token', access);
-    localStorage.setItem('refresh_token', refresh);
-    
-    // Fetch user details immediately after login
+    await api.post('auth/token/', credentials);
     const userResponse = await api.get('users/me/');
-    set({ isAuthenticated: true, user: userResponse.data });
+    set({ isAuthenticated: true, sessionChecked: true, user: userResponse.data });
   },
   register: async (data) => {
     await api.post('auth/users/', data);
@@ -47,26 +46,21 @@ export const useAuthStore = create<AuthState>((set) => ({
     await api.post('auth/users/reset_password_confirm/', { uid, token, new_password: newPassword });
   },
   logout: () => {
-    localStorage.removeItem('access_token');
-    localStorage.removeItem('refresh_token');
     set({ isAuthenticated: false, user: null });
+    // Invalide la session côté serveur ; l'échec éventuel ne doit pas bloquer la déconnexion locale
+    api.post('auth/logout/').catch(() => undefined);
   },
   checkAuth: async () => {
-    const token = localStorage.getItem('access_token');
-    if (token) {
-        try {
-            const userResponse = await api.get('users/me/');
-            set({ isAuthenticated: true, user: userResponse.data });
-        } catch (error) {
-            // Seul un refus d'authentification invalide la session ; une coupure réseau ne déconnecte pas
-            if ((error as { response?: { status?: number } })?.response?.status === 401) {
-              localStorage.removeItem('access_token');
-              localStorage.removeItem('refresh_token');
-              set({ isAuthenticated: false, user: null });
-            }
-        }
-    } else {
+    try {
+      const userResponse = await api.get('users/me/');
+      set({ isAuthenticated: true, user: userResponse.data });
+    } catch (error) {
+      // Seul un refus d'authentification ferme la session ; une coupure réseau la laisse en l'état
+      if ((error as { response?: { status?: number } })?.response?.status === 401) {
         set({ isAuthenticated: false, user: null });
+      }
+    } finally {
+      set({ sessionChecked: true });
     }
-  }
+  },
 }));

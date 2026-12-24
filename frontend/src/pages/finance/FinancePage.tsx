@@ -82,17 +82,17 @@ export function FinancePage() {
   return (
     <div className="space-y-8 animate-in fade-in duration-500">
       {/* Header section with glass effect */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 bg-card/40 p-6 rounded-3xl border border-white/20 backdrop-blur-md shadow-2xl">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 bg-card/40 p-6 rounded-3xl border border-border/20 backdrop-blur-md shadow-2xl">
         <div className="flex items-center gap-4">
           <div className="p-4 bg-primary/10 rounded-2xl shadow-inner">
             <DollarSign className="h-8 w-8 text-primary" />
           </div>
           <div>
-            <h2 className="text-4xl font-black tracking-tighter bg-linear-to-r from-primary to-blue-600 bg-clip-text text-transparent">
+            <h2 className="text-4xl font-black tracking-tighter bg-linear-to-r from-primary to-primary bg-clip-text text-transparent">
               Finance
             </h2>
             <p className="text-muted-foreground font-medium flex items-center gap-2">
-              <TrendingUp className="h-3 w-3 text-emerald-500" />
+              <TrendingUp className="h-3 w-3 text-success" />
               Pilotage financier et rentabilité opérationnelle
             </p>
           </div>
@@ -132,20 +132,20 @@ export function FinancePage() {
 
       {/* Main Tabs Navigation */}
       <Tabs value={activeTab} onValueChange={handleTabChange} className="space-y-8">
-        <TabsList className="bg-card/50 p-1.5 rounded-2xl h-auto backdrop-blur-sm border border-white/10 shadow-lg inline-flex">
-          <TabsTrigger value="overview" className="rounded-xl px-6 py-2.5 font-bold data-[state=active]:bg-primary data-[state=active]:text-white transition-all">
+        <TabsList className="bg-card/50 p-1.5 rounded-2xl h-auto backdrop-blur-sm border border-border/10 shadow-lg inline-flex">
+          <TabsTrigger value="overview" className="rounded-xl px-6 py-2.5 font-bold data-[state=active]:bg-primary data-[state=active]:text-primary-foreground transition-all">
             <LayoutDashboard className="h-4 w-4 mr-2" />
             Aperçu
           </TabsTrigger>
-          <TabsTrigger value="expenses" className="rounded-xl px-6 py-2.5 font-bold data-[state=active]:bg-primary data-[state=active]:text-white transition-all">
+          <TabsTrigger value="expenses" className="rounded-xl px-6 py-2.5 font-bold data-[state=active]:bg-primary data-[state=active]:text-primary-foreground transition-all">
             <Receipt className="h-4 w-4 mr-2" />
             Dépenses
           </TabsTrigger>
-          <TabsTrigger value="categories" className="rounded-xl px-6 py-2.5 font-bold data-[state=active]:bg-primary data-[state=active]:text-white transition-all">
+          <TabsTrigger value="categories" className="rounded-xl px-6 py-2.5 font-bold data-[state=active]:bg-primary data-[state=active]:text-primary-foreground transition-all">
             <Tags className="h-4 w-4 mr-2" />
             Catégories
           </TabsTrigger>
-          <TabsTrigger value="profit" className="rounded-xl px-6 py-2.5 font-bold data-[state=active]:bg-primary data-[state=active]:text-white transition-all">
+          <TabsTrigger value="profit" className="rounded-xl px-6 py-2.5 font-bold data-[state=active]:bg-primary data-[state=active]:text-primary-foreground transition-all">
             <BarChart3 className="h-4 w-4 mr-2" />
             Rapports Profit
           </TabsTrigger>

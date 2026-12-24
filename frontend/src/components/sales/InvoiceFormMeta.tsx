@@ -39,22 +39,22 @@ export function InvoiceFormMeta({
   setDateDue
 }: InvoiceFormMetaProps) {
   return (
-    <div className="p-5 border-b border-slate-100 bg-slate-50/30 space-y-4 shrink-0">
+    <div className="p-5 border-b border-border bg-muted/30 space-y-4 shrink-0">
       <div className="flex items-center justify-between">
           <div>
-             <h2 className="text-xl font-black text-slate-900 tracking-tight flex items-center gap-2">
-               <ShoppingBag className="h-5 w-5 text-indigo-600" />
+             <h2 className="text-xl font-black text-foreground tracking-tight flex items-center gap-2">
+               <ShoppingBag className="h-5 w-5 text-primary" />
                {isEdit ? `#${invoiceNumber}` : 'Nouvelle Vente'}
              </h2>
-             <p className="text-xs text-slate-400 font-medium">
+             <p className="text-xs text-muted-foreground font-medium">
                {new Date().toLocaleDateString('fr-GN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
              </p>
           </div>
           {/* POS Selector (Compact) */}
           <div className="w-40">
               <Select value={selectedPosId} onValueChange={setSelectedPosId}>
-                 <SelectTrigger className="h-9 text-xs bg-white border-slate-200">
-                    <Store className="h-3 w-3 mr-2 text-slate-400" />
+                 <SelectTrigger className="h-9 text-xs bg-card border-border">
+                    <Store className="h-3 w-3 mr-2 text-muted-foreground" />
                     <SelectValue placeholder="Point de Vente" />
                  </SelectTrigger>
                  <SelectContent>
@@ -70,16 +70,16 @@ export function InvoiceFormMeta({
 
       {/* Client Select */}
       <div className="relative group">
-          <User className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 group-focus-within:text-indigo-500 transition-colors pointer-events-none z-10" />
+          <User className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors pointer-events-none z-10" />
           <Select value={selectedClientId} onValueChange={setSelectedClientId}>
-             <SelectTrigger className="h-12 pl-10 bg-white border-slate-200 rounded-xl focus:ring-indigo-100 text-sm font-medium shadow-sm">
+             <SelectTrigger className="h-12 pl-10 bg-card border-border rounded-xl focus:ring-primary text-sm font-medium shadow-sm">
                 <SelectValue placeholder="Sélectionner un client (Requis)" />
              </SelectTrigger>
              <SelectContent className="max-h-[300px]">
                 {clientsData?.results?.map((client) => (
                    <SelectItem key={client.id} value={client.id.toString()} className="py-3">
                       <span className="font-bold">{client.name}</span>
-                      <span className="block text-[10px] text-slate-400">{client.phone || client.email}</span>
+                      <span className="block text-[10px] text-muted-foreground">{client.phone || client.email}</span>
                    </SelectItem>
                 ))}
              </SelectContent>
@@ -89,21 +89,21 @@ export function InvoiceFormMeta({
        {/* Dates */}
        <div className="grid grid-cols-2 gap-3">
           <div className="relative">
-             <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400 pointer-events-none" />
+             <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground pointer-events-none" />
              <Input 
                 type="date"
                 value={dateIssued}
                 onChange={(e) => setDateIssued(e.target.value)}
-                className="h-10 pl-9 text-xs bg-slate-50 border-slate-200 rounded-lg"
+                className="h-10 pl-9 text-xs bg-muted border-border rounded-lg"
              />
           </div>
           <div className="relative">
-             <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-rose-300 pointer-events-none" />
+             <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-destructive pointer-events-none" />
              <Input 
                 type="date"
                 value={dateDue}
                 onChange={(e) => setDateDue(e.target.value)}
-                className="h-10 pl-9 text-xs bg-rose-50/50 border-rose-100 text-rose-600 rounded-lg"
+                className="h-10 pl-9 text-xs bg-destructive/50 border-destructive text-destructive rounded-lg"
              />
           </div>
        </div>

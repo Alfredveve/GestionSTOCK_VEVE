@@ -84,10 +84,10 @@ export function NotificationPage() {
 
   const getIcon = (type: string) => {
     switch (type) {
-      case 'success': return <CheckCircle2 className="h-5 w-5 text-emerald-500" />;
-      case 'warning': return <AlertTriangle className="h-5 w-5 text-amber-500" />;
-      case 'error': return <XCircle className="h-5 w-5 text-rose-500" />;
-      default: return <Info className="h-5 w-5 text-blue-500" />;
+      case 'success': return <CheckCircle2 className="h-5 w-5 text-success" />;
+      case 'warning': return <AlertTriangle className="h-5 w-5 text-warning" />;
+      case 'error': return <XCircle className="h-5 w-5 text-destructive" />;
+      default: return <Info className="h-5 w-5 text-primary" />;
     }
   };
 
@@ -117,7 +117,7 @@ export function NotificationPage() {
             disabled={!notifications.some(n => !n.is_read)}
             className="rounded-xl font-bold text-xs h-10 border-muted/20"
           >
-            <CheckCheck className="mr-2 h-4 w-4 text-emerald-500" />
+            <CheckCheck className="mr-2 h-4 w-4 text-success" />
             Tout marquer comme lu
           </Button>
           <Button 
@@ -131,7 +131,7 @@ export function NotificationPage() {
         </div>
       </div>
 
-      <Card className="border-none shadow-2xl bg-white/60 backdrop-blur-xl rounded-[2.5rem] overflow-hidden">
+      <Card className="border-none shadow-2xl bg-card/60 backdrop-blur-xl rounded-[2.5rem] overflow-hidden">
         <CardContent className="p-8 space-y-6">
           <div className="flex flex-col md:flex-row gap-4">
             <div className="relative flex-1">
@@ -149,7 +149,7 @@ export function NotificationPage() {
                   key={type}
                   onClick={() => setFilterType(type)}
                   className={`px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all whitespace-nowrap ${
-                    filterType === type ? "bg-white text-primary shadow-sm" : "text-muted-foreground hover:text-foreground"
+                    filterType === type ? "bg-card text-primary shadow-sm" : "text-muted-foreground hover:text-foreground"
                   }`}
                 >
                   {type === 'all' ? 'Toutes' : type}
@@ -187,8 +187,8 @@ export function NotificationPage() {
                         onClick={() => handleMarkAsRead(n.id, n.link)}
                         className={`w-full group relative overflow-hidden flex items-start gap-4 p-5 rounded-3xl transition-all border text-left ${
                           n.is_read 
-                            ? "bg-white/40 border-muted h-24 items-center" 
-                            : "bg-white border-primary/10 shadow-lg shadow-primary/5 ring-1 ring-primary/5"
+                            ? "bg-card/40 border-muted h-24 items-center" 
+                            : "bg-card border-primary/10 shadow-lg shadow-primary/5 ring-1 ring-primary/5"
                         } hover:border-primary/30 hover:shadow-xl`}
                       >
                         {!n.is_read && (
@@ -196,7 +196,7 @@ export function NotificationPage() {
                         )}
                         
                         <div className={`shrink-0 p-3 rounded-2xl transition-colors ${
-                          n.is_read ? "bg-muted" : "bg-primary/5 text-primary group-hover:bg-primary group-hover:text-white"
+                          n.is_read ? "bg-muted" : "bg-primary/5 text-primary group-hover:bg-primary group-hover:text-primary-foreground"
                         }`}>
                           {getIcon(n.notification_type)}
                         </div>
